@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { NotesFilter } from '../../components/NotesFilter';
+import type { NoteCardSummary } from '../../components/BentoWorkbench';
+
+const entries = await getCollection('notes');
+const sortedNotes: NoteCardSummary[] = entries
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+  .map((entry) => ({
+    slug: entry.id,
+    title: entry.data.title,
+    summary: entry.data.summary,
+    category: entry.data.category,
+    tags: entry.data.tags,
+    publishedAt: entry.data.publishedAt.toISOString().slice(0, 10),
+    readingTime: entry.data.readingTime,
+  }));
+
+// Priority tags first, followed by any additional unique tags
+const priorityOrder = ['视频精炼', '技术实践', 'Rust', 'Java', '思考'];
+const tagSet = new Set<string>();
+for (const p of priorityOrder) tagSet.add(p);
+for (const n of sortedNotes) {
+  tagSet.add(n.category);
+  for (const t of n.tags) tagSet.add(t);
+}
+const allTags = Array.from(tagSet);
+---
+
+<BaseLayout title="技术笔记库 — TOYBOX.DEV" activeNav="notes">
+  <section class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+    <div class="mb-8 space-y-2.5 max-w-2xl">
+      <span class="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
+        NOTES DRAWER // {sortedNotes.length} ENTRIES
+      </span>
+      <h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[var(--text-primary)]">
+        技术笔记库
+      </h1>
+      <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+        不追求日更或流水账。这里只收录值得反复翻看的视频精炼、Java / Rust 技术实践与零星工程思考。
+      </p>
+    </div>
+
+    <NotesFilter notes={sortedNotes} allTags={allTags} client:load />
+  </section>
+</BaseLayout>

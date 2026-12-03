@@ -1,0 +1,91 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Navbar from '../components/Navbar.astro';
+import { FloatingPigCompanion } from '../components/FloatingPigCompanion';
+
+interface Props {
+  title: string;
+  description?: string;
+  activeNav?: 'home' | 'notes' | 'playground';
+  readingMode?: boolean;
+}
+
+const {
+  title,
+  description = '像玩具盒一样好玩的工程师潮玩工作台 — Java / Rust / 技术笔记与小实验',
+  activeNav = 'home',
+  readingMode = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <ClientRouter />
+
+    <!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions -->
+    <script is:inline>
+      (function () {
+        function applySavedTheme(doc) {
+          try {
+            const target = doc || document;
+            const saved = localStorage.getItem('toybox-theme');
+            if (saved === 'dark') {
+              target.documentElement.classList.add('dark');
+            } else {
+              target.documentElement.classList.remove('dark');
+            }
+          } catch (e) {}
+        }
+
+        applySavedTheme(document);
+
+        if (!window.__toyboxThemeSyncBound) {
+          window.__toyboxThemeSyncBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              applySavedTheme(ev.newDocument);
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applySavedTheme(document);
+          });
+        }
+      })();
+    </script>
+  </head>
+  <body class:list={['min-h-screen flex flex-col selection:bg-[#FF4826]/20 selection:text-[#FF4826]', { 'reading-mode': readingMode }]}>
+    <Navbar activeNav={activeNav} readingMode={readingMode} />
+    <main class="flex-1 w-full">
+      <slot />
+    </main>
+    <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-[var(--border-subtle)] text-xs font-mono text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-[var(--accent-red)]"></span>
+        <span>TOYBOX WORKBENCH // CRAFTED WITH ASTRO & THREE.JS</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="/notes" class="hover:text-[var(--text-primary)] transition-colors">Notes</a>
+        <a href="/playground" class="hover:text-[var(--text-primary)] transition-colors">Playground</a>
+        <span>© {new Date().getFullYear()}</span>
+      </div>
+    </footer>
+
+    <!-- Persistent Floating Mini Desktop Companion across Astro View Transitions -->
+    <FloatingPigCompanion client:load transition:persist="pig-companion" />
+  </body>
+</html>

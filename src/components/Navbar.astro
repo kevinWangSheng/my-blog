@@ -1,0 +1,113 @@
+---
+interface Props {
+  activeNav?: 'home' | 'notes' | 'playground';
+  readingMode?: boolean;
+}
+
+const { activeNav = 'home', readingMode = false } = Astro.props;
+
+const navItems = [
+  { id: 'home', label: 'Home', href: '/' },
+  { id: 'notes', label: 'Notes', href: '/notes' },
+  { id: 'playground', label: 'Playground', href: '/playground' },
+] as const;
+---
+
+<header
+  class:list={[
+    'sticky top-0 z-40 w-full backdrop-blur-md transition-colors duration-300',
+    readingMode
+      ? 'bg-[var(--bg-canvas)]/88 border-b border-[var(--border-subtle)]'
+      : 'bg-[var(--bg-canvas)]/80 border-b border-[var(--border-subtle)]/80',
+  ]}
+>
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+    <!-- Brand Mark -->
+    <a
+      href="/"
+      class="group inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none"
+      aria-label="回到首页"
+    >
+      <span
+        class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--accent-red)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] flex items-center justify-center text-white font-display font-extrabold text-xs sm:text-sm transition-transform duration-150 group-hover:-rotate-6 group-hover:scale-105"
+      >
+        GG
+      </span>
+      <div class="flex flex-col leading-none">
+        <span class="font-display font-bold text-xs sm:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">
+          TOYBOX<span class="text-[var(--accent-red)]">.DEV</span>
+        </span>
+        <span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider hidden sm:block">
+          ENGINEER WORKBENCH
+        </span>
+      </div>
+    </a>
+
+    <!-- Minimal Primary Navigation -->
+    <nav aria-label="主导航" class="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 rounded-2xl bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] min-w-0">
+      {
+        navItems.map((item) => {
+          const isActive = activeNav === item.id;
+          return (
+            <a
+              href={item.href}
+              class:list={[
+                'px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150',
+                isActive
+                  ? 'bg-[var(--text-primary)] text-[var(--bg-surface)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]',
+              ]}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <!-- Compact Theme Toggle (Pure vanilla JS — CSS Grid overlap locks exact width across themes) -->
+    <button
+      id="nav-theme-toggle"
+      type="button"
+      class="toy-btn shrink-0 px-2 sm:px-2.5 justify-center py-1.5 text-xs font-mono"
+      aria-label="切换明暗主题"
+      title="切换明暗工作台"
+    >
+      <span class="inline-grid items-center justify-items-center">
+        <span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap dark:invisible">
+          <svg class="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <span class="hidden md:inline">DAY</span>
+        </span>
+        <span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap invisible dark:visible">
+          <svg class="w-3.5 h-3.5 shrink-0 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span class="hidden md:inline text-[#00E5FF]">GEEK</span>
+        </span>
+      </span>
+    </button>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    function bindNavThemeToggle() {
+      const btn = document.getElementById('nav-theme-toggle');
+      if (!btn || btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try {
+          localStorage.setItem('toybox-theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('toybox:theme-change', { detail: { isDark: nextDark } }));
+      });
+    }
+
+    bindNavThemeToggle();
+    if (!window.__toyboxNavThemeBound) {
+      window.__toyboxNavThemeBound = true;
+      document.addEventListener('astro:page-load', bindNavThemeToggle);
+    }
+  })();
+</script>

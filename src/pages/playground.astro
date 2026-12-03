@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PlaygroundLab } from '../components/PlaygroundLab';
+---
+
+<BaseLayout title="Playground 实验田 — TOYBOX.DEV" activeNav="playground">
+  <section class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+    <div class="mb-8 space-y-2.5 max-w-2xl">
+      <span class="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
+        TOYBOX LAB // EXPERIMENTS
+      </span>
+      <h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[var(--text-primary)]">
+        Playground · 好玩的小实验
+      </h1>
+      <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+        用来存放闲暇时用代码和 AI 搓出来的小玩具、可视化 Demo。不一定有用，但按下去一定有反馈。
+      </p>
+    </div>
+
+    <PlaygroundLab client:load />
+  </section>
+</BaseLayout>

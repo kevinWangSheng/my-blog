@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { HeroWorkbench } from '../components/HeroWorkbench';
+import { BentoWorkbench, type NoteCardSummary } from '../components/BentoWorkbench';
+
+const allNotes = await getCollection('notes');
+const featuredNotes: NoteCardSummary[] = allNotes
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+  .slice(0, 4)
+  .map((entry) => ({
+    slug: entry.id,
+    title: entry.data.title,
+    summary: entry.data.summary,
+    category: entry.data.category,
+    tags: entry.data.tags,
+    publishedAt: entry.data.publishedAt.toISOString().slice(0, 10),
+    readingTime: entry.data.readingTime,
+  }));
+---
+
+<BaseLayout title="TOYBOX.DEV — 工程师潮玩工作台" activeNav="home">
+  <!-- Screen 1: Interactive 3D Hero Workbench -->
+  <HeroWorkbench client:load />
+
+  <!-- Screen 2: Bento Grid Workbench -->
+  <BentoWorkbench notes={featuredNotes} client:visible />
+</BaseLayout>

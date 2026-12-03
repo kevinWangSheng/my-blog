@@ -1,0 +1,232 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('notes');
+  return notes.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const formattedDate = entry.data.publishedAt.toISOString().slice(0, 10);
+---
+
+<BaseLayout
+  title={`${entry.data.title} — TOYBOX.DEV`}
+  description={entry.data.summary}
+  activeNav="notes"
+  readingMode={true}
+>
+  <!-- Calm, zero-framework-JS static reading layout -->
+  <article class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <!-- Back link -->
+    <div class="mb-8">
+      <a
+        href="/notes"
+        class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+      >
+        <span>←</span>
+        <span>返回技术笔记库</span>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <!-- Main Article Column -->
+      <div class="lg:col-span-8 max-w-[68ch] w-full">
+        <header class="mb-10 pb-8 border-b border-[var(--border-subtle)] space-y-4">
+          <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono">
+            <span class="px-2.5 py-0.5 rounded-md font-semibold bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]">
+              {entry.data.category}
+            </span>
+            <span class="text-[var(--text-muted)]">{formattedDate}</span>
+            <span class="text-[var(--text-muted)]">·</span>
+            <span class="text-[var(--text-muted)]">阅读约 {entry.data.readingTime}</span>
+          </div>
+
+          <h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-[1.2] text-[var(--text-primary)]">
+            {entry.data.title}
+          </h1>
+
+          <p class="text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">
+            {entry.data.summary}
+          </p>
+
+          {entry.data.sourceNote && (
+            <p class="text-xs font-mono text-[var(--text-muted)] pt-1">
+              来源说明：{entry.data.sourceNote}
+            </p>
+          )}
+
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            {entry.data.tags.map((tag) => (
+              <span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">
+                #{tag}
+              </span>
+            ))}
+          </div>
+        </header>
+
+        <!-- Static Markdown Body with Shiki Dual-Theme Highlighting -->
+        <div class="prose-article">
+          <Content />
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="mt-14 pt-8 border-t border-[var(--border-subtle)] flex items-center justify-between text-sm">
+          <a
+            href="/notes"
+            class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-red)] transition-colors"
+          >
+            ← 浏览更多笔记
+          </a>
+          <a
+            href="/"
+            class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors"
+          >
+            回到首页工作台 →
+          </a>
+        </div>
+      </div>
+
+      <!-- Sticky Minimal TOC Sidebar (Desktop) -->
+      {tocHeadings.length > 0 && (
+        <aside class="hidden lg:block lg:col-span-4 sticky top-24">
+          <div class="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+            <div class="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-3">
+              ON THIS PAGE // TOC
+            </div>
+            <nav aria-label="文章目录" class="space-y-2 text-sm">
+              {tocHeadings.map((heading) => (
+                <a
+                  href={`#${heading.slug}`}
+                  data-toc-link={heading.slug}
+                  class:list={[
+                    'block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors',
+                    heading.depth === 3 ? 'pl-4 text-xs' : 'font-medium',
+                  ]}
+                >
+                  {heading.text}
+                </a>
+              ))}
+            </nav>
+          </div>
+        </aside>
+      )}
+    </div>
+  </article>
+
+  <!-- Minimal 2D GG Bond Corner Reading Progress Widget (Zero 3D / Zero Framework JS) -->
+  <button
+    id="reading-pig-widget"
+    type="button"
+    aria-label="阅读进度与回到顶部"
+    title="点击回到顶部"
+    class="fixed bottom-6 right-6 z-30 group w-14 h-14 rounded-full bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[3px_3px_0px_var(--border-strong)] flex items-center justify-center cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5"
+  >
+    <!-- Circular Progress Ring -->
+    <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 56 56">
+      <circle
+        cx="28"
+        cy="28"
+        r="24"
+        fill="none"
+        stroke="var(--border-subtle)"
+        stroke-width="3"
+      />
+      <circle
+        id="reading-progress-ring"
+        cx="28"
+        cy="28"
+        r="24"
+        fill="none"
+        stroke="var(--accent-red)"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-dasharray="150.8"
+        stroke-dashoffset="150.8"
+      />
+    </svg>
+
+    <!-- Minimal 2D GG Bond Avatar -->
+    <svg viewBox="0 0 40 40" class="w-8 h-8 relative z-10 transition-transform group-hover:scale-110" fill="none">
+      <circle cx="11" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2" />
+      <circle cx="29" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2" />
+      <circle cx="20" cy="21" r="12" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2" />
+      <rect x="9" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715" />
+      <rect x="21.5" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715" />
+      <rect x="18.5" y="17" width="3" height="1.8" fill="#181715" />
+      <ellipse cx="20" cy="24.5" rx="4.5" ry="3.2" fill="#FF8DA1" stroke="#181715" stroke-width="1.5" />
+      <circle cx="18.4" cy="24.5" r="0.9" fill="#181715" />
+      <circle cx="21.6" cy="24.5" r="0.9" fill="#181715" />
+    </svg>
+
+    <span
+      id="reading-progress-label"
+      class="pointer-events-none absolute -top-7 right-0 px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono text-[10px] text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity"
+    >
+      0%
+    </span>
+  </button>
+
+  <!-- Tiny vanilla inline script for reading progress + active TOC highlight -->
+  <script is:inline>
+    (function () {
+      const ring = document.getElementById('reading-progress-ring');
+      const label = document.getElementById('reading-progress-label');
+      const widget = document.getElementById('reading-pig-widget');
+      const circumference = 150.8;
+
+      function updateProgress() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+        if (ring) {
+          ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+        }
+        if (label) {
+          label.textContent = Math.round(ratio * 100) + '%';
+        }
+      }
+
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+
+      if (widget) {
+        widget.addEventListener('click', function () {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      // Active TOC highlight
+      const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+      if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+        const headingEls = tocLinks
+          .map((link) => document.getElementById(link.getAttribute('data-toc-link') || ''))
+          .filter(Boolean);
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                const id = entry.target.id;
+                tocLinks.forEach((link) => {
+                  const active = link.getAttribute('data-toc-link') === id;
+                  link.style.color = active ? 'var(--accent-red)' : '';
+                  link.style.fontWeight = active ? '700' : '';
+                });
+              }
+            }
+          },
+          { rootMargin: '-20% 0px -70% 0px' }
+        );
+
+        headingEls.forEach((el) => observer.observe(el));
+      }
+    })();
+  </script>
+</BaseLayout>
