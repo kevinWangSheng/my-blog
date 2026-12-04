@@ -32,10 +32,6 @@ const NOW_ITEMS = [
     tag: 'NOTES',
     text: '持续整理 Context Engineering、Coding Agent 工作流与评测实践笔记',
   },
-  {
-    tag: 'WORKBENCH',
-    text: '打磨 piggy 这个小工作台，给长文阅读、视频精炼和桌面小摆件做减法与手感优化',
-  },
 ];
 
 export const BentoWorkbench: React.FC<BentoWorkbenchProps> = ({ notes }) => {
