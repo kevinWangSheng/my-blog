@@ -1,0 +1,1 @@
+function e(e){let t=`/my-blog`.replace(/\/+$/,``);return!e||e===`/`?t?`${t}/`:`/`:`${t}${e.startsWith(`/`)?e:`/${e}`}`}export{e as t};
