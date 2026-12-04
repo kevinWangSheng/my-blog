@@ -21,7 +21,7 @@ import { withBase } from '../lib/url';
 
 export const HeroWorkbench: React.FC = () => {
   const [isDark, setIsDark] = useState(false);
-  const [soundOn, setSoundOn] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
   const [pokeSignal, setPokeSignal] = useState(0);
   const [partySignal, setPartySignal] = useState(0);
   const [isDraggingPig, setIsDraggingPig] = useState(false);

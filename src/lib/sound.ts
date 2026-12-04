@@ -1,6 +1,6 @@
 /**
  * Procedural Web Audio synthesizer for tactile toybox micro-SFX.
- * Default muted; user toggles via physical sound switch.
+ * Default enabled; user toggles via physical sound switch.
  */
 
 const SOUND_KEY = 'toybox-sfx-enabled';
@@ -21,13 +21,21 @@ function getCtx(): AudioContext | null {
 }
 
 export function isSoundEnabled(): boolean {
-  if (typeof window === 'undefined') return false;
-  return window.localStorage.getItem(SOUND_KEY) === 'true';
+  if (typeof window === 'undefined') return true;
+  try {
+    return window.localStorage.getItem(SOUND_KEY) !== 'false';
+  } catch {
+    return true;
+  }
 }
 
 export function setSoundEnabled(enabled: boolean): void {
   if (typeof window === 'undefined') return;
-  window.localStorage.setItem(SOUND_KEY, enabled ? 'true' : 'false');
+  try {
+    window.localStorage.setItem(SOUND_KEY, enabled ? 'true' : 'false');
+  } catch {
+    // Ignore storage errors in restricted environments
+  }
   window.dispatchEvent(new CustomEvent('toybox:sound-change', { detail: { enabled } }));
   if (enabled) {
     playMechanicalClick(true);
