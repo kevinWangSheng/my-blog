@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# TODO: 替换为实际部署域名
+Sitemap: https://example.com/sitemap.xml

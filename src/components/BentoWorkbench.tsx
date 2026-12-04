@@ -7,7 +7,7 @@ export interface NoteCardSummary {
   slug: string;
   title: string;
   summary: string;
-  category: '视频精炼' | '技术实践' | '思考';
+  category: '长文' | '视频精炼' | '工程日志';
   tags: string[];
   publishedAt: string;
   readingTime: string;
@@ -18,23 +18,23 @@ interface BentoWorkbenchProps {
 }
 
 const categoryStyle: Record<NoteCardSummary['category'], string> = {
+  长文: 'bg-[#245BFF]/12 text-[#1D4ED8] dark:text-[#00E5FF] border-[#245BFF]/30',
   视频精炼: 'bg-[#FF4826]/12 text-[#E03516] dark:text-[#FF7861] border-[#FF4826]/30',
-  技术实践: 'bg-[#245BFF]/12 text-[#1D4ED8] dark:text-[#00E5FF] border-[#245BFF]/30',
-  思考: 'bg-[#F59E0B]/15 text-[#B45309] dark:text-[#FFB830] border-[#F59E0B]/35',
+  工程日志: 'bg-[#F59E0B]/15 text-[#B45309] dark:text-[#FFB830] border-[#F59E0B]/35',
 };
 
 const NOW_ITEMS = [
   {
-    tag: 'TINKERING',
-    text: '用 Rust + Ratatui 给自己搓一个顺手的终端日志过滤小工具',
+    tag: 'HARNESS',
+    text: '搭建长时运行 Agent 的 Harness 与 Eval 闭环实验，观察失败模式与收敛节奏',
   },
   {
-    tag: 'READING',
-    text: '重读《Designing Data-Intensive Applications》，整理分布式事务精炼笔记',
+    tag: 'NOTES',
+    text: '持续整理 Context Engineering、Coding Agent 工作流与评测实践笔记',
   },
   {
-    tag: 'PLAYING',
-    text: '折腾 WebGL 软胶材质与程序化音效，给工作台加更多物理手感',
+    tag: 'WORKBENCH',
+    text: '打磨 piggy 这个小工作台，给长文阅读、视频精炼和桌面小摆件做减法与手感优化',
   },
 ];
 
@@ -205,7 +205,7 @@ export const BentoWorkbench: React.FC<BentoWorkbenchProps> = ({ notes }) => {
               </span>
               <div>
                 <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                  TOYBOX LAB
+                  PIGGY LAB
                 </span>
                 <h3 className="font-display font-bold text-lg text-[var(--text-primary)] leading-tight">
                   Playground · 好玩的小实验

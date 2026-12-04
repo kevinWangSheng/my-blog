@@ -149,8 +149,8 @@ export const HeroWorkbench: React.FC = () => {
     setPartySignal((n) => n + 1);
     const eggs = [
       '触发隐藏动作：360° 潮玩托马斯回旋！✨',
-      '发现彩蛋：Rust 借用检查器对你露出了微笑 🦀',
-      'GG Bond 能量满格！今天零回滚 🚀',
+      '发现彩蛋：Eval 基准全绿，Agent 自己把单测跑通了 🧪',
+      'GG Bond 能量满格！今天 Context 零污染 🚀',
     ];
     showBubble(eggs[Math.floor(Math.random() * eggs.length)], 2800);
   }, [showBubble]);
@@ -172,21 +172,20 @@ export const HeroWorkbench: React.FC = () => {
         <div className="lg:col-span-5 flex flex-col gap-5 order-2 lg:order-1">
           <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] font-mono text-[11px] font-semibold tracking-wider text-[var(--text-secondary)]">
             <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
-            <span>WORKBENCH // FIG-01</span>
+            <span>PIGGY // WORKBENCH</span>
           </div>
 
           <div className="space-y-3">
             <h1 className="font-display font-extrabold text-4xl sm:text-5xl tracking-tight leading-[1.08] text-[var(--text-primary)]">
-              工程师的
+              piggy 的
               <span className="relative inline-block mx-1.5 px-2.5 py-0.5 rounded-xl bg-[var(--accent-red)] text-white -rotate-1 border-[1.5px] border-[var(--border-strong)] shadow-[3px_3px_0px_var(--border-strong)]">
                 潮玩
               </span>
               工作台
             </h1>
             <p className="text-base sm:text-[17px] leading-relaxed text-[var(--text-secondary)] max-w-md">
-              日常写 <strong className="text-[var(--text-primary)] font-semibold">Java</strong>，业余折腾{' '}
-              <strong className="text-[var(--text-primary)] font-semibold">Rust</strong> 与各种好玩的小玩具。
-              这里不放简历，只放经得起回看的技术笔记和能随时把玩的小机关。
+              正在研究 <strong className="text-[var(--text-primary)] font-semibold">Agent Infra</strong>{' '}
+              中，暂时还没做出什么比较有名的东西，在努力中... 🛠️🐷
             </p>
           </div>
 

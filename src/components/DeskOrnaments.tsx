@@ -17,20 +17,20 @@ const ORNAMENTS: OrnamentItem[] = [
   {
     id: 'ferris',
     label: 'Ferris',
-    sub: 'Rust 业余折腾',
+    sub: '沙箱与底层玩具',
     lookX: -0.55,
     lookY: -0.65,
-    message: '内存安全，但先过借用检查！🦀',
-    dragMessage: '小心夹手！Ferris 正在检查生命周期',
+    message: 'Ferris 帮你把关沙箱边界，Agent 别乱跑！🦀',
+    dragMessage: '小心夹手！Ferris 正在检查工具调用权限',
   },
   {
     id: 'java',
     label: 'Java Cup',
-    sub: '日常主力战车',
+    sub: '续命热美式',
     lookX: 0.45,
     lookY: -0.65,
-    message: '来杯热美式，今天 GC 暂停 0ms ☕',
-    dragMessage: '别晃洒了！Virtual Threads 正在跑呢',
+    message: '来杯热美式，等这轮 Eval 跑完再看报告 ☕',
+    dragMessage: '别晃洒了！长时 Harness 还在后台跑着呢',
   },
 ];
 
@@ -167,9 +167,9 @@ export const DeskOrnaments: React.FC = () => {
       <p className="mt-2 font-mono text-[11px] text-[var(--text-muted)] flex items-center justify-between">
         <span>
           {activeId === 'ferris'
-            ? '→ 小猪正在围观 Ferris 🦀'
+            ? '→ 小猪正在围观 Ferris 巡检沙箱 🦀'
             : activeId === 'java'
-            ? '→ 小猪想喝一口 Java 热美式 ☕'
+            ? '→ 小猪端起热美式等 Eval 结果 ☕'
             : '悬停或拖拽摆件，看上方小猪反应'}
         </span>
       </p>

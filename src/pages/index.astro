@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { HeroWorkbench } from '../components/HeroWorkbench';
 import { BentoWorkbench, type NoteCardSummary } from '../components/BentoWorkbench';
+import { estimateReadingTime } from '../lib/reading-time';
 
 const allNotes = await getCollection('notes');
 const featuredNotes: NoteCardSummary[] = allNotes
@@ -15,11 +16,15 @@ const featuredNotes: NoteCardSummary[] = allNotes
     category: entry.data.category,
     tags: entry.data.tags,
     publishedAt: entry.data.publishedAt.toISOString().slice(0, 10),
-    readingTime: entry.data.readingTime,
+    readingTime: `${estimateReadingTime(entry.body)} min`,
   }));
 ---
 
-<BaseLayout title="TOYBOX.DEV — 工程师潮玩工作台" activeNav="home">
+<BaseLayout
+  title="piggy — Agent Infra 潮玩工作台"
+  description="piggy 的个人工作台 — 正在研究 Agent Infra 中，记录工程长文、视频精炼、工程日志与互动小玩具。"
+  activeNav="home"
+>
   <!-- Screen 1: Interactive 3D Hero Workbench -->
   <HeroWorkbench client:load />
 

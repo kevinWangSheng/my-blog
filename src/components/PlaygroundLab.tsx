@@ -61,7 +61,7 @@ export const PlaygroundLab: React.FC = () => {
   const [borrow, setBorrow] = useState<BorrowState>({
     immutCount: 0,
     hasMut: false,
-    log: 'value = String::from("toybox") — 当前自由可用',
+    log: 'value = String::from("piggy") — 当前自由可用',
     isError: false,
   });
 
@@ -276,7 +276,7 @@ export const PlaygroundLab: React.FC = () => {
           {/* Visual Slots */}
           <div className="p-4 rounded-2xl bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] space-y-3">
             <div className="flex items-center justify-between gap-2 font-mono text-xs">
-              <span className="text-[var(--text-secondary)] truncate">let mut value = "toybox";</span>
+              <span className="text-[var(--text-secondary)] truncate">let mut value = "piggy";</span>
               <span className="font-semibold text-[var(--text-primary)] shrink-0 tabular-nums">
                 {borrow.hasMut
                   ? 'EXCLUSIVE (&mut)'
