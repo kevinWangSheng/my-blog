@@ -7,11 +7,10 @@ const notes = defineCollection({
     title: z.string(),
     summary: z.string(),
     publishedAt: z.coerce.date(),
-    category: z.enum(['视频精炼', '技术实践', '思考']),
-    tags: z.array(z.string()),
-    readingTime: z.string(),
-    featured: z.boolean().default(false),
-    sourceNote: z.string().optional(),
+    category: z.enum(['长文', '视频精炼', '工程日志']),
+    tags: z.array(z.string()).default([]),
+    series: z.string().optional(),
+    updated: z.coerce.date().optional(),
   }),
 });
 
