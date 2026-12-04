@@ -375,20 +375,6 @@ export const HeroWorkbench: React.FC = () => {
                 onDragStateChange={handleDragStateChange}
               />
             )}
-
-            {/* Bottom Interaction Hints */}
-            <div className="pointer-events-none absolute bottom-3 left-4 right-4 z-10 flex flex-wrap items-center justify-center sm:justify-between gap-2 font-mono text-[11px] text-[var(--text-muted)]">
-              <div className="flex items-center gap-2 bg-[var(--bg-surface)]/85 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-[var(--border-subtle)]">
-                <span>👆 点击弹跳</span>
-                <span>·</span>
-                <span>🕶️ 点墨镜切暗黑</span>
-                <span>·</span>
-                <span>✋ 拖起把玩</span>
-              </div>
-              <span className="hidden sm:inline bg-[var(--bg-surface)]/85 px-2 py-1 rounded-lg border border-[var(--border-subtle)]">
-                SERIES 01
-              </span>
-            </div>
           </div>
         </div>
       </div>
