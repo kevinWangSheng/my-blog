@@ -1,8 +1,11 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { GripHorizontal, Minus } from 'lucide-react';
-import { GGBondScene } from './three/GGBondScene';
 import { PIG_QUOTES, type PigGazeTarget } from './three/types';
+
+const LazyGGBondScene = React.lazy(() =>
+  import('./three/GGBondScene').then((mod) => ({ default: mod.GGBondScene }))
+);
 import {
   getThemeIsDark,
   onHeroVisibility,
@@ -135,6 +138,7 @@ const DormantPigAvatar: React.FC<{ isDark: boolean }> = ({ isDark }) => (
 
 export const FloatingPigCompanion: React.FC = () => {
   const [mounted, setMounted] = useState(false);
+  const [detached, setDetached] = useState(false);
   const [isDark, setIsDark] = useState(false);
   const [heroVisible, setHeroVisible] = useState(true);
   const [isReadingMode, setIsReadingMode] = useState(false);
@@ -151,6 +155,7 @@ export const FloatingPigCompanion: React.FC = () => {
   const [externalGaze, setExternalGaze] = useState<PigGazeTarget>({ x: 0, y: 0, active: false });
 
   const bubbleTimeoutRef = useRef<number | null>(null);
+  const anchorRef = useRef<HTMLSpanElement | null>(null);
   const quoteIndexRef = useRef(0);
   const heroVisibleRef = useRef(heroVisible);
   const collapsedRef = useRef(collapsed);
@@ -207,6 +212,11 @@ export const FloatingPigCompanion: React.FC = () => {
   const syncPageState = useCallback(() => {
     if (typeof window === 'undefined') return;
 
+    if (anchorRef.current && !anchorRef.current.isConnected) {
+      setDetached(true);
+      return;
+    }
+
     const reading = document.body.classList.contains('reading-mode');
     const readingWidget = Boolean(document.getElementById('reading-pig-widget'));
     const safeVp = getSafeViewport();
@@ -254,6 +264,8 @@ export const FloatingPigCompanion: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (detached) return;
+
     setMounted(true);
     setDock(readDockPreference());
     syncPageState();
@@ -328,7 +340,7 @@ export const FloatingPigCompanion: React.FC = () => {
         window.clearTimeout(bubbleTimeoutRef.current);
       }
     };
-  }, [showBubble, syncPageState]);
+  }, [detached, showBubble, syncPageState]);
 
   const handleThemeToggle = useCallback(() => {
     const nextDark = toggleTheme();
@@ -455,10 +467,10 @@ export const FloatingPigCompanion: React.FC = () => {
     ]
   );
 
-  if (!mounted) return null;
+  if (!mounted || detached) return null;
 
-  // Hide completely (and unmount WebGL Canvas) whenever the Hero 3D stage is visible
-  const isVisible = !heroVisible;
+  // Hide completely (and unmount WebGL Canvas) whenever the Hero 3D stage is visible or on reading pages
+  const isVisible = !heroVisible && !isReadingMode;
 
   // Quadrant calculation for speech bubble auto-flip
   const effectiveEdge: 'left' | 'right' =
@@ -466,7 +478,9 @@ export const FloatingPigCompanion: React.FC = () => {
   const bubbleBelow = currentY < viewport.height * 0.32;
 
   return (
-    <AnimatePresence>
+    <>
+      <span ref={anchorRef} className="hidden" aria-hidden="true" />
+      <AnimatePresence>
       {isVisible && (
         <motion.div
           key="floating-pig-companion"
@@ -575,21 +589,24 @@ export const FloatingPigCompanion: React.FC = () => {
                   height: isMobile ? '148px' : '180px',
                 }}
               >
-                <GGBondScene
-                  compact
-                  isDark={isDark}
-                  externalGaze={externalGaze}
-                  pokeSignal={pokeSignal}
-                  partySignal={partySignal}
-                  onPoke={handlePoke}
-                  onSunglassesClick={handleThemeToggle}
-                  onDragStateChange={handleDragPigStateChange}
-                />
+                <Suspense fallback={null}>
+                  <LazyGGBondScene
+                    compact
+                    isDark={isDark}
+                    externalGaze={externalGaze}
+                    pokeSignal={pokeSignal}
+                    partySignal={partySignal}
+                    onPoke={handlePoke}
+                    onSunglassesClick={handleThemeToggle}
+                    onDragStateChange={handleDragPigStateChange}
+                  />
+                </Suspense>
               </div>
             </div>
           )}
         </motion.div>
       )}
-    </AnimatePresence>
+      </AnimatePresence>
+    </>
   );
 };

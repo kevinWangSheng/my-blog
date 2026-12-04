@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { estimateReadingTime } from '../../lib/reading-time';
 
 export async function getStaticPaths() {
   const notes = await getCollection('notes');
@@ -14,13 +15,16 @@ const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const formattedDate = entry.data.publishedAt.toISOString().slice(0, 10);
+const updatedDate = entry.data.updated ? entry.data.updated.toISOString().slice(0, 10) : null;
+const readingMinutes = estimateReadingTime(entry.body);
 ---
 
 <BaseLayout
-  title={`${entry.data.title} — TOYBOX.DEV`}
+  title={`${entry.data.title} — piggy`}
   description={entry.data.summary}
   activeNav="notes"
   readingMode={true}
+  ogType="article"
 >
   <!-- Calm, zero-framework-JS static reading layout -->
   <article class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
@@ -37,15 +41,21 @@ const formattedDate = entry.data.publishedAt.toISOString().slice(0, 10);
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
       <!-- Main Article Column -->
-      <div class="lg:col-span-8 max-w-[68ch] w-full">
-        <header class="mb-10 pb-8 border-b border-[var(--border-subtle)] space-y-4">
+      <div class="lg:col-span-8 max-w-[68ch] w-full min-w-0">
+        <header class="mb-8 pb-8 border-b border-[var(--border-subtle)] space-y-4">
           <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono">
             <span class="px-2.5 py-0.5 rounded-md font-semibold bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]">
               {entry.data.category}
             </span>
             <span class="text-[var(--text-muted)]">{formattedDate}</span>
+            {updatedDate && updatedDate !== formattedDate && (
+              <>
+                <span class="text-[var(--text-muted)]">·</span>
+                <span class="text-[var(--text-muted)]">更新于 {updatedDate}</span>
+              </>
+            )}
             <span class="text-[var(--text-muted)]">·</span>
-            <span class="text-[var(--text-muted)]">阅读约 {entry.data.readingTime}</span>
+            <span class="text-[var(--text-muted)]">阅读约 {readingMinutes} 分钟</span>
           </div>
 
           <h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-[1.2] text-[var(--text-primary)]">
@@ -56,9 +66,9 @@ const formattedDate = entry.data.publishedAt.toISOString().slice(0, 10);
             {entry.data.summary}
           </p>
 
-          {entry.data.sourceNote && (
+          {entry.data.series && (
             <p class="text-xs font-mono text-[var(--text-muted)] pt-1">
-              来源说明：{entry.data.sourceNote}
+              系列：{entry.data.series}
             </p>
           )}
 
@@ -70,6 +80,29 @@ const formattedDate = entry.data.publishedAt.toISOString().slice(0, 10);
             ))}
           </div>
         </header>
+
+        <!-- Collapsible Mobile TOC (visible below lg) -->
+        {tocHeadings.length > 0 && (
+          <details class="lg:hidden mb-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] group">
+            <summary class="px-4 py-3 cursor-pointer select-none list-none flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
+              <span>ON THIS PAGE // 目录 ({tocHeadings.length})</span>
+              <span class="transition-transform duration-200 group-open:rotate-180" aria-hidden="true">▾</span>
+            </summary>
+            <nav aria-label="文章目录" class="px-4 pb-4 pt-2 border-t border-[var(--border-subtle)] space-y-2 text-sm max-h-72 overflow-y-auto">
+              {tocHeadings.map((heading) => (
+                <a
+                  href={`#${heading.slug}`}
+                  class:list={[
+                    'block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors',
+                    heading.depth === 3 ? 'pl-4 text-xs' : 'font-medium',
+                  ]}
+                >
+                  {heading.text}
+                </a>
+              ))}
+            </nav>
+          </details>
+        )}
 
         <!-- Static Markdown Body with Shiki Dual-Theme Highlighting -->
         <div class="prose-article">
@@ -96,7 +129,7 @@ const formattedDate = entry.data.publishedAt.toISOString().slice(0, 10);
       <!-- Sticky Minimal TOC Sidebar (Desktop) -->
       {tocHeadings.length > 0 && (
         <aside class="hidden lg:block lg:col-span-4 sticky top-24">
-          <div class="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+          <div class="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] max-h-[calc(100vh-8rem)] overflow-y-auto">
             <div class="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-3">
               ON THIS PAGE // TOC
             </div>
@@ -173,60 +206,89 @@ const formattedDate = entry.data.publishedAt.toISOString().slice(0, 10);
     </span>
   </button>
 
-  <!-- Tiny vanilla inline script for reading progress + active TOC highlight -->
+  <!-- Tiny vanilla inline script for reading progress + active TOC highlight (ClientRouter-safe) -->
   <script is:inline>
     (function () {
-      const ring = document.getElementById('reading-progress-ring');
-      const label = document.getElementById('reading-progress-label');
-      const widget = document.getElementById('reading-pig-widget');
-      const circumference = 150.8;
-
-      function updateProgress() {
-        const scrollTop = window.scrollY || document.documentElement.scrollTop;
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
-        if (ring) {
-          ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+      function initReadingPage() {
+        if (typeof window.__piggyReadingCleanup === 'function') {
+          window.__piggyReadingCleanup();
+          window.__piggyReadingCleanup = null;
         }
-        if (label) {
-          label.textContent = Math.round(ratio * 100) + '%';
+
+        var ring = document.getElementById('reading-progress-ring');
+        var label = document.getElementById('reading-progress-label');
+        var widget = document.getElementById('reading-pig-widget');
+        if (!widget) return;
+
+        var circumference = 150.8;
+
+        function updateProgress() {
+          var scrollTop = window.scrollY || document.documentElement.scrollTop;
+          var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          var ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+          if (ring) {
+            ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+          }
+          if (label) {
+            label.textContent = Math.round(ratio * 100) + '%';
+          }
         }
-      }
 
-      window.addEventListener('scroll', updateProgress, { passive: true });
-      updateProgress();
-
-      if (widget) {
-        widget.addEventListener('click', function () {
+        function handleScrollTop() {
           window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-      }
+        }
 
-      // Active TOC highlight
-      const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
-      if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
-        const headingEls = tocLinks
-          .map((link) => document.getElementById(link.getAttribute('data-toc-link') || ''))
-          .filter(Boolean);
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        widget.addEventListener('click', handleScrollTop);
+        updateProgress();
 
-        const observer = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting) {
-                const id = entry.target.id;
-                tocLinks.forEach((link) => {
-                  const active = link.getAttribute('data-toc-link') === id;
-                  link.style.color = active ? 'var(--accent-red)' : '';
-                  link.style.fontWeight = active ? '700' : '';
-                });
+        // Active TOC highlight
+        var observer = null;
+        var tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+        if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+          var headingEls = tocLinks
+            .map(function (link) {
+              return document.getElementById(link.getAttribute('data-toc-link') || '');
+            })
+            .filter(Boolean);
+
+          observer = new IntersectionObserver(
+            function (entries) {
+              for (var i = 0; i < entries.length; i++) {
+                var entry = entries[i];
+                if (entry.isIntersecting) {
+                  var id = entry.target.id;
+                  tocLinks.forEach(function (link) {
+                    var active = link.getAttribute('data-toc-link') === id;
+                    link.style.color = active ? 'var(--accent-red)' : '';
+                    link.style.fontWeight = active ? '700' : '';
+                  });
+                }
               }
-            }
-          },
-          { rootMargin: '-20% 0px -70% 0px' }
-        );
+            },
+            { rootMargin: '-20% 0px -70% 0px' }
+          );
 
-        headingEls.forEach((el) => observer.observe(el));
+          headingEls.forEach(function (el) {
+            observer.observe(el);
+          });
+        }
+
+        window.__piggyReadingCleanup = function () {
+          window.removeEventListener('scroll', updateProgress);
+          widget.removeEventListener('click', handleScrollTop);
+          if (observer) {
+            observer.disconnect();
+            observer = null;
+          }
+        };
       }
+
+      if (!window.__piggyReadingPageBound) {
+        window.__piggyReadingPageBound = true;
+        document.addEventListener('astro:page-load', initReadingPage);
+      }
+      initReadingPage();
     })();
   </script>
 </BaseLayout>

@@ -9,9 +9,9 @@ interface NotesFilterProps {
 }
 
 const categoryColors: Record<NoteCardSummary['category'], string> = {
+  长文: 'bg-[#245BFF]/12 text-[#1D4ED8] dark:text-[#00E5FF] border-[#245BFF]/30',
   视频精炼: 'bg-[#FF4826]/12 text-[#E03516] dark:text-[#FF7861] border-[#FF4826]/30',
-  技术实践: 'bg-[#245BFF]/12 text-[#1D4ED8] dark:text-[#00E5FF] border-[#245BFF]/30',
-  思考: 'bg-[#F59E0B]/15 text-[#B45309] dark:text-[#FFB830] border-[#F59E0B]/35',
+  工程日志: 'bg-[#F59E0B]/15 text-[#B45309] dark:text-[#FFB830] border-[#F59E0B]/35',
 };
 
 export const NotesFilter: React.FC<NotesFilterProps> = ({ notes, allTags }) => {

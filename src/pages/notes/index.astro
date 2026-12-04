@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { NotesFilter } from '../../components/NotesFilter';
 import type { NoteCardSummary } from '../../components/BentoWorkbench';
+import { estimateReadingTime } from '../../lib/reading-time';
 
 const entries = await getCollection('notes');
 const sortedNotes: NoteCardSummary[] = entries
@@ -14,21 +15,29 @@ const sortedNotes: NoteCardSummary[] = entries
     category: entry.data.category,
     tags: entry.data.tags,
     publishedAt: entry.data.publishedAt.toISOString().slice(0, 10),
-    readingTime: entry.data.readingTime,
+    readingTime: `${estimateReadingTime(entry.body)} 分钟`,
   }));
 
-// Priority tags first, followed by any additional unique tags
-const priorityOrder = ['视频精炼', '技术实践', 'Rust', 'Java', '思考'];
-const tagSet = new Set<string>();
-for (const p of priorityOrder) tagSet.add(p);
+// Priority categories & tags first, followed by any additional unique tags present in entries
+const priorityOrder = ['长文', '视频精炼', '工程日志', 'agents', 'eval', 'context-engineering'];
+const availableTags = new Set<string>();
 for (const n of sortedNotes) {
-  tagSet.add(n.category);
-  for (const t of n.tags) tagSet.add(t);
+  availableTags.add(n.category);
+  for (const t of n.tags) availableTags.add(t);
 }
+const tagSet = new Set<string>();
+for (const p of priorityOrder) {
+  if (availableTags.has(p)) tagSet.add(p);
+}
+for (const t of availableTags) tagSet.add(t);
 const allTags = Array.from(tagSet);
 ---
 
-<BaseLayout title="技术笔记库 — TOYBOX.DEV" activeNav="notes">
+<BaseLayout
+  title="技术笔记库 — piggy"
+  description="聚焦 Agent Infra、Coding Agent 工程、Eval 与上下文工程的长文、视频精炼与工程日志。"
+  activeNav="notes"
+>
   <section class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
     <div class="mb-8 space-y-2.5 max-w-2xl">
       <span class="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
@@ -38,7 +47,7 @@ const allTags = Array.from(tagSet);
         技术笔记库
       </h1>
       <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-        不追求日更或流水账。这里只收录值得反复翻看的视频精炼、Java / Rust 技术实践与零星工程思考。
+        不追求日更或流水账。这里收录聚焦 Agent Infra、Coding Agent 工程、Eval 与上下文工程的长文、视频精炼与工程日志。
       </p>
     </div>
 
