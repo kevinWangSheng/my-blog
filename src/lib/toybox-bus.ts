@@ -4,7 +4,7 @@
  */
 
 export interface PigFocusPayload {
-  source: 'ferris' | 'java' | 'easter-egg' | 'playground-synth' | 'playground-borrow' | 'clear';
+  source: 'ferris' | 'java' | 'gopher' | 'python' | 'typescript' | 'terminal' | 'postgres' | 'docker' | 'git' | 'easter-egg' | 'playground-synth' | 'playground-borrow' | 'clear';
   /** Normalized gaze target (-1..1 for x, -1..1 for y) */
   lookX?: number;
   lookY?: number;
