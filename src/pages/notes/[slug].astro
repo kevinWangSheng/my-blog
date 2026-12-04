@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { estimateReadingTime } from '../../lib/reading-time';
+import { withBase } from '../../lib/url';
 
 export async function getStaticPaths() {
   const notes = await getCollection('notes');
@@ -31,7 +32,7 @@ const readingMinutes = estimateReadingTime(entry.body);
     <!-- Back link -->
     <div class="mb-8">
       <a
-        href="/notes"
+        href={withBase('/notes')}
         class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
       >
         <span>←</span>
@@ -112,13 +113,13 @@ const readingMinutes = estimateReadingTime(entry.body);
         <!-- Bottom Navigation -->
         <div class="mt-14 pt-8 border-t border-[var(--border-subtle)] flex items-center justify-between text-sm">
           <a
-            href="/notes"
+            href={withBase('/notes')}
             class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-red)] transition-colors"
           >
             ← 浏览更多笔记
           </a>
           <a
-            href="/"
+            href={withBase('/')}
             class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors"
           >
             回到首页工作台 →

@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../lib/url';
+
 interface Props {
   activeNav?: 'home' | 'notes' | 'playground';
   readingMode?: boolean;
@@ -7,9 +9,9 @@ interface Props {
 const { activeNav = 'home', readingMode = false } = Astro.props;
 
 const navItems = [
-  { id: 'home', label: 'Home', href: '/' },
-  { id: 'notes', label: 'Notes', href: '/notes' },
-  { id: 'playground', label: 'Playground', href: '/playground' },
+  { id: 'home', label: 'Home', href: withBase('/') },
+  { id: 'notes', label: 'Notes', href: withBase('/notes') },
+  { id: 'playground', label: 'Playground', href: withBase('/playground') },
 ] as const;
 ---
 
@@ -24,7 +26,7 @@ const navItems = [
   <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
     <!-- Brand Mark -->
     <a
-      href="/"
+      href={withBase('/')}
       class="group inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none"
       aria-label="回到首页"
     >

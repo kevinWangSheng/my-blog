@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/url';
 ---
 
 <BaseLayout
@@ -28,20 +29,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
       <div class="flex flex-wrap items-center justify-center gap-3">
         <a
-          href="/"
+          href={withBase('/')}
           class="toy-btn px-5 py-2.5 text-sm"
           style="background-color: var(--accent-red); color: #ffffff;"
         >
           返回首页
         </a>
         <a
-          href="/notes"
+          href={withBase('/notes')}
           class="toy-btn px-5 py-2.5 text-sm"
         >
           浏览 Notes
         </a>
         <a
-          href="/playground"
+          href={withBase('/playground')}
           class="toy-btn px-5 py-2.5 text-sm"
         >
           去 Playground 玩

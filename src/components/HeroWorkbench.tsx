@@ -17,6 +17,7 @@ import {
   playThemeSwitch,
   setSoundEnabled,
 } from '../lib/sound';
+import { withBase } from '../lib/url';
 
 export const HeroWorkbench: React.FC = () => {
   const [isDark, setIsDark] = useState(false);
@@ -285,7 +286,7 @@ export const HeroWorkbench: React.FC = () => {
           {/* Direct link to Notes Drawer */}
           <div className="flex items-center gap-4 pt-1">
             <a
-              href="/notes"
+              href={withBase('/notes')}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent-red)] transition-colors group"
             >
               <span>打开干货抽屉（Notes）</span>
@@ -293,7 +294,7 @@ export const HeroWorkbench: React.FC = () => {
             </a>
             <span className="text-[var(--border-strong)] opacity-30">/</span>
             <a
-              href="/playground"
+              href={withBase('/playground')}
               className="text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors"
             >
               去实验田逛逛 →

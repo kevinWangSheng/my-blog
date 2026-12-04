@@ -5,8 +5,9 @@ import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import type { PigModelAdapterProps } from './types';
 import { playBoing, playDrop, playPickup } from '../../lib/sound';
+import { withBase } from '../../lib/url';
 
-const MODEL_PATH = '/models/ggbond.glb';
+const MODEL_PATH = withBase('/models/ggbond.glb');
 const PLINTH_TOP_Y = -0.89;
 
 const damp = THREE.MathUtils.damp;

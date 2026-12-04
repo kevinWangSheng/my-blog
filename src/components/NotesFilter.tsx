@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ArrowUpRight, Tag } from 'lucide-react';
 import type { NoteCardSummary } from './BentoWorkbench';
 import { playMechanicalClick } from '../lib/sound';
+import { withBase } from '../lib/url';
 
 interface NotesFilterProps {
   notes: NoteCardSummary[];
@@ -62,7 +63,7 @@ export const NotesFilter: React.FC<NotesFilterProps> = ({ notes, allTags }) => {
         {filteredNotes.map((note) => (
           <a
             key={note.slug}
-            href={`/notes/${note.slug}`}
+            href={withBase(`/notes/${note.slug}`)}
             className="toy-card toy-card-interactive group p-5 sm:p-6 flex flex-col justify-between gap-4"
           >
             <div className="space-y-3">

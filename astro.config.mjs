@@ -2,10 +2,11 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import rehypeVideoEmbed from './src/plugins/rehype-video-embed.mjs';
+import rehypeBaseUrl from './src/plugins/rehype-base-url.mjs';
 
 export default defineConfig({
-  // TODO: 替换为实际部署域名
-  site: 'https://example.com',
+  site: 'https://kevinwangsheng.github.io',
+  base: '/my-blog',
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],
@@ -14,7 +15,7 @@ export default defineConfig({
     },
   },
   markdown: {
-    rehypePlugins: [rehypeVideoEmbed],
+    rehypePlugins: [rehypeVideoEmbed, [rehypeBaseUrl, '/my-blog']],
     shikiConfig: {
       themes: {
         light: 'github-light',

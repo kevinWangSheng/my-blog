@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Navbar from '../components/Navbar.astro';
 import { FloatingPigCompanion } from '../components/FloatingPigCompanion';
+import { withBase } from '../lib/url';
 
 interface Props {
   title: string;
@@ -22,7 +23,7 @@ const {
 
 const siteOrigin = Astro.site ?? Astro.url.origin;
 const canonicalUrl = new URL(Astro.url.pathname, siteOrigin);
-const ogImageUrl = new URL('/og.png', siteOrigin);
+const ogImageUrl = new URL(withBase('/og.png'), siteOrigin);
 ---
 
 <!doctype html>
@@ -32,8 +33,8 @@ const ogImageUrl = new URL('/og.png', siteOrigin);
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/rss.xml" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" title="piggy RSS" href={withBase('/rss.xml')} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={ogType} />
@@ -96,9 +97,9 @@ const ogImageUrl = new URL('/og.png', siteOrigin);
         <span>PIGGY // CRAFTED WITH ASTRO & THREE.JS</span>
       </div>
       <div class="flex items-center gap-4">
-        <a href="/notes" class="hover:text-[var(--text-primary)] transition-colors">Notes</a>
-        <a href="/playground" class="hover:text-[var(--text-primary)] transition-colors">Playground</a>
-        <a href="/rss.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a>
+        <a href={withBase('/notes')} class="hover:text-[var(--text-primary)] transition-colors">Notes</a>
+        <a href={withBase('/playground')} class="hover:text-[var(--text-primary)] transition-colors">Playground</a>
+        <a href={withBase('/rss.xml')} class="hover:text-[var(--text-primary)] transition-colors">RSS</a>
         <span>© {new Date().getFullYear()}</span>
       </div>
     </footer>

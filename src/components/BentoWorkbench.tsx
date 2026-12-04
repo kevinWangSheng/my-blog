@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, BookOpen, Cpu, FlaskConical, Radio } from 'lucide-react';
 import { DeskOrnaments } from './DeskOrnaments';
+import { withBase } from '../lib/url';
 
 export interface NoteCardSummary {
   slug: string;
@@ -51,7 +52,7 @@ export const BentoWorkbench: React.FC<BentoWorkbenchProps> = ({ notes }) => {
           </h2>
         </div>
         <a
-          href="/notes"
+          href={withBase('/notes')}
           className="hidden sm:inline-flex items-center gap-1 font-mono text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-red)] transition-colors"
         >
           <span>查看全部笔记</span>
@@ -84,7 +85,7 @@ export const BentoWorkbench: React.FC<BentoWorkbenchProps> = ({ notes }) => {
               </div>
             </div>
             <a
-              href="/notes"
+              href={withBase('/notes')}
               className="toy-btn px-3 py-1.5 text-xs font-mono"
             >
               全部 →
@@ -95,7 +96,7 @@ export const BentoWorkbench: React.FC<BentoWorkbenchProps> = ({ notes }) => {
             {notes.map((note) => (
               <a
                 key={note.slug}
-                href={`/notes/${note.slug}`}
+                href={withBase(`/notes/${note.slug}`)}
                 className="group py-3.5 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 hover:translate-x-1 transition-transform duration-150"
               >
                 <div className="space-y-1 flex-1 min-w-0">
@@ -181,7 +182,7 @@ export const BentoWorkbench: React.FC<BentoWorkbenchProps> = ({ notes }) => {
 
         {/* Card 4: Playground Entry Card — spans 6 cols */}
         <motion.a
-          href="/playground"
+          href={withBase('/playground')}
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
