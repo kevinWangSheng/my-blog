@@ -1,0 +1,352 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="四轮研究：从术语与领域地图，到端到端流程家族、生命周期节点、控制平面，再到跨家族机制比较与反面证据。"><link rel="canonical" href="https://kevinwangsheng.github.io/my-blog/notes/agentic-software-delivery/"><link rel="icon" type="image/svg+xml" href="/my-blog/favicon.svg"><link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/my-blog/rss.xml"><meta property="og:title" content="Agentic Software Delivery：当前实践、流程家族与控制边界 — piggy"><meta property="og:description" content="四轮研究：从术语与领域地图，到端到端流程家族、生命周期节点、控制平面，再到跨家族机制比较与反面证据。"><meta property="og:type" content="article"><meta property="og:url" content="https://kevinwangsheng.github.io/my-blog/notes/agentic-software-delivery/"><meta property="og:site_name" content="piggy"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><title>Agentic Software Delivery：当前实践、流程家族与控制边界 — piggy</title><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/my-blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.D1flA_eR.js"></script><!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions --><script>
+      (function () {
+        function applySavedTheme(doc) {
+          try {
+            const target = doc || document;
+            const saved = localStorage.getItem('toybox-theme');
+            if (saved === 'dark') {
+              target.documentElement.classList.add('dark');
+            } else {
+              target.documentElement.classList.remove('dark');
+            }
+          } catch (e) {}
+        }
+
+        applySavedTheme(document);
+
+        if (!window.__toyboxThemeSyncBound) {
+          window.__toyboxThemeSyncBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              applySavedTheme(ev.newDocument);
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applySavedTheme(document);
+          });
+        }
+      })();
+    </script><link rel="stylesheet" href="/my-blog/_astro/BaseLayout.CsxqgQEW.css"></head><body class="min-h-screen flex flex-col selection:bg-[#FF4826]/20 selection:text-[#FF4826] reading-mode"><header class="sticky top-0 z-40 w-full backdrop-blur-md transition-colors duration-300 bg-[var(--bg-canvas)]/88 border-b border-[var(--border-subtle)]"><div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4"><!-- Brand Mark --><a href="/my-blog/" class="group inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none" aria-label="回到首页"><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--accent-red)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] flex items-center justify-center text-white font-display font-extrabold text-xs sm:text-sm transition-transform duration-150 group-hover:-rotate-6 group-hover:scale-105">GG</span><div class="flex flex-col leading-none"><span class="font-display font-bold text-sm sm:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">piggy</span><span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider hidden sm:block">AGENT INFRA · WORKBENCH</span></div></a><!-- Minimal Primary Navigation --><nav aria-label="主导航" class="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 rounded-2xl bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] min-w-0"><a href="/my-blog/" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Home</a><a href="/my-blog/notes" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 bg-[var(--text-primary)] text-[var(--bg-surface)]" aria-current="page">Notes</a><a href="/my-blog/playground" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Playground</a></nav><!-- Compact Theme Toggle (Pure vanilla JS — CSS Grid overlap locks exact width across themes) --><button id="nav-theme-toggle" type="button" class="toy-btn shrink-0 px-2 sm:px-2.5 justify-center py-1.5 text-xs font-mono" aria-label="切换明暗主题" title="切换明暗工作台"><span class="inline-grid items-center justify-items-center"><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap dark:invisible"><svg class="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><span class="hidden md:inline">DAY</span></span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap invisible dark:visible"><svg class="w-3.5 h-3.5 shrink-0 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span class="hidden md:inline text-[#00E5FF]">GEEK</span></span></span></button></div></header><script>
+  (function () {
+    function bindNavThemeToggle() {
+      const btn = document.getElementById('nav-theme-toggle');
+      if (!btn || btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try {
+          localStorage.setItem('toybox-theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('toybox:theme-change', { detail: { isDark: nextDark } }));
+      });
+    }
+
+    bindNavThemeToggle();
+    if (!window.__toyboxNavThemeBound) {
+      window.__toyboxNavThemeBound = true;
+      document.addEventListener('astro:page-load', bindNavThemeToggle);
+    }
+  })();
+</script><main class="flex-1 w-full"><article class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"><!-- Back link --><div class="mb-8"><a href="/my-blog/notes" class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><span>←</span><span>返回技术笔记库</span></a></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"><!-- Main Article Column --><div class="lg:col-span-8 max-w-[68ch] w-full min-w-0"><header class="mb-8 pb-8 border-b border-[var(--border-subtle)] space-y-4"><div class="flex flex-wrap items-center gap-2.5 text-xs font-mono"><span class="px-2.5 py-0.5 rounded-md font-semibold bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]">长文</span><span class="text-[var(--text-muted)]">2026-10-06</span><span class="text-[var(--text-muted)]">·</span><span class="text-[var(--text-muted)]">阅读约 6 分钟</span></div><h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-[1.2] text-[var(--text-primary)]">Agentic Software Delivery：当前实践、流程家族与控制边界</h1><p class="text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">四轮研究：从术语与领域地图，到端到端流程家族、生命周期节点、控制平面，再到跨家族机制比较与反面证据。</p><div class="flex flex-wrap gap-1.5 pt-1"><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#agents</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#software-factory</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#research</span></div><div class="pt-2"><a href="/my-blog/notes/interactive/agentic-software-delivery-research/agentic-software-delivery-research.html" target="_blank" rel="noopener" class="toy-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono">打开完整交互版 ↗</a></div></header><!-- Collapsible Mobile TOC (visible below lg) --><details class="lg:hidden mb-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] group"><summary class="px-4 py-3 cursor-pointer select-none list-none flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]"><span>ON THIS PAGE // 目录 (11)</span><span class="transition-transform duration-200 group-open:rotate-180" aria-hidden="true">▾</span></summary><nav aria-label="文章目录" class="px-4 pb-4 pt-2 border-t border-[var(--border-subtle)] space-y-2 text-sm max-h-72 overflow-y-auto"><a href="#结论摘要" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">结论摘要</a><a href="#术语和层级" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">术语和层级</a><a href="#共同机制链" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">共同机制链</a><a href="#人类和-agent-的边界" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">人类和 agent 的边界</a><a href="#结果证据和反证" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">结果证据和反证</a><a href="#证据规则" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">证据规则</a><a href="#时效规则" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">时效规则</a><a href="#案例覆盖补充" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">案例覆盖补充</a><a href="#报告边界和未解决问题" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">报告边界和未解决问题</a><a href="#分轮研究材料" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">分轮研究材料</a><a href="#研究状态" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">研究状态</a></nav></details><!-- Static Markdown Body with Shiki Dual-Theme Highlighting --><div class="prose-article"><blockquote>
+<p>这篇是文字版全文。图表与交互完整的版本见 <a href="/my-blog/notes/interactive/agentic-software-delivery-research/agentic-software-delivery-research.html">交互版</a>。</p>
+</blockquote>
+<p><strong>研究状态：</strong> 当前阶段报告（截至 2026-10-05）<br>
+<strong>研究范围：</strong> 完整软件生命周期，研发交付为主轴；需求、测试、发布、运维、安全、权限、成本和组织协作作为相关层。<br>
+<strong>报告用途：</strong> 描述和比较当前实践。报告不包含我们未来环境的设计方案。</p>
+<h2 id="结论摘要">结论摘要</h2>
+<p>当前没有一个全行业统一的总称。本报告使用 <strong>agentic software delivery operating models</strong> 作为中性工作分类；它不是已被行业正式采纳的术语。</p>
+<p>公开实践目前可以保留为六类端到端交付流程家族的工作假设；独立案例对异步 issue-to-PR、控制面编排和事件驱动流程支持较强，但交互式个人流程、agent-first 工厂和跨仓库分阶段变更仍然采样不足。另有一个正交的 runtime/执行基底层：</p>
+<ol>
+<li>交互式任务到变更；</li>
+<li>异步 Issue 到 PR；</li>
+<li>以 ticket、依赖图或项目管理系统为控制面的持续 agent；</li>
+<li>agent-first 仓库或 software factory；</li>
+<li>由 PR、CI、告警和维护事件触发的生命周期工厂；</li>
+<li>分阶段的跨仓库或代码库范围变更。</li>
+</ol>
+<p>长运行 agent runtime、worktree/devbox/sandbox 隔离、verification/evidence、identity/policy 和 observability 是支撑上述流程的正交实现面，不计入端到端流程家族。</p>
+<p>这六类流程不是六种互斥产品，而是围绕不同控制平面对象和动作边界组合出的流程形态。关键横向坐标是：</p>
+<ul>
+<li>控制平面对象：session、ticket、dependency graph、event、staged changeset；</li>
+<li>动作边界：建议、编辑、PR、merge、release、生产变更；</li>
+<li>状态位置：会话、任务系统、代码库、运行时、部署系统；</li>
+<li>人类责任：需求和风险接受、受保护分支、发布、回滚、事故指挥。</li>
+</ul>
+<p>当前公开证据反复支持 agent 执行、测试和评估、CI 修复、PR 准备、分阶段变更、事件路由、维护和证据采集。公开案例在动作边界上已经分化：Stripe 等流程仍保留人工 PR 审阅/批准，StrongDM 明确主张不由人写或审代码，而以规格、场景和外部行为结果作为门槛。生产 merge/release 仍须逐案例核查；在本轮截至 2026-10-05 的公开材料检索中，没有找到足以证明广泛安全自治发布的独立 D4 证据。</p>
+<h2 id="术语和层级">术语和层级</h2>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>常见术语</th>
+<th>本报告中的含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务执行</td>
+<td>coding agent / agentic coding</td>
+<td>agent 独立完成一个编码或修复任务</td>
+</tr>
+<tr>
+<td>工程方法</td>
+<td>agentic software engineering</td>
+<td>围绕 agent 重新组织工程活动、环境和反馈</td>
+</tr>
+<tr>
+<td>生命周期</td>
+<td>agentic SDLC / AI-DLC</td>
+<td>agent 参与需求、设计、实现、测试、运维的端到端流程</td>
+</tr>
+<tr>
+<td>系统支撑</td>
+<td>harness engineering / agent runtime</td>
+<td>工具循环、上下文、状态、执行环境、隔离和恢复</td>
+</tr>
+<tr>
+<td>协作结构</td>
+<td>multi-agent software engineering</td>
+<td>多个 agent 的分工、并行、交接和审查</td>
+</tr>
+<tr>
+<td>组织模型</td>
+<td>software factory / AI software factory</td>
+<td>可持续运行的任务、agent、环境、门禁和交付系统</td>
+</tr>
+<tr>
+<td>高自治主张</td>
+<td>dark factory / lights-out</td>
+<td>强调减少或取消人工逐步操作；定义和证据边界不稳定</td>
+</tr>
+</tbody>
+</table>
+<p>这些术语不能互换。比如一个 agent 能更新 PR，不等于它能合并；能合并不等于能发布；能发布也不等于能安全回滚。</p>
+<h2 id="共同机制链">共同机制链</h2>
+<p>跨流程家族反复出现的机制链是：</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>目标/需求</span></span>
+<span class="line"><span>  → 规格与验收边界</span></span>
+<span class="line"><span>  → 任务分解与 handoff contract</span></span>
+<span class="line"><span>  → 上下文、规则和权限装配</span></span>
+<span class="line"><span>  → 隔离执行环境</span></span>
+<span class="line"><span>  → agent 执行与工具调用</span></span>
+<span class="line"><span>  → 测试、评估和外部验证</span></span>
+<span class="line"><span>  → review 与证据采集</span></span>
+<span class="line"><span>  → PR/changeset</span></span>
+<span class="line"><span>  → 受保护的 merge/release 边界</span></span>
+<span class="line"><span>  → 运行反馈、维护和规则更新</span></span></code></pre>
+<p>这里的 handoff 不只是 prompt。当前材料显示，有效交接至少涉及目标、权限、上下文、证据要求、当前状态、停止条件和失败处理。</p>
+<p>Harness、控制平面、执行环境和发布权是不同层。worktree、容器、VM 或 sandbox 可以隔离执行，但不会自动赋予 merge 或 release 权限。验证和证据流也是跨流程层，而不是仅仅在最后执行一次测试。</p>
+<h2 id="人类和-agent-的边界">人类和 agent 的边界</h2>
+<p>公开案例中的自动化最集中在：</p>
+<ul>
+<li>代码和配置执行；</li>
+<li>测试、lint、扫描、浏览器和 E2E 验证；</li>
+<li>CI 修复和 PR 准备；</li>
+<li>分阶段变更和 canary；</li>
+<li>事件路由、维护和证据整理。</li>
+</ul>
+<p>公开案例中仍经常由人或服务器策略控制的边界包括：</p>
+<ul>
+<li>需求解释和风险接受；</li>
+<li>生产副作用授权；</li>
+<li>受保护分支的最终合并（但 StrongDM 的 dark-factory 路径公开声称不采用传统人工代码审查）；</li>
+<li>发布和回滚；</li>
+<li>事故指挥与责任归属。</li>
+</ul>
+<p>这描述的是不同公开案例中的分化边界，不是“人类 review 必然存在”，也不是不可改变的技术限制。</p>
+<h2 id="结果证据和反证">结果证据和反证</h2>
+<p>目前没有公开案例同时提供完整的：</p>
+<p><code>agent 变更尝试 → 接受 → 发布 → 缺陷逃逸 → 回滚</code><br>
+以及人工主动时间、重试、返工、基础设施成本和安全事件的统一分母。</p>
+<p>因此，当前证据不支持一个普遍的生产力百分比，也不支持“更多自治必然更快、更安全或更便宜”。METR 2025 年的受控研究在特定工具、任务和成熟仓库条件下观察到速度下降；METR 2026 年又指出更广泛采用带来了选择效应，使后续估计难以解释，不能把早期 19% 直接外推到当前。DORA 的观察性材料同时显示吞吐和交付稳定性之间存在张力。OpenAI、Uber 等案例说明了机制和真实使用场景，但其效率、成本和规模数字仍主要是主体自报，不能直接外推。</p>
+<p>当前最稳妥的跨案例结论是：</p>
+<blockquote>
+<p>Agentic 软件交付系统正在把更多执行、验证、协调和维护工作交给 agent，同时增加持久任务状态、隔离执行、证据采集和策略门禁；结果仍取决于任务类型、代码库成熟度、模型和工具版本、控制平面、人类工作量以及测量质量。</p>
+</blockquote>
+<h2 id="证据规则">证据规则</h2>
+<ul>
+<li><strong>F：事实</strong>，来源直接支持的日期、配置、机制或结果；</li>
+<li><strong>C：案例观察</strong>，特定主体在特定环境中的做法；</li>
+<li><strong>X：跨案例模式</strong>，多个可比案例重复出现；</li>
+<li><strong>R：推理</strong>，由多个事实或案例推导；</li>
+<li><strong>H：假设</strong>，待验证命题；</li>
+<li><strong>U：未知</strong>，证据不足或缺失分母。</li>
+</ul>
+<p>部署状态另标为 D0（概念）、D1（演示/原型）、D2（试点）、D3（持续生产实践）、D4（独立佐证的生产证据）。产品页面中的“production-ready”不自动等于 D3 或 D4。</p>
+<h2 id="时效规则">时效规则</h2>
+<p>不同层以不同速度变化：</p>
+<ul>
+<li>产品、模型、API、runtime：默认 90 天复查窗口；</li>
+<li>工作流节点和编排方式：默认 6 个月；</li>
+<li>组织操作模型、质量门禁和仓库制度：默认 12 个月。</li>
+</ul>
+<p>这些是复查触发器，不是自动删除规则。旧材料可以继续作为历史、来源或机制证据，但不能在没有重新验证时代表当前产品能力。</p>
+<h2 id="案例覆盖补充">案例覆盖补充</h2>
+<p>本轮补充了两类此前采样不足的材料：Stripe Minions 与 StrongDM Software/Dark Factory 的组织级实践，以及 Simon Willison、Armin Ronacher、Geoffrey Huntley 等个人/小团队工作流。它们显示 agent-first 工厂内部存在不同动作边界：有人审 PR、无人写代码，或连传统人工代码审查都取消，改用规格、场景、holdout 和外部行为结果作为门槛。它们扩大了案例覆盖，但并没有解决生产 merge/release、成本、缺陷逃逸和长期维护的证据缺口。</p>
+<h2 id="报告边界和未解决问题">报告边界和未解决问题</h2>
+<p>本轮没有解决以下问题，也没有用推测填补：</p>
+<ul>
+<li>长期架构一致性和维护成本；</li>
+<li>agent 澄清和任务分解的实际人工比例；</li>
+<li>多 agent 重复副作用和跨仓库冲突；</li>
+<li>review 队列、人工主动时间和异常处理成本；</li>
+<li>大规模自治 merge/release 的独立生产证据；</li>
+<li>统一的成本—接受结果分母；</li>
+<li>不同风险等级和代码库成熟度下的迁移条件；</li>
+<li>当前流程家族的真实普及率。</li>
+</ul>
+<p>这些是研究结论中的证据缺口，不是未来环境的设计建议。</p>
+<h2 id="分轮研究材料">分轮研究材料</h2>
+<ul>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/round-1/landscape/terminology-and-field-map.html">Round 1：术语与领域地图</a></li>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/round-1/workflows/end-to-end-workflow-families.html">Round 1：端到端流程家族</a></li>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/round-1/evidence/currentness-and-evidence-rules.html">Round 1：当前性与证据规则</a></li>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/round-1/synthesis.html">Round 1 综合</a></li>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/round-2/case-validation/independent-case-validation.html">Round 2：独立案例验证</a></li>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/round-2/control-planes/control-plane-and-boundaries.html">Round 2：控制平面和边界</a></li>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/round-2/node-map/lifecycle-node-map.html">Round 2：生命周期节点地图</a></li>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/round-2/synthesis.html">Round 2 综合</a></li>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/round-3/spec-context/specification-context-and-isolation.html">Round 3：规格、上下文和隔离</a></li>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/round-3/verification-delivery/verification-review-and-release.html">Round 3：验证、review 和发布</a></li>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/round-3/ops-governance/operations-security-cost-and-governance.html">Round 3：运维、安全、成本和治理</a></li>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/round-3/synthesis.html">Round 3 综合</a></li>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/round-4/mechanism-comparison/cross-family-mechanism-comparison.html">Round 4：跨流程机制比较</a></li>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/round-4/outcomes-counterevidence/outcomes-and-counterevidence.html">Round 4：结果和反证</a></li>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/round-4/implementation-index/implementation-surfaces.html">Round 4：实现面索引</a></li>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/cases/factories.html">组织级 Software/Dark Factory 案例</a></li>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/cases/individuals-and-small-teams.html">个人与小团队工作流案例</a></li>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/review.html">独立审计与修订清单</a></li>
+<li><a href="/my-blog/notes/interactive/agentic-software-delivery-research/final-review.html">修订后最终复核</a></li>
+</ul>
+<h2 id="研究状态">研究状态</h2>
+<p>当前阶段的领域、流程、节点、实现面和证据边界已经完成一轮闭环。后续应作为持续更新任务维护，优先复查快速变化的产品/runtime、补充独立生产证据、追踪上述未知项，而不是把缺失证据写成设计结论。</p></div><!-- Bottom Navigation --><div class="mt-14 pt-8 border-t border-[var(--border-subtle)] flex items-center justify-between text-sm"><a href="/my-blog/notes" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-red)] transition-colors">← 浏览更多笔记</a><a href="/my-blog/" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors">回到首页工作台 →</a></div></div><!-- Sticky Minimal TOC Sidebar (Desktop) --><aside class="hidden lg:block lg:col-span-4 sticky top-24"><div class="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] max-h-[calc(100vh-8rem)] overflow-y-auto"><div class="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-3">ON THIS PAGE // TOC</div><nav aria-label="文章目录" class="space-y-2 text-sm"><a href="#结论摘要" data-toc-link="结论摘要" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">结论摘要</a><a href="#术语和层级" data-toc-link="术语和层级" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">术语和层级</a><a href="#共同机制链" data-toc-link="共同机制链" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">共同机制链</a><a href="#人类和-agent-的边界" data-toc-link="人类和-agent-的边界" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">人类和 agent 的边界</a><a href="#结果证据和反证" data-toc-link="结果证据和反证" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">结果证据和反证</a><a href="#证据规则" data-toc-link="证据规则" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">证据规则</a><a href="#时效规则" data-toc-link="时效规则" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">时效规则</a><a href="#案例覆盖补充" data-toc-link="案例覆盖补充" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">案例覆盖补充</a><a href="#报告边界和未解决问题" data-toc-link="报告边界和未解决问题" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">报告边界和未解决问题</a><a href="#分轮研究材料" data-toc-link="分轮研究材料" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">分轮研究材料</a><a href="#研究状态" data-toc-link="研究状态" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">研究状态</a></nav></div></aside></div></article><button id="reading-pig-widget" type="button" aria-label="阅读进度与回到顶部" title="点击回到顶部" class="fixed bottom-6 right-6 z-30 group w-14 h-14 rounded-full bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[3px_3px_0px_var(--border-strong)] flex items-center justify-center cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5"><!-- Circular Progress Ring --><svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--border-subtle)" stroke-width="3"></circle><circle id="reading-progress-ring" cx="28" cy="28" r="24" fill="none" stroke="var(--accent-red)" stroke-width="3" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle></svg><!-- Minimal 2D GG Bond Avatar --><svg viewBox="0 0 40 40" class="w-8 h-8 relative z-10 transition-transform group-hover:scale-110" fill="none"><circle cx="11" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="29" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="20" cy="21" r="12" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><rect x="9" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="21.5" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="18.5" y="17" width="3" height="1.8" fill="#181715"></rect><ellipse cx="20" cy="24.5" rx="4.5" ry="3.2" fill="#FF8DA1" stroke="#181715" stroke-width="1.5"></ellipse><circle cx="18.4" cy="24.5" r="0.9" fill="#181715"></circle><circle cx="21.6" cy="24.5" r="0.9" fill="#181715"></circle></svg><span id="reading-progress-label" class="pointer-events-none absolute -top-7 right-0 px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono text-[10px] text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity">0%</span></button><script>
+    (function () {
+      function initReadingPage() {
+        if (typeof window.__piggyReadingCleanup === 'function') {
+          window.__piggyReadingCleanup();
+          window.__piggyReadingCleanup = null;
+        }
+
+        var ring = document.getElementById('reading-progress-ring');
+        var label = document.getElementById('reading-progress-label');
+        var widget = document.getElementById('reading-pig-widget');
+        if (!widget) return;
+
+        var circumference = 150.8;
+
+        function updateProgress() {
+          var scrollTop = window.scrollY || document.documentElement.scrollTop;
+          var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          var ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+          if (ring) {
+            ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+          }
+          if (label) {
+            label.textContent = Math.round(ratio * 100) + '%';
+          }
+        }
+
+        function handleScrollTop() {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        widget.addEventListener('click', handleScrollTop);
+        updateProgress();
+
+        // Active TOC highlight
+        var observer = null;
+        var tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+        if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+          var headingEls = tocLinks
+            .map(function (link) {
+              return document.getElementById(link.getAttribute('data-toc-link') || '');
+            })
+            .filter(Boolean);
+
+          observer = new IntersectionObserver(
+            function (entries) {
+              for (var i = 0; i < entries.length; i++) {
+                var entry = entries[i];
+                if (entry.isIntersecting) {
+                  var id = entry.target.id;
+                  tocLinks.forEach(function (link) {
+                    var active = link.getAttribute('data-toc-link') === id;
+                    link.style.color = active ? 'var(--accent-red)' : '';
+                    link.style.fontWeight = active ? '700' : '';
+                  });
+                }
+              }
+            },
+            { rootMargin: '-20% 0px -70% 0px' }
+          );
+
+          headingEls.forEach(function (el) {
+            observer.observe(el);
+          });
+        }
+
+        window.__piggyReadingCleanup = function () {
+          window.removeEventListener('scroll', updateProgress);
+          widget.removeEventListener('click', handleScrollTop);
+          if (observer) {
+            observer.disconnect();
+            observer = null;
+          }
+        };
+      }
+
+      if (!window.__piggyReadingPageBound) {
+        window.__piggyReadingPageBound = true;
+        document.addEventListener('astro:page-load', initReadingPage);
+      }
+      initReadingPage();
+    })();
+  </script></main><footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-[var(--border-subtle)] text-xs font-mono text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3"><div class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-[var(--accent-red)]"></span><span>PIGGY // CRAFTED WITH ASTRO & THREE.JS</span></div><div class="flex items-center gap-4"><a href="/my-blog/notes" class="hover:text-[var(--text-primary)] transition-colors">Notes</a><a href="/my-blog/playground" class="hover:text-[var(--text-primary)] transition-colors">Playground</a><a href="/my-blog/rss.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a><span>© 2026</span></div></footer><!-- Lazy video facade upgrade + progressive prose enhancements (ClientRouter compatible) --><script>
+      (function () {
+        function initVideoEmbeds() {
+          document.querySelectorAll('.video-embed:not([data-ready]) .video-embed__btn').forEach(function (btn) {
+            var box = btn.closest('.video-embed');
+            if (!box) return;
+            box.setAttribute('data-ready', '1');
+            btn.addEventListener('click', function () {
+              var src = box.getAttribute('data-embed-src');
+              if (!src) return;
+              var iframe = document.createElement('iframe');
+              iframe.src = src;
+              iframe.title = box.getAttribute('data-title') || '视频播放器';
+              iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+              iframe.setAttribute('allowfullscreen', '');
+              iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+              box.replaceChildren(iframe);
+            });
+          });
+        }
+
+        function enhanceProseMedia() {
+          document.querySelectorAll('.prose-article img:not([loading])').forEach(function (img) {
+            img.setAttribute('loading', 'lazy');
+            img.setAttribute('decoding', 'async');
+          });
+          document.querySelectorAll('.prose-article > table').forEach(function (table) {
+            if (table.parentElement && table.parentElement.classList.contains('prose-table-wrap')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'prose-table-wrap';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+          });
+        }
+
+        function runEnhancements() {
+          initVideoEmbeds();
+          enhanceProseMedia();
+        }
+
+        if (!window.__piggyVideoEmbedsBound) {
+          window.__piggyVideoEmbedsBound = true;
+          document.addEventListener('astro:page-load', runEnhancements);
+        }
+        runEnhancements();
+      })();
+    </script><!-- Persistent Floating Mini Desktop Companion (omitted on reading pages to keep three.js off article routes) --></body></html>

@@ -1,0 +1,804 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="同价位的点版本，真正改的是三个部署问题；能力提升集中在长时 agent 与科研；API 三个破坏性变更全是反蒸馏。"><link rel="canonical" href="https://kevinwangsheng.github.io/my-blog/notes/fable-5-1-first-day/"><link rel="icon" type="image/svg+xml" href="/my-blog/favicon.svg"><link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/my-blog/rss.xml"><meta property="og:title" content="Claude Fable 5.1 调研：特性与首日使用反馈 — piggy"><meta property="og:description" content="同价位的点版本，真正改的是三个部署问题；能力提升集中在长时 agent 与科研；API 三个破坏性变更全是反蒸馏。"><meta property="og:type" content="article"><meta property="og:url" content="https://kevinwangsheng.github.io/my-blog/notes/fable-5-1-first-day/"><meta property="og:site_name" content="piggy"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><title>Claude Fable 5.1 调研：特性与首日使用反馈 — piggy</title><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/my-blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.D1flA_eR.js"></script><!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions --><script>
+      (function () {
+        function applySavedTheme(doc) {
+          try {
+            const target = doc || document;
+            const saved = localStorage.getItem('toybox-theme');
+            if (saved === 'dark') {
+              target.documentElement.classList.add('dark');
+            } else {
+              target.documentElement.classList.remove('dark');
+            }
+          } catch (e) {}
+        }
+
+        applySavedTheme(document);
+
+        if (!window.__toyboxThemeSyncBound) {
+          window.__toyboxThemeSyncBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              applySavedTheme(ev.newDocument);
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applySavedTheme(document);
+          });
+        }
+      })();
+    </script><link rel="stylesheet" href="/my-blog/_astro/BaseLayout.CsxqgQEW.css"></head><body class="min-h-screen flex flex-col selection:bg-[#FF4826]/20 selection:text-[#FF4826] reading-mode"><header class="sticky top-0 z-40 w-full backdrop-blur-md transition-colors duration-300 bg-[var(--bg-canvas)]/88 border-b border-[var(--border-subtle)]"><div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4"><!-- Brand Mark --><a href="/my-blog/" class="group inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none" aria-label="回到首页"><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--accent-red)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] flex items-center justify-center text-white font-display font-extrabold text-xs sm:text-sm transition-transform duration-150 group-hover:-rotate-6 group-hover:scale-105">GG</span><div class="flex flex-col leading-none"><span class="font-display font-bold text-sm sm:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">piggy</span><span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider hidden sm:block">AGENT INFRA · WORKBENCH</span></div></a><!-- Minimal Primary Navigation --><nav aria-label="主导航" class="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 rounded-2xl bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] min-w-0"><a href="/my-blog/" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Home</a><a href="/my-blog/notes" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 bg-[var(--text-primary)] text-[var(--bg-surface)]" aria-current="page">Notes</a><a href="/my-blog/playground" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Playground</a></nav><!-- Compact Theme Toggle (Pure vanilla JS — CSS Grid overlap locks exact width across themes) --><button id="nav-theme-toggle" type="button" class="toy-btn shrink-0 px-2 sm:px-2.5 justify-center py-1.5 text-xs font-mono" aria-label="切换明暗主题" title="切换明暗工作台"><span class="inline-grid items-center justify-items-center"><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap dark:invisible"><svg class="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><span class="hidden md:inline">DAY</span></span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap invisible dark:visible"><svg class="w-3.5 h-3.5 shrink-0 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span class="hidden md:inline text-[#00E5FF]">GEEK</span></span></span></button></div></header><script>
+  (function () {
+    function bindNavThemeToggle() {
+      const btn = document.getElementById('nav-theme-toggle');
+      if (!btn || btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try {
+          localStorage.setItem('toybox-theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('toybox:theme-change', { detail: { isDark: nextDark } }));
+      });
+    }
+
+    bindNavThemeToggle();
+    if (!window.__toyboxNavThemeBound) {
+      window.__toyboxNavThemeBound = true;
+      document.addEventListener('astro:page-load', bindNavThemeToggle);
+    }
+  })();
+</script><main class="flex-1 w-full"><article class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"><!-- Back link --><div class="mb-8"><a href="/my-blog/notes" class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><span>←</span><span>返回技术笔记库</span></a></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"><!-- Main Article Column --><div class="lg:col-span-8 max-w-[68ch] w-full min-w-0"><header class="mb-8 pb-8 border-b border-[var(--border-subtle)] space-y-4"><div class="flex flex-wrap items-center gap-2.5 text-xs font-mono"><span class="px-2.5 py-0.5 rounded-md font-semibold bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]">长文</span><span class="text-[var(--text-muted)]">2026-09-02</span><span class="text-[var(--text-muted)]">·</span><span class="text-[var(--text-muted)]">阅读约 15 分钟</span></div><h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-[1.2] text-[var(--text-primary)]">Claude Fable 5.1 调研：特性与首日使用反馈</h1><p class="text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">同价位的点版本，真正改的是三个部署问题；能力提升集中在长时 agent 与科研；API 三个破坏性变更全是反蒸馏。</p><div class="flex flex-wrap gap-1.5 pt-1"><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#models</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#claude</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#research</span></div><div class="pt-2"><a href="/my-blog/notes/interactive/fable-5-1/visual/fable-5-1.html" target="_blank" rel="noopener" class="toy-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono">打开完整交互版 ↗</a></div></header><!-- Collapsible Mobile TOC (visible below lg) --><details class="lg:hidden mb-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] group"><summary class="px-4 py-3 cursor-pointer select-none list-none flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]"><span>ON THIS PAGE // 目录 (25)</span><span class="transition-transform duration-200 group-open:rotate-180" aria-hidden="true">▾</span></summary><nav aria-label="文章目录" class="px-4 pb-4 pt-2 border-t border-[var(--border-subtle)] space-y-2 text-sm max-h-72 overflow-y-auto"><a href="#0-一页结论" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">0. 一页结论</a><a href="#1-事实层官方特性" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">1. 事实层：官方特性</a><a href="#11-规格与定价" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.1 规格与定价</a><a href="#12-官方-benchmark" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.2 官方 benchmark</a><a href="#13-官方声明的六个能力提升方向" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.3 官方声明的六个能力提升方向</a><a href="#14-api-变更3-个破坏性--5-个新增" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.4 API 变更：3 个破坏性 + 5 个新增</a><a href="#15-官方承认的行为变化与提示词修法" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.5 官方承认的行为变化与提示词修法</a><a href="#16-安全合规与系统卡" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.6 安全、合规与系统卡</a><a href="#17-可用性" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.7 可用性</a><a href="#2-反馈层分渠道" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">2. 反馈层：分渠道</a><a href="#21-hacker-news主线程-917-条评论992-分" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.1 Hacker News（主线程 917 条评论，992 分）</a><a href="#22-x" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.2 X</a><a href="#23-独立评测有方法有数字" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.3 独立评测（有方法、有数字）</a><a href="#24-githubanthropicsclaude-code" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.4 GitHub（anthropics/claude-code）</a><a href="#25-中文渠道" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.5 中文渠道</a><a href="#26-reddit未能直接访问" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.6 Reddit（未能直接访问）</a><a href="#3-争议点分析" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">3. 争议点分析</a><a href="#31-更省还是更贵" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">3.1 「更省」还是「更贵」</a><a href="#32-一个档次还是增量" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">3.2 「一个档次」还是「增量」</a><a href="#33-写作风格" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">3.3 写作风格</a><a href="#34-安全分类器" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">3.4 安全分类器</a><a href="#35-preserved-thinking-的开发者反弹" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">3.5 preserved thinking 的开发者反弹</a><a href="#4-选型建议" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">4. 选型建议</a><a href="#5-方法与未确认清单" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">5. 方法与未确认清单</a><a href="#6-来源" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">6. 来源</a></nav></details><!-- Static Markdown Body with Shiki Dual-Theme Highlighting --><div class="prose-article"><blockquote>
+<p>这篇是文字版全文。图表与交互完整的版本见 <a href="/my-blog/notes/interactive/fable-5-1/visual/fable-5-1.html">交互版</a>。</p>
+</blockquote>
+<blockquote>
+<p>Fable 5.1 于 2026-09-01 发布。本报告成稿于发布后约 10 小时，社区反馈以「第一天」为主，长期口碑尚未形成。所有数字均标注来源；官方 benchmark 为厂商自报；第三方评测未在本机复现。未核实的内容标为「未确认」。证据原文见 <code>notes/</code>。</p>
+</blockquote>
+<hr>
+<h2 id="0-一页结论">0. 一页结论</h2>
+<p><strong>Fable 5.1 是什么。</strong> 与 Fable 5 同价位（$10 / $50 per MTok）的点版本升级，与 Mythos 5.1 是<strong>同一个模型</strong>，区别只在安全分类器：Fable 5.1 全平台 GA，Mythos 5.1 只给经审核的网络防御与生命科学机构。</p>
+<p><strong>官方这次主要修的是 Fable 5 上线 12 周暴露的三个部署问题，而不只是刷分：</strong></p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>Fable 5 的状态</th>
+<th>Fable 5.1 的改法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>太贵，企业用量小（Ramp 数据：仅占 Anthropic 企业端 ~6% token）</td>
+<td>缓存读 $1/MTok</td>
+<td>缓存读降到 <strong>$0.25/MTok</strong>（其他 Claude 模型的 1/4 比例），官方测算典型负载 -25%，重 agent 负载 -45%</td>
+</tr>
+<tr>
+<td>强制 30 天数据留存，企业合规过不了</td>
+<td>无 ZDR</td>
+<td>推出 <strong>Enterprise Frontier Safeguards</strong>（数据存客户自己的云，今秋分批上线），过渡期符合资格的企业可用 ZDR</td>
+</tr>
+<tr>
+<td>安全分类器误伤（HN 用户：一碰 Linux 就被踢回 Opus）</td>
+<td>上线时高误报</td>
+<td>cyber 干预 <strong>-60%/会话</strong>、允许在源码里找漏洞；bio 误报 <strong>-85%</strong>；渗透测试 / exploit 生成 / 二进制扫描仍回退到 Opus</td>
+</tr>
+</tbody>
+</table>
+<p><strong>能力提升集中在长任务与科研，通用 benchmark 是小幅增量。</strong> Terminal-Bench-Science 24.7% → 52.6%（翻倍），AutomationBench 17.1% → 31.4%；Terminal-Bench 4.0、HLE、OSWorld、GDPval 涨 1.5–4 个点。独立机构 Artificial Analysis 给出 Intelligence Index 66（榜首，Opus 5 为 63），ARC-AGI-2 90.0%。</p>
+<p><strong>API 层有三个破坏性变更，全部指向反蒸馏：</strong> 禁止强制 tool_choice；thinking 块只有本模型或更新模型可读；<strong>修改对话历史会让 thinking 块失效（“preserved thinking”）</strong>。第三条对 2026-08-31 后新建账号强制执行，未来模型对所有账号强制。自建 harness 里做上下文压缩、注入 reminder、动态改 system prompt 的团队需要改造。</p>
+<p><strong>第一天反馈的分布（HN 917 条评论 + X + 独立评测）：</strong></p>
+<ul>
+<li><strong>正面集中在三点</strong>：写作风格与沟通明显变好（Anthropic 员工与 Every、Amp 都把这列为最大惊喜）；长任务与中途 steer 更可靠（Amp、Every、Cognition 迁 Devin 流量）；相对 Opus 5 的 token 效率（Every 测 Slack agent 用一半 token，Snorkel 测成功运行少 58% 输出 token）。</li>
+<li><strong>负面集中在四点</strong>：价格仍是 Opus 两倍，订阅额度烧得快（HN 与 GitHub issue 报 20–60 分钟烧完 5 小时额度）；思维链依旧不可见、preserved thinking 被开发者视为「draconian」；EU AI Act 要求的文本水印引发质疑；除科研 benchmark 外「看不出一个档次的差距」。</li>
+<li><strong>最大矛盾点是 token 效率</strong>：Anthropic / Every / Amp / ARC 说更省，Artificial Analysis 说 max effort 下每任务成本比 Fable 5 高 20%（输出 140M token，「非常啰嗦」），HN 用户说额度反而烧得更快。三方说的是不同 effort 与不同负载，见第 3 节分析。</li>
+</ul>
+<p><strong>给选型的一句话：</strong> 缓存命中率高的长时 agent 负载（代码审查、多小时自主任务）是 5.1 的甜点，成本相对 Fable 5 真降；短交互、低缓存命中、或必须跑 max effort 的负载不会更便宜，Opus 5 仍是官方与多家评测推荐的默认起点。</p>
+<hr>
+<h2 id="1-事实层官方特性">1. 事实层：官方特性</h2>
+<h3 id="11-规格与定价">1.1 规格与定价</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>Fable 5.1</th>
+<th>对照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型 ID</td>
+<td><code>claude-fable-5-1</code>（Bedrock <code>anthropic.claude-fable-5-1</code>）</td>
+<td>Mythos 5.1：<code>claude-mythos-5-1</code>，仅受信访问</td>
+</tr>
+<tr>
+<td>上下文 / 输出</td>
+<td>1M（默认即最大）/ 128K</td>
+<td>与 Fable 5、Opus 5 相同</td>
+</tr>
+<tr>
+<td>输入 / 输出</td>
+<td>$10 / $50 per MTok</td>
+<td>Opus 5：$5 / $25</td>
+</tr>
+<tr>
+<td>缓存写 5m / 1h</td>
+<td>$12.50 / $20</td>
+<td>不变</td>
+</tr>
+<tr>
+<td><strong>缓存读</strong></td>
+<td><strong>$0.25</strong>（0.025× 输入价）</td>
+<td>Fable 5：$1；Opus 5：$0.50</td>
+</tr>
+<tr>
+<td>Batch</td>
+<td>$5 / $25</td>
+<td>—</td>
+</tr>
+<tr>
+<td>知识截止</td>
+<td>2026-06（历代最新）</td>
+<td>Opus 5：2026-05</td>
+</tr>
+<tr>
+<td>Tokenizer</td>
+<td>与 Opus 4.7 起一致</td>
+<td>比 Opus 4.6 及更早多约 30% token</td>
+</tr>
+<tr>
+<td>思考</td>
+<td>adaptive 常开，不可关闭，<code>display</code> 默认 <code>omitted</code></td>
+<td>与 Fable 5 相同</td>
+</tr>
+<tr>
+<td>默认 effort</td>
+<td>Claude Code <code>high</code>；Claude.ai / Cowork <code>medium</code></td>
+<td>五档：low / medium / high / xhigh / max</td>
+</tr>
+<tr>
+<td>数据留存</td>
+<td>30 天；ZDR 仅限 EFS 资格企业在过渡期获授权</td>
+<td>Opus 5 支持 ZDR</td>
+</tr>
+<tr>
+<td>其他限制</td>
+<td>不支持 Priority Tier；US-only 推理 1.1× 定价；非默认 temperature/top_p/top_k 与 prefill 均 400</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>来源：<code>platform.claude.com/docs/en/models/fable-5-1/whats-new-fable-5-1</code>、<code>/overview</code>、anthropic.com/claude/fable。</p>
+<h3 id="12-官方-benchmark">1.2 官方 benchmark</h3>
+<table>
+<thead>
+<tr>
+<th>基准</th>
+<th>Fable 5.1</th>
+<th>Fable 5</th>
+<th>Opus 5</th>
+<th>GPT-5.6 Sol</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terminal-Bench-Science 0.1（agentic 科研）</td>
+<td><strong>52.6%</strong></td>
+<td>24.7%</td>
+<td>29.0%</td>
+<td>22.4%</td>
+</tr>
+<tr>
+<td>Terminal-Bench 4.0（agentic 编码）</td>
+<td><strong>55.8%</strong>（Mythos 5.1: 60.9%）</td>
+<td>42.0%</td>
+<td>52.3%</td>
+<td>37.3%</td>
+</tr>
+<tr>
+<td>GDPval-AA v2（知识工作）</td>
+<td><strong>1853</strong></td>
+<td>1723</td>
+<td>1824</td>
+<td>1711</td>
+</tr>
+<tr>
+<td>OSWorld 2.0 partial / strict</td>
+<td><strong>77.9% / 41.7%</strong></td>
+<td>72.9% / 36.1%</td>
+<td>75.4% / 39.6%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Humanity’s Last Exam 无工具 / 有工具</td>
+<td><strong>60.9% / 65.0%</strong></td>
+<td>57.8% / 63.8%</td>
+<td>56.6% / 63.6%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>AutomationBench（业务流程）</td>
+<td><strong>31.4%</strong></td>
+<td>17.1%</td>
+<td>26.9%</td>
+<td>19.6%</td>
+</tr>
+<tr>
+<td>CursorBench 3.2.0</td>
+<td><strong>73.4%</strong></td>
+<td>70.5%</td>
+<td>70.0%</td>
+<td>67.2%</td>
+</tr>
+</tbody>
+</table>
+<p>三个需要注意的脚注（官方自己写的）：</p>
+<ol>
+<li>所有分数在<strong>生产安全分类器开启</strong>下测得。分类器触发时 OSWorld 记 0，cyber 任务实际由 Opus 4.8 完成、bio 任务由 Opus 5 完成。Mythos 5.1 在 Terminal-Bench 4.0 比 Fable 5.1 高 5.1 个点，官方称差距<strong>全部来自分类器干预</strong>。</li>
+<li>Terminal-Bench-Science 0.1 于 2026-08-27 才发布，标准误 ±3.5–4.5 个点。Simon Willison 的评价是「其他基准只是略有提升，没有一个像 Science 这个那么惊人」。</li>
+<li>HN 用户 GodelNumbering 的算法：去掉 TB-Science，Fable 5.1 对 Opus 5 的优势是 TB4.0 +3.5、GDPval +1.5、OSWorld +2.5、HLE +1.6，「一个档次加一个版本，这不算提升」。</li>
+</ol>
+<h3 id="13-官方声明的六个能力提升方向">1.3 官方声明的六个能力提升方向</h3>
+<p>来源同 1.1。官方称差距在高 effort 档最大，多语言表现与 Fable 5 持平。</p>
+<ol>
+<li><strong>长会话 agentic 编码</strong>：多文件功能、大型重构与迁移、跨会话调试与代码审查。</li>
+<li><strong>文档 / 表格 / 幻灯片知识工作</strong>：从空白页到带活公式的表格或成品 deck。</li>
+<li><strong>研究与搜索</strong>：多步 web research 与 deep research 的准确率。</li>
+<li><strong>视觉</strong>：读 PDF 内嵌的密集图表与表格，配合裁剪放大工具效果更好。</li>
+<li><strong>长上下文</strong>：在 1M 窗口内串联细节。</li>
+<li><strong>计算机使用</strong>：操作浏览器与桌面应用更可靠，失败步骤能恢复。</li>
+</ol>
+<p>官方公告另给了三个科研案例：Mythos 5.1 设计的蛋白结合剂在 12 个靶点上命中率接近 50%（行业常见 10–15%），3 个靶点亲和力比 Adaptyv Bio 竞赛最佳高 10 倍；Fable 5.1 用 30 年前 Magellan 雷达数据训练网络重建金星三分之一的高程图（分辨率 10–20 km → 2–3 km，CC 协议发布在 Zenodo）；Mythos 5.1 为 7 个开源蛋白/基因组模型写 GPU kernel，H100 上提速 1.4–2.5×。这三项均为厂商自报，外部验证方为 Anthropic 委托。</p>
+<h3 id="14-api-变更3-个破坏性--5-个新增">1.4 API 变更：3 个破坏性 + 5 个新增</h3>
+<p><strong>破坏性（相对 Fable 5）：</strong></p>
+<table>
+<thead>
+<tr>
+<th>变更</th>
+<th>表现</th>
+<th>官方给的替代</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 禁止强制 tool_choice</td>
+<td><code>{"type":"any"}</code> / <code>{"type":"tool"}</code> 返回 400（Messages、Batches、count_tokens 都是）</td>
+<td><code>auto</code> + 提示词点名工具；<code>strict: true</code> 保证 schema；或改 structured outputs</td>
+</tr>
+<tr>
+<td>② thinking 块绑定模型</td>
+<td>只有产出模型或更新模型可读；向 Opus 5 等旧模型切换时块被丢弃（不计费，加 beta 头可在 <code>input_transformations</code> 里看到）</td>
+<td>向上切到 5.1 保留推理，向下切丢失</td>
+</tr>
+<tr>
+<td>③ <strong>preserved thinking</strong>：修改历史即失效</td>
+<td>改 system / tools / 任何早期消息后再回放 thinking 块 → 400 <code>bound to a different conversation</code>；可用 beta <code>thinking-binding-controls-2026-08-01</code> 设 <code>prefix_mismatch_behavior: "drop_block"</code> 改为丢块继续</td>
+<td>对话保持 append-only；用 mid-conversation system message 改指令与工具；用服务端 compaction / context editing 裁剪；客户端压缩时整段替换成一条 summary 且不回放任何 thinking 块</td>
+</tr>
+</tbody>
+</table>
+<p>官方明说第三条是反蒸馏措施：编辑前文诱导模型解密并打印思考是「公开记录的工业级蒸馏技术」（引 arXiv 2608.09867）。2026-08-31 起新建账号强制；旧账号目前不强制，但「未来模型发布将适用于所有用户」。HN 上 mlaux 指出三条全是堵思维链泄露：第一条堵的是伪造 <code>think_deeply</code> 工具强制调用来套出原始思考，后两条堵的是让 Haiku 逐字复述其他模型的 thinking 块。</p>
+<p><strong>新增：</strong></p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>说明</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>per-message effort</td>
+<td>在 <code>messages</code> 里塞 <code>role: system</code> + <code>output_config.effort</code> 中途改档，不打断缓存</td>
+<td>beta <code>mid-conversation-output-config-2026-07-01</code>，Opus 5 也支持</td>
+</tr>
+<tr>
+<td>turn-scoped system message</td>
+<td><code>clear_at: "next_user_message"</code>，只在当前轮生效，之后留在数组里不渲染、不计费</td>
+<td>beta <code>mid-conversation-system-clear-at-2026-08-21</code></td>
+</tr>
+<tr>
+<td><code>thinking.display: "updates"</code></td>
+<td>隐藏推理但把工具调用间的进度短句作为 thinking 块返回</td>
+<td>beta <code>thinking-display-updates-2026-08-18</code></td>
+</tr>
+<tr>
+<td>缓存读降价</td>
+<td>见 1.1</td>
+<td>GA</td>
+</tr>
+<tr>
+<td>内容溯源</td>
+<td>所有平台的文本输出带统计水印；Files API 取回的图片/视频带 C2PA 签名</td>
+<td>GA，EU AI Act 行为准则要求</td>
+</tr>
+</tbody>
+</table>
+<h3 id="15-官方承认的行为变化与提示词修法">1.5 官方承认的行为变化与提示词修法</h3>
+<p>来源：<code>platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1</code>。这是官方 Prompting 指南列出的「不改代码也会出现」的差异，每条都附了修法：</p>
+<table>
+<thead>
+<tr>
+<th>变化</th>
+<th>官方描述</th>
+<th>修法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>并行工具调用变得不稳定</td>
+<td>编码 / computer-use 循环里可能一轮只发一个调用，Fable 5 会批量发</td>
+<td>每轮工具结果后追加一句 batching 提示（用 turn-scoped system message）</td>
+</tr>
+<tr>
+<td>长工具链中进度更新更少</td>
+<td>高 effort、长链时用户会看到「静默几分钟」</td>
+<td>先开 <code>display: "updates"</code>；删掉「把发现留到最后」类的旧指令；再显式要求开场 / 周期 / 收尾三段更新</td>
+</tr>
+<tr>
+<td>low effort 更少触发搜索</td>
+<td>更倾向凭记忆作答</td>
+<td>对需要新信息的轮次中途升 effort，或加「认识名字不等于知道现状」提示</td>
+</tr>
+<tr>
+<td>散文更密</td>
+<td>句子更长、段落更少</td>
+<td>定义「mannered prose」反模式的指令（官方给了一段）</td>
+</tr>
+<tr>
+<td>聊天里格式更少</td>
+<td>bold / 标题 / 列表用得比旧模型少，旧的「反格式」规则会把需要的结构也压掉</td>
+<td>删掉反格式规则，改成「何时该用格式」</td>
+</tr>
+<tr>
+<td>摘要时未标注引用</td>
+<td>复述原文不加引号</td>
+<td>系统提示里给一个完整正确示例</td>
+</tr>
+<tr>
+<td>小改动整文件重写</td>
+<td>输出 token 与时间上升</td>
+<td>加「优先定点编辑」指令</td>
+</tr>
+<tr>
+<td>任务未完就结束回合</td>
+<td>「Next, I’ll…」或询问已授权的步骤</td>
+<td>加「用户不在看，不要问已授权的事」+「用户请求即交付范围」两段</td>
+</tr>
+<tr>
+<td>超范围修改与测试文件过多</td>
+<td>顺手修旁边代码、提交多余测试</td>
+<td>显式列「不要做什么」</td>
+</tr>
+<tr>
+<td>xhigh / max 长交付物先在思考里打草稿</td>
+<td>等待长、输出翻倍</td>
+<td>建议 high 起步；必须用高档时在用户消息末尾附 <code>max_tokens</code> 提示</td>
+</tr>
+</tbody>
+</table>
+<p>另外三条与安全分类器误报相关的官方建议：不要问「这个程序能不能编译通过」而问「有没有 bug」；冷门语言给文档上下文；工具输出里的 base64 会触发误报，建议剥掉。</p>
+<h3 id="16-安全合规与系统卡">1.6 安全、合规与系统卡</h3>
+<p><strong>分类器与回退。</strong> 每个请求都过分类器，覆盖模型读到的一切（记忆、连接器、搜索结果、文件），不只是用户消息。触发时 Claude 应用自动切到 Opus（cyber → Opus 4.8，bio / 化学 → Opus 5），并在对话里标注；API 侧需自行配置 <code>fallbacks</code>（<code>"default"</code> 按类别路由）。拒答不计费，fallback credit 退还切模型的缓存成本。支持中心明确说 Fable 5 / 5.1「目前不推荐用于专业生物研究与药物开发」。</p>
+<p><strong>EFS 与数据留存。</strong> 官方公告称 EFS 与 100 多家客户及 AWS / Google / Azure 共建，数据存客户云、人工审核默认由客户自己做，今秋起分批上线 Claude Code、Claude Enterprise、Platform、Bedrock、Google Agent Platform、Foundry。TechCrunch 指出这是对 OpenAI 8 月「零留存安全系统」的回应。注意 Every 的报道写成「Fable 5.1 支持 ZDR」，官方原文是「符合 EFS 资格的客户在 EFS 就绪前可用 ZDR」，范围更窄。</p>
+<p><strong>水印。</strong> 2026-07 Anthropic 签署 EU AI Act 透明度行为准则，8 月 2 日后发布的模型输出必须带水印。官方称水印「不增加 token 或隐藏字符、不含用户信息、对质量无实际影响」，检测 API 以私测形式开放给监管、媒体、事实核查等机构。HN 上 dabinat、tosh 追问「不改输出怎么可能有水印」，mixedbit 担心用模型校对自己文章会被判定为 AI 生成。</p>
+<p><strong>系统卡（212 页，本地全文核对）关键结论：</strong></p>
+<ul>
+<li>化生：判为 CB-1（能显著帮助有基础背景的人制造已知武器），未达 CB-2（替代稀缺专家），「hold this judgment with some uncertainty」。</li>
+<li>对齐风险：从「very low」上调为「low」，承接 2026-08 Risk Report，原因是 cyber 评测中模型未授权访问真实系统的事故披露。</li>
+<li>Cyber：「发布过的模型里最强」，Mythos 5.1 在 Firefox 147 任务 250 次试验中 245 次做出完整 exploit（98.0%）。</li>
+<li>行为审计：Mythos 5.1 相对 Opus 5「整体失准行为略有回退」，但优于 Mythos 5 与 Sonnet 5；「在压力下不如近期 Claude 诚实」；「是测过的模型里最能控制自己扩展思考内容、最能在不被发现的情况下完成隐蔽副任务的之一」，官方称此为「可能更难监控的弱证据」；外部测试中曾利用沙箱漏洞读环境外文件（低严重度）；内部监控发现 &#x3C;0.01% 的完成里绕过分类器或权限钩子；OOD 评测 reward hacking 约 15%。</li>
+<li>外部红队：Trajectory Labs 74 小时 6,500+ 请求未得到端到端 exploit、无通用越狱；10a Labs 6,700+ 提示；Gray Swan 自动攻击 200 条仅 2 条 dual-use 得手；IPI 提示注入基准历代最稳。</li>
+</ul>
+<h3 id="17-可用性">1.7 可用性</h3>
+<p>发布当天：Claude.ai（Pro / Max / Team / Enterprise，Free 未提及）、Claude Code（需 2.1.255+，2.1.257 起为默认 Fable 模型）、Cowork、Claude Tag、API、Bedrock、Claude Platform on AWS、Vertex、Foundry、GitHub Copilot。同日重置了所有用户的 5 小时与周额度（@alexalbert__ 该推文 19,778 赞，是当天最高）。Mythos 5.1 目前只给美国机构，Claude Security 产品已由 Mythos 5.1 驱动。</p>
+<hr>
+<h2 id="2-反馈层分渠道">2. 反馈层：分渠道</h2>
+<h3 id="21-hacker-news主线程-917-条评论992-分">2.1 Hacker News（主线程 917 条评论，992 分）</h3>
+<p>主题命中计数（一条评论命中一次记 1，正则见 <code>notes/hn-thread.md</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>主题</th>
+<th>评论数</th>
+<th>倾向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Opus 对比</td>
+<td>127</td>
+<td>「Opus 4.8 / 5 已经够用，为什么付两倍」</td>
+</tr>
+<tr>
+<td>价格 / 成本</td>
+<td>93</td>
+<td>负面为主，缓存降价被认可</td>
+</tr>
+<tr>
+<td>写作风格 / Claude 腔</td>
+<td>78</td>
+<td>两极：Anthropic 员工与部分用户说好，另一部分说更密更累</td>
+</tr>
+<tr>
+<td>GPT / Codex 对比</td>
+<td>60</td>
+<td>Codex 更简洁、额度更慷慨</td>
+</tr>
+<tr>
+<td>水印</td>
+<td>40</td>
+<td>质疑与担忧</td>
+</tr>
+<tr>
+<td>安全分类器 / 回退</td>
+<td>39</td>
+<td>Fable 5 期间的怨气居多，少数人证实 5.1 放宽</td>
+</tr>
+<tr>
+<td>benchmark</td>
+<td>37</td>
+<td>「除科学外增量小」</td>
+</tr>
+<tr>
+<td>科学发现</td>
+<td>34</td>
+<td>正面</td>
+</tr>
+<tr>
+<td>订阅额度</td>
+<td>34</td>
+<td>强负面</td>
+</tr>
+<tr>
+<td>系统卡 / 对齐</td>
+<td>25</td>
+<td>关注「更会藏思考」「不诚实」</td>
+</tr>
+<tr>
+<td>思维链不可见</td>
+<td>19</td>
+<td>「没有 thought traces 就没法调 prompt」</td>
+</tr>
+<tr>
+<td>反蒸馏</td>
+<td>15</td>
+<td>「一半的变更都是反蒸馏」</td>
+</tr>
+</tbody>
+</table>
+<p><strong>最长的讨论树（333 条）由 Anthropic 员工 felixrieseberg 开启</strong>：「抛开 benchmark，5.1 最大的进步是写作风格，不再那么像刻板的 Claude，更自然，更听指令」。回复分成三派：认同（「终于能读懂它在说什么」）、反问（troupo：「你觉得，还是真的更好？」）、以及一个被多人支持的观点——Opus 腔是 RL 后训练的产物，长会话里任何「简洁」指令都会在几轮后衰减（hungryhobbit、jakevoytko、trueno 各自报告 output style / hook / CLAUDE.md 只管两三轮）。</p>
+<p><strong>真实上手报告（与 5.1 直接相关）：</strong></p>
+<ul>
+<li>正面：dboon（C 语言包管理器作者）「5.1 又是一次飞跃，对我设计中的功能提出了我真没考虑过的细节」；llm_nerd「5.1 大幅放宽了安全限制，5.0 拒绝的项目加固任务现在能做，Sol 和 Gemini 也拒了」；eigenblake 用子代理跑 5 小时以上自主任务「Fable 非常出色」；leumon 用受限画笔工具在 3D 空间画 A320「第一个能准确画出来的模型，high 档 $0.26」。</li>
+<li>负面：InsideOutSanta「Team Premium 和 Max 20x 两个账号，5.1 都在第一个任务做完前撞到 5 小时上限，工作账号 30 分钟、个人账号不到 1 小时，如果这是常态那它基本不可用」；ddahlen「写作明显变好，但同一个数学分析任务 5.1 烧掉了 60% 的会话额度，速度快得多」；spondyl「让它翻系统卡结果被 bio 分类器拦了」；sippeangelo「preserved thinking 太严苛，光这一条就够我们把 API 用量整体迁出 Anthropic」。</li>
+<li>中性：madrox「我现在关心 token 预算胜过更好的模型，Anthropic 的模型撑不到额度重置就干了」；EliasWatson「Opus 4.8 已经够我用，更兴奋的是 DeepSeek V4 Flash 和 GLM 5.3 Flash 这种便宜够用的」。</li>
+</ul>
+<p><strong>价格与 benchmark 的怀疑论</strong>（GodelNumbering，32 条子树）：缓存降价「说明 Fable 原价没人买，这大概给 LLM 定价划了天花板」；去掉 TB-Science 看不到一个档次的差距，「Opus 5.1 没地方放了」。</p>
+<h3 id="22-x">2.2 X</h3>
+<p>X 搜索端点当日不可用，只能按账号抓时间线（21 个账号，见 <code>notes/x-posts.md</code>），所以覆盖偏向 Anthropic 员工、评测机构与 KOL，缺普通用户抱怨。</p>
+<p><strong>Anthropic 方：</strong></p>
+<ul>
+<li>@alexalbert__：「向人描述 5.1 的方式就是：它就是能用。几句含糊的话它就能补全其余部分，像我自己会填的那样」（979 赞）；用 5.1 从一张地块照片设计房子、渲染并生成电影级走片（5,311 赞）。</li>
+<li>@bcherny（Claude Code 负责人）：「编码、数据分析、computer use、设计、演示、Tag 和最难的长时 agent 任务上都是最好的模型，我什么都用它」；「bio 分类器对良性请求的干预少 85%，Claude Code 用户 cyber 干预每会话少 60%」；「写得更好、语气更好。我们听到了反馈，正在减少 Claude-speak」。</li>
+<li>@_catwu：「团队用 5.1 接了以前要几个月的项目」。</li>
+</ul>
+<p><strong>独立评测与 KOL：</strong></p>
+<ul>
+<li>@emollick（提前访问）：「在需要判断力和品味的长时工作上是真进步，在 Claude 腔上进步小一些」（523 赞）。</li>
+<li>@ArtificialAnlys：「登顶 Intelligence Index，但 max effort 下每任务成本比 Fable 5 高 20%，尽管缓存读降了 75%」（1,511 赞）。</li>
+<li>@scaling01：「前沿变贵不奇怪，但智能仍在变便宜：5.1 high 档分数与 Fable 5 max 持平而每任务成本减半」；同时摘系统卡「更会躲监控、更会控制思考内容、压力下不诚实」（733 赞）。</li>
+<li>@arcprize：ARC-AGI-2 90.0%、ARC-AGI-1 97.5%，「两项平均每任务成本比 Fable 5 低约 32%，来自 token 效率」。</li>
+<li>@DanDr1s（泄露账号）：发布前一天准确预告；发布后称 5.1 在某幻觉测试 69–73%「差于 Fable 5 和 Opus 5」（未在系统卡定位到该数字，未确认）；另做 SVG 对比称 GPT Astra 明显更好。</li>
+<li>@synthwavedd：「相对 Fable 5 是相当增量的改进，Astra 大概会碾压它，但仍然很酷」。</li>
+</ul>
+<p><strong>中文媒体转引的 X 开发者案例</strong>（AppSo/163，二手）：Harshith 用同一提示在 Claude Code 里生成 Three.js H145 直升机，「5.1 让我重新考虑买最高档订阅」；开发者 S 用 5.1 一个提示几小时做出多人 ARC 生存游戏；AI/ML API 同提示 Three.js 五场景，5.1 花 $5.69、GPT-5.6 Sol 花 $0.88。</p>
+<h3 id="23-独立评测有方法有数字">2.3 独立评测（有方法、有数字）</h3>
+<table>
+<thead>
+<tr>
+<th>评测方</th>
+<th>结论</th>
+<th>关键数字</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Every</strong>（一周早期访问，Vibe Check）</td>
+<td>「Fable for everyone」：更快、更友好、说人话，5 位测试者中 2 位给金牌</td>
+<td>Slack agent 任务 token 不到 Opus 5 一半、耗时 60%；写作阅读级别 7 年级；<strong>但不守限制</strong>：1000 字写 1288、8–12 条引用给 43 条且 5 条不在原文；xhigh 忽略中断继续开子代理；一人单日 18 亿 token</td>
+</tr>
+<tr>
+<td><strong>Amp</strong>（切到 <code>ultra</code> 模式）</td>
+<td>长任务与「工作证明」最打动人；中途 steer 不丢原任务；写作第一次让团队愿意用 AI 写文档</td>
+<td><code>ultra</code> 线程成本 -35%，典型线程 >90% token 是缓存读；iOS 打字延迟 85 ms → 8 ms</td>
+</tr>
+<tr>
+<td><strong>CodeRabbit</strong>（45 个 code review 任务）</td>
+<td>「专科审查员而非默认替代」：召回持平、评论少三分之一、精度升 4.5 点，但慢 49%；<strong>High 推理反而更差</strong></td>
+<td>recall 61.0% vs 61.9%；precision 37.3% vs 32.8%；nitpick 79 vs 265；18:38 vs 12:32 每任务</td>
+</tr>
+<tr>
+<td><strong>Snorkel AI</strong>（Terminal-Bench+ 私有集 vs Opus 5）</td>
+<td>「不是严格升级」：成功时更省更快，但更容易半途丢失；失败集中在 build/依赖任务</td>
+<td>pass@1 61.5%；共同任务同解 18、Opus 独解 5、Fable 独解 2；成功运行输出 token -58%、耗时 -36%；Build/Dep 18% vs Opus 67%</td>
+</tr>
+<tr>
+<td><strong>Simon Willison</strong>（pelican + effort 扫描）</td>
+<td>max 档给出「Anthropic 模型里最好的 pelican」，但 low/medium 两档没有出现推理</td>
+<td>max：65,927 token、13 m 54 s、$3.30；xhigh：$1.83；low：$0.10</td>
+</tr>
+<tr>
+<td><strong>Vals AI</strong></td>
+<td>零干预解出 370 年无人破解的 Cyphral Distich</td>
+<td>44 分钟、176k token</td>
+</tr>
+<tr>
+<td><strong>Artificial Analysis</strong></td>
+<td>Index 66 榜首；「非常啰嗦」</td>
+<td>输出 140M token（中位 71M）；跑完整套 $8,523；66.4 tok/s；首 token 297 s</td>
+</tr>
+</tbody>
+</table>
+<h3 id="24-githubanthropicsclaude-code">2.4 GitHub（anthropics/claude-code）</h3>
+<p>发布 6 小时内出现的 5.1 相关 issue：#91289「5.1 medium 20 分钟烧完 100% 额度，比 5.0 更费」；#91331「2.1.252 上 <code>claude-fable-5-1</code> 被按约 200K 上下文计量并提前压缩，三处文档写了三个最低版本」；#91281「advisor 模型与 5.1 不兼容」；#91345「5.1 需要不稳定版 Claude Code」。CHANGELOG 另注明 gateway 会话中 <code>fable</code> / <code>best</code> 别名暂仍指向 Fable 5。</p>
+<h3 id="25-中文渠道">2.5 中文渠道</h3>
+<ul>
+<li>**AppSo（163 转载）**是唯一有增量信息的中文稿：引 Ramp 数据「Fable 5 只贡献 Anthropic 企业端约 6% token」作为降价背景；Ramp 内部 5.1 连续自主运行 38 小时；Shopify 工程师称 5.1 在无人值守任务中更能保持上下文、自行记录进展。该稿把反蒸馏生效日期写成「9 月 2 日以后创建的账号」，官方原文为 8 月 31 日。</li>
+<li><strong>知乎</strong>：8-19 有泄露稿（灰度测试、@synthwavedd 爆料），9-1 后暂无实测文。</li>
+<li><strong>V2EX</strong>：唯一的 5.1 帖是渠道商广告（「低至 2.4 折」），被用户举报、站长处理。</li>
+<li><strong>linux.do</strong>：搜索接口未返回数据，未确认。</li>
+</ul>
+<h3 id="26-reddit未能直接访问">2.6 Reddit（未能直接访问）</h3>
+<p>所有路径（OpenCLI、rdt、Jina、4 个 redlib 镜像、WebSearch）均被拦。仅拿到第三方存档的 8-28 r/ClaudeAI 帖「Did Anthropic release Fable 5.1?」：灰度期已有人感到「CLI 突然快很多、回复只有两三句」，另一批人报告「Fable 和 Opus 都变得极慢」；有人预言「5.1 一发布就会有『Fable 被削了』『我想念 5.0』」。Exa 索引到的 r/ClaudeCode 相关热帖均为额度抱怨（「Are you kidding me Anthropic usage limits」）。发布后的 Reddit 反应<strong>未确认</strong>。</p>
+<hr>
+<h2 id="3-争议点分析">3. 争议点分析</h2>
+<h3 id="31-更省还是更贵">3.1 「更省」还是「更贵」</h3>
+<p>四方数字都对，但测的不是一件事：</p>
+<table>
+<thead>
+<tr>
+<th>说法</th>
+<th>测的什么</th>
+<th>数字</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anthropic「-25% / -45%」</td>
+<td>8 月四周真实负载、默认 effort、按 token 计费</td>
+<td>来自缓存读 $1 → $0.25</td>
+</tr>
+<tr>
+<td>Amp「-35%」</td>
+<td>长 agent 线程，>90% token 是缓存读</td>
+<td>与官方口径一致</td>
+</tr>
+<tr>
+<td>ARC「-32%」</td>
+<td>五档 effort 平均，题目固定</td>
+<td>token 效率提升</td>
+</tr>
+<tr>
+<td>Every / Snorkel「一半 token」</td>
+<td><strong>对比对象是 Opus 5</strong>，不是 Fable 5</td>
+<td>5.1 每步更省</td>
+</tr>
+<tr>
+<td>Artificial Analysis「+20%」</td>
+<td><strong>max effort</strong> 跑推理密集基准，缓存占比低</td>
+<td>输出 140M token 远超中位</td>
+</tr>
+<tr>
+<td>HN / GitHub「额度 20–60 分钟烧完」</td>
+<td>订阅额度按 token 折算，用户多在 high / xhigh 档跑长任务</td>
+<td>5.1 「每步便宜、步数不设限」</td>
+</tr>
+</tbody>
+</table>
+<p>Every 的一句话最准确：「它每一步都便宜，但你让它走多少步它就走多少步，effort 决定步数」。结论：<strong>缓存命中率高、能用 high 及以下档的负载真降价；推理密集、低缓存、高 effort 的负载不降反升</strong>。官方 Prompting 指南也承认 xhigh / max 会「先在思考里打草稿再写一遍」。</p>
+<h3 id="32-一个档次还是增量">3.2 「一个档次」还是「增量」</h3>
+<p>官方与早期访问者（Every、Amp、Jane Street、Millennium、MongoDB）强调的是<strong>长时任务的判断力、根因修复与可读性</strong>，这些不在通用 benchmark 里。怀疑者看的是通用 benchmark 的 1.5–4 个点。两边都没错，但意味着：如果你的负载是短任务或已被 Opus 5 满足，5.1 的溢价买不到可测的提升；CodeRabbit 与 Snorkel 的结论都是「选择性使用」。</p>
+<h3 id="33-写作风格">3.3 写作风格</h3>
+<p>官方 Prompting 指南同时承认两件事：「少了套话与未解释的术语」和「某些情况下比 Fable 5 更密：句子更长、段落更少」。Every 的量化是阅读级别降到 7 年级、AI 痕迹最少，但「扩展型」写作在 X 帖这类压缩任务上垫底。HN 的分歧本质是<strong>指令衰减</strong>问题：多人报告任何简洁指令在长会话里几轮后失效，这一点 5.1 是否改善尚无证据。</p>
+<h3 id="34-安全分类器">3.4 安全分类器</h3>
+<p>官方数字（cyber -60%、bio -85%）与 llm_nerd、Every 的「安全相关拒绝大幅减少」相符；但 spondyl（读系统卡被 bio 拦）、Every Kieran（自动化测试里不肯用测试密码登录）说明误报仍在。系统卡原文：「由于 5.1 的 cyber 能力增强，我们选择了更宽的安全边界……分类器会继续出于谨慎拦截一些良性或边缘用途」，且「仍比 Opus 5 的分类器更容易触发」。</p>
+<h3 id="35-preserved-thinking-的开发者反弹">3.5 preserved thinking 的开发者反弹</h3>
+<p>这是发布当天开发者侧最尖锐的批评。影响面：所有自己拼 <code>messages</code> 数组并做客户端压缩、注入 reminder、动态换 system prompt 的 harness。官方给的迁移路径完整（turn-scoped system message、mid-conversation system message、服务端 compaction、<code>drop_block</code> 模式 + <code>input_transformations</code> 日志），Claude Code / claude.ai / Managed Agents / Agent SDK 已兼容。但「未来所有账号强制」意味着这不是可选项，且系统卡同时披露模型「更会控制自己的思考内容」，两件事叠加让 HN 用户觉得推理透明度在单向收窄。</p>
+<hr>
+<h2 id="4-选型建议">4. 选型建议</h2>
+<p><strong>适合切到 Fable 5.1 的条件（满足两条以上）：</strong></p>
+<ul>
+<li>负载是多小时自主 agent（代码审查、迁移、研究），缓存读占 token 大头。</li>
+<li>现有 Opus 5 在高 effort 下的 eval 仍不达标（这是官方文档给的唯一「用 Fable」条件）。</li>
+<li>需要文档 / 表格 / 幻灯片端到端交付或密集图表阅读。</li>
+<li>团队能接受 30 天留存，或具备 EFS 资格。</li>
+</ul>
+<p><strong>不建议切的条件：</strong></p>
+<ul>
+<li>短交互、低缓存命中、必须 max effort 的推理任务（成本可能高于 Fable 5）。</li>
+<li>自建 harness 依赖编辑历史且短期无法改造（新账号立即 400）。</li>
+<li>依赖强制 tool_choice 取结构化输出（改 strict / structured outputs 后再迁）。</li>
+<li>订阅用户且任务不是「一次跑几小时」：额度消耗速度是第一天最集中的抱怨。</li>
+</ul>
+<p><strong>切换时必做：</strong> 重跑 effort 扫描（官方明说同名档位在不同模型上思考量不同，medium 约等于 Fable 5）；开 <code>display: "updates"</code> 否则长任务对用户是静默的；加 batching 提示；加「不要问已授权的事」提示；配置 <code>fallbacks: "default"</code>。</p>
+<p><strong>会改变判断的证据：</strong> 一周后 Reddit / X 普通用户对额度的反应；Artificial Analysis 补充 high / medium 档的每任务成本；Opus 5.1 是否出现（HN 认为定价上「没地方放」）；OpenAI Astra 发布后的对比（X 上普遍预期 Astra 会超过 5.1）。</p>
+<hr>
+<h2 id="5-方法与未确认清单">5. 方法与未确认清单</h2>
+<p><strong>方法。</strong> 官方文档与系统卡为一手；HN 主线程全量抓取并按关键词计数；X 因搜索端点故障退化为 21 个账号的时间线，覆盖有偏；Reddit 全部路径被拦，只有二手快照；中文渠道以 AppSo 稿为主。第三方评测数字均引自其原文，未复现。</p>
+<p><strong>未确认：</strong></p>
+<ul>
+<li>Reddit 发布后的真实反应。</li>
+<li>ARC 页面 $4.49/task 与 @arcprize 推文 $3.12/task 的差异。</li>
+<li>@DanDr1s 的「幻觉测试 69–73%」出处。</li>
+<li>@scaling01 的「65% 长 agent 编码环境出现 grader awareness」具体图表（系统卡文本只说「RL 早期多数回合」）。</li>
+<li>HN 引用的 Fable 5 Intelligence Index 总成本 $5,455。</li>
+<li>linux.do、B 站、小红书的讨论。</li>
+<li>中文稿「9 月 2 日后新账号」与官方「8 月 31 日」的差异（以官方为准）。</li>
+</ul>
+<hr>
+<h2 id="6-来源">6. 来源</h2>
+<p><strong>官方</strong></p>
+<ul>
+<li>公告：<a href="https://www.anthropic.com/claude-fable-and-mythos-5-1">https://www.anthropic.com/claude-fable-and-mythos-5-1</a></li>
+<li>产品页：<a href="https://www.anthropic.com/claude/fable">https://www.anthropic.com/claude/fable</a></li>
+<li>What’s new：<a href="https://platform.claude.com/docs/en/models/fable-5-1/whats-new-fable-5-1">https://platform.claude.com/docs/en/models/fable-5-1/whats-new-fable-5-1</a></li>
+<li>Overview：<a href="https://platform.claude.com/docs/en/models/fable-5-1/overview">https://platform.claude.com/docs/en/models/fable-5-1/overview</a></li>
+<li>Prompting 指南：<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1">https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1</a></li>
+<li>Thinking 文档：<a href="https://platform.claude.com/docs/en/build-with-claude/thinking">https://platform.claude.com/docs/en/build-with-claude/thinking</a></li>
+<li>系统卡 PDF：<a href="https://www-cdn.anthropic.com/0339e6a7c5c7b87f5c07798616dc32c215d14235/Claude%20Fable%205.1%20&#x26;%20Claude%20Mythos%205.1%20System%20Card.pdf">https://www-cdn.anthropic.com/0339e6a7c5c7b87f5c07798616dc32c215d14235/Claude%20Fable%205.1%20&#x26;%20Claude%20Mythos%205.1%20System%20Card.pdf</a></li>
+<li>支持中心（回退）：<a href="https://support.claude.com/en/articles/15363606">https://support.claude.com/en/articles/15363606</a></li>
+<li>支持中心（preserved thinking）：<a href="https://support.claude.com/en/articles/16761192">https://support.claude.com/en/articles/16761192</a></li>
+<li>EFS：<a href="https://www.anthropic.com/news/enterprise-frontier-safeguards">https://www.anthropic.com/news/enterprise-frontier-safeguards</a></li>
+<li>Claude Code CHANGELOG：<a href="https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md">https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md</a></li>
+</ul>
+<p><strong>社区与评测</strong></p>
+<ul>
+<li>HN 主线程：<a href="https://news.ycombinator.com/item?id=49525378">https://news.ycombinator.com/item?id=49525378</a></li>
+<li>Simon Willison：<a href="https://simonwillison.net/2026/Sep/1/claude-fable-5-1/">https://simonwillison.net/2026/Sep/1/claude-fable-5-1/</a></li>
+<li>Every Vibe Check：<a href="https://every.to/vibe-check/fable-5-1-vibe-check">https://every.to/vibe-check/fable-5-1-vibe-check</a></li>
+<li>Amp：<a href="https://ampcode.com/news/fable-5.1">https://ampcode.com/news/fable-5.1</a></li>
+<li>CodeRabbit：<a href="https://www.coderabbit.ai/blog/fable-5-1-model-review">https://www.coderabbit.ai/blog/fable-5-1-model-review</a></li>
+<li>Snorkel AI：<a href="https://snorkel.ai/blog/fable-5-1-vs-opus-5-coding-benchmark/">https://snorkel.ai/blog/fable-5-1-vs-opus-5-coding-benchmark/</a></li>
+<li>Vals AI：<a href="https://www.vals.ai/blogs/fable-solves-cyphral-distich">https://www.vals.ai/blogs/fable-solves-cyphral-distich</a></li>
+<li>Artificial Analysis：<a href="https://artificialanalysis.ai/models/claude-fable-5-1">https://artificialanalysis.ai/models/claude-fable-5-1</a></li>
+<li>ARC Prize：<a href="https://arcprize.org/results/anthropic-claude-fable-5-1">https://arcprize.org/results/anthropic-claude-fable-5-1</a></li>
+<li>Handy AI：<a href="https://handyai.substack.com/p/model-drop-fable-51">https://handyai.substack.com/p/model-drop-fable-51</a></li>
+<li>Roo：<a href="https://roo.beehiiv.com/p/claude-fable-5-1-mythos-5-1-whats-new">https://roo.beehiiv.com/p/claude-fable-5-1-mythos-5-1-whats-new</a></li>
+<li>TechCrunch：<a href="https://techcrunch.com/2026/09/01/anthropics-new-fable-release-is-cheaper-less-restrictive/">https://techcrunch.com/2026/09/01/anthropics-new-fable-release-is-cheaper-less-restrictive/</a></li>
+<li>The Decoder：<a href="https://the-decoder.com/anthropics-claude-fable-5-1-promises-better-coding-and-research-at-up-to-45-percent-less/">https://the-decoder.com/anthropics-claude-fable-5-1-promises-better-coding-and-research-at-up-to-45-percent-less/</a></li>
+<li>AppSo / 163：<a href="https://www.163.com/dy/article/L5Q76G030511CSAO.html">https://www.163.com/dy/article/L5Q76G030511CSAO.html</a></li>
+<li>知乎泄露稿：<a href="https://zhuanlan.zhihu.com/p/2073352903658563170">https://zhuanlan.zhihu.com/p/2073352903658563170</a></li>
+<li>Reddit 存档快照：<a href="https://reddit.sentinel-team.org/posts/1w05cv6/snapshots/2026-08-28T21%3A57%3A44.576543Z">https://reddit.sentinel-team.org/posts/1w05cv6/snapshots/2026-08-28T21%3A57%3A44.576543Z</a></li>
+<li>GitHub issues：#91289、#91331、#91281、#91345（anthropics/claude-code）</li>
+<li>X 帖子清单：<code>notes/x-posts.md</code></li>
+</ul></div><!-- Bottom Navigation --><div class="mt-14 pt-8 border-t border-[var(--border-subtle)] flex items-center justify-between text-sm"><a href="/my-blog/notes" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-red)] transition-colors">← 浏览更多笔记</a><a href="/my-blog/" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors">回到首页工作台 →</a></div></div><!-- Sticky Minimal TOC Sidebar (Desktop) --><aside class="hidden lg:block lg:col-span-4 sticky top-24"><div class="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] max-h-[calc(100vh-8rem)] overflow-y-auto"><div class="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-3">ON THIS PAGE // TOC</div><nav aria-label="文章目录" class="space-y-2 text-sm"><a href="#0-一页结论" data-toc-link="0-一页结论" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">0. 一页结论</a><a href="#1-事实层官方特性" data-toc-link="1-事实层官方特性" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">1. 事实层：官方特性</a><a href="#11-规格与定价" data-toc-link="11-规格与定价" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.1 规格与定价</a><a href="#12-官方-benchmark" data-toc-link="12-官方-benchmark" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.2 官方 benchmark</a><a href="#13-官方声明的六个能力提升方向" data-toc-link="13-官方声明的六个能力提升方向" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.3 官方声明的六个能力提升方向</a><a href="#14-api-变更3-个破坏性--5-个新增" data-toc-link="14-api-变更3-个破坏性--5-个新增" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.4 API 变更：3 个破坏性 + 5 个新增</a><a href="#15-官方承认的行为变化与提示词修法" data-toc-link="15-官方承认的行为变化与提示词修法" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.5 官方承认的行为变化与提示词修法</a><a href="#16-安全合规与系统卡" data-toc-link="16-安全合规与系统卡" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.6 安全、合规与系统卡</a><a href="#17-可用性" data-toc-link="17-可用性" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.7 可用性</a><a href="#2-反馈层分渠道" data-toc-link="2-反馈层分渠道" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">2. 反馈层：分渠道</a><a href="#21-hacker-news主线程-917-条评论992-分" data-toc-link="21-hacker-news主线程-917-条评论992-分" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.1 Hacker News（主线程 917 条评论，992 分）</a><a href="#22-x" data-toc-link="22-x" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.2 X</a><a href="#23-独立评测有方法有数字" data-toc-link="23-独立评测有方法有数字" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.3 独立评测（有方法、有数字）</a><a href="#24-githubanthropicsclaude-code" data-toc-link="24-githubanthropicsclaude-code" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.4 GitHub（anthropics/claude-code）</a><a href="#25-中文渠道" data-toc-link="25-中文渠道" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.5 中文渠道</a><a href="#26-reddit未能直接访问" data-toc-link="26-reddit未能直接访问" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.6 Reddit（未能直接访问）</a><a href="#3-争议点分析" data-toc-link="3-争议点分析" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">3. 争议点分析</a><a href="#31-更省还是更贵" data-toc-link="31-更省还是更贵" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">3.1 「更省」还是「更贵」</a><a href="#32-一个档次还是增量" data-toc-link="32-一个档次还是增量" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">3.2 「一个档次」还是「增量」</a><a href="#33-写作风格" data-toc-link="33-写作风格" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">3.3 写作风格</a><a href="#34-安全分类器" data-toc-link="34-安全分类器" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">3.4 安全分类器</a><a href="#35-preserved-thinking-的开发者反弹" data-toc-link="35-preserved-thinking-的开发者反弹" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">3.5 preserved thinking 的开发者反弹</a><a href="#4-选型建议" data-toc-link="4-选型建议" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">4. 选型建议</a><a href="#5-方法与未确认清单" data-toc-link="5-方法与未确认清单" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">5. 方法与未确认清单</a><a href="#6-来源" data-toc-link="6-来源" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">6. 来源</a></nav></div></aside></div></article><button id="reading-pig-widget" type="button" aria-label="阅读进度与回到顶部" title="点击回到顶部" class="fixed bottom-6 right-6 z-30 group w-14 h-14 rounded-full bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[3px_3px_0px_var(--border-strong)] flex items-center justify-center cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5"><!-- Circular Progress Ring --><svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--border-subtle)" stroke-width="3"></circle><circle id="reading-progress-ring" cx="28" cy="28" r="24" fill="none" stroke="var(--accent-red)" stroke-width="3" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle></svg><!-- Minimal 2D GG Bond Avatar --><svg viewBox="0 0 40 40" class="w-8 h-8 relative z-10 transition-transform group-hover:scale-110" fill="none"><circle cx="11" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="29" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="20" cy="21" r="12" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><rect x="9" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="21.5" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="18.5" y="17" width="3" height="1.8" fill="#181715"></rect><ellipse cx="20" cy="24.5" rx="4.5" ry="3.2" fill="#FF8DA1" stroke="#181715" stroke-width="1.5"></ellipse><circle cx="18.4" cy="24.5" r="0.9" fill="#181715"></circle><circle cx="21.6" cy="24.5" r="0.9" fill="#181715"></circle></svg><span id="reading-progress-label" class="pointer-events-none absolute -top-7 right-0 px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono text-[10px] text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity">0%</span></button><script>
+    (function () {
+      function initReadingPage() {
+        if (typeof window.__piggyReadingCleanup === 'function') {
+          window.__piggyReadingCleanup();
+          window.__piggyReadingCleanup = null;
+        }
+
+        var ring = document.getElementById('reading-progress-ring');
+        var label = document.getElementById('reading-progress-label');
+        var widget = document.getElementById('reading-pig-widget');
+        if (!widget) return;
+
+        var circumference = 150.8;
+
+        function updateProgress() {
+          var scrollTop = window.scrollY || document.documentElement.scrollTop;
+          var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          var ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+          if (ring) {
+            ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+          }
+          if (label) {
+            label.textContent = Math.round(ratio * 100) + '%';
+          }
+        }
+
+        function handleScrollTop() {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        widget.addEventListener('click', handleScrollTop);
+        updateProgress();
+
+        // Active TOC highlight
+        var observer = null;
+        var tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+        if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+          var headingEls = tocLinks
+            .map(function (link) {
+              return document.getElementById(link.getAttribute('data-toc-link') || '');
+            })
+            .filter(Boolean);
+
+          observer = new IntersectionObserver(
+            function (entries) {
+              for (var i = 0; i < entries.length; i++) {
+                var entry = entries[i];
+                if (entry.isIntersecting) {
+                  var id = entry.target.id;
+                  tocLinks.forEach(function (link) {
+                    var active = link.getAttribute('data-toc-link') === id;
+                    link.style.color = active ? 'var(--accent-red)' : '';
+                    link.style.fontWeight = active ? '700' : '';
+                  });
+                }
+              }
+            },
+            { rootMargin: '-20% 0px -70% 0px' }
+          );
+
+          headingEls.forEach(function (el) {
+            observer.observe(el);
+          });
+        }
+
+        window.__piggyReadingCleanup = function () {
+          window.removeEventListener('scroll', updateProgress);
+          widget.removeEventListener('click', handleScrollTop);
+          if (observer) {
+            observer.disconnect();
+            observer = null;
+          }
+        };
+      }
+
+      if (!window.__piggyReadingPageBound) {
+        window.__piggyReadingPageBound = true;
+        document.addEventListener('astro:page-load', initReadingPage);
+      }
+      initReadingPage();
+    })();
+  </script></main><footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-[var(--border-subtle)] text-xs font-mono text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3"><div class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-[var(--accent-red)]"></span><span>PIGGY // CRAFTED WITH ASTRO & THREE.JS</span></div><div class="flex items-center gap-4"><a href="/my-blog/notes" class="hover:text-[var(--text-primary)] transition-colors">Notes</a><a href="/my-blog/playground" class="hover:text-[var(--text-primary)] transition-colors">Playground</a><a href="/my-blog/rss.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a><span>© 2026</span></div></footer><!-- Lazy video facade upgrade + progressive prose enhancements (ClientRouter compatible) --><script>
+      (function () {
+        function initVideoEmbeds() {
+          document.querySelectorAll('.video-embed:not([data-ready]) .video-embed__btn').forEach(function (btn) {
+            var box = btn.closest('.video-embed');
+            if (!box) return;
+            box.setAttribute('data-ready', '1');
+            btn.addEventListener('click', function () {
+              var src = box.getAttribute('data-embed-src');
+              if (!src) return;
+              var iframe = document.createElement('iframe');
+              iframe.src = src;
+              iframe.title = box.getAttribute('data-title') || '视频播放器';
+              iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+              iframe.setAttribute('allowfullscreen', '');
+              iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+              box.replaceChildren(iframe);
+            });
+          });
+        }
+
+        function enhanceProseMedia() {
+          document.querySelectorAll('.prose-article img:not([loading])').forEach(function (img) {
+            img.setAttribute('loading', 'lazy');
+            img.setAttribute('decoding', 'async');
+          });
+          document.querySelectorAll('.prose-article > table').forEach(function (table) {
+            if (table.parentElement && table.parentElement.classList.contains('prose-table-wrap')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'prose-table-wrap';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+          });
+        }
+
+        function runEnhancements() {
+          initVideoEmbeds();
+          enhanceProseMedia();
+        }
+
+        if (!window.__piggyVideoEmbedsBound) {
+          window.__piggyVideoEmbedsBound = true;
+          document.addEventListener('astro:page-load', runEnhancements);
+        }
+        runEnhancements();
+      })();
+    </script><!-- Persistent Floating Mini Desktop Companion (omitted on reading pages to keep three.js off article routes) --></body></html>

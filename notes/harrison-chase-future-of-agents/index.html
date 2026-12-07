@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="LangChain CEO 谈四年演进与 Persistent Agents：四大核心特征、三层架构与 Agent Runtime、Own Your Intelligence，以及记忆架构。"><link rel="canonical" href="https://kevinwangsheng.github.io/my-blog/notes/harrison-chase-future-of-agents/"><link rel="icon" type="image/svg+xml" href="/my-blog/favicon.svg"><link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/my-blog/rss.xml"><meta property="og:title" content="Harrison Chase：The Future of Agents，从任务型工具到常驻智能体 — piggy"><meta property="og:description" content="LangChain CEO 谈四年演进与 Persistent Agents：四大核心特征、三层架构与 Agent Runtime、Own Your Intelligence，以及记忆架构。"><meta property="og:type" content="article"><meta property="og:url" content="https://kevinwangsheng.github.io/my-blog/notes/harrison-chase-future-of-agents/"><meta property="og:site_name" content="piggy"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><title>Harrison Chase：The Future of Agents，从任务型工具到常驻智能体 — piggy</title><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/my-blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.D1flA_eR.js"></script><!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions --><script>
+      (function () {
+        function applySavedTheme(doc) {
+          try {
+            const target = doc || document;
+            const saved = localStorage.getItem('toybox-theme');
+            if (saved === 'dark') {
+              target.documentElement.classList.add('dark');
+            } else {
+              target.documentElement.classList.remove('dark');
+            }
+          } catch (e) {}
+        }
+
+        applySavedTheme(document);
+
+        if (!window.__toyboxThemeSyncBound) {
+          window.__toyboxThemeSyncBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              applySavedTheme(ev.newDocument);
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applySavedTheme(document);
+          });
+        }
+      })();
+    </script><link rel="stylesheet" href="/my-blog/_astro/BaseLayout.CsxqgQEW.css"></head><body class="min-h-screen flex flex-col selection:bg-[#FF4826]/20 selection:text-[#FF4826] reading-mode"><header class="sticky top-0 z-40 w-full backdrop-blur-md transition-colors duration-300 bg-[var(--bg-canvas)]/88 border-b border-[var(--border-subtle)]"><div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4"><!-- Brand Mark --><a href="/my-blog/" class="group inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none" aria-label="回到首页"><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--accent-red)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] flex items-center justify-center text-white font-display font-extrabold text-xs sm:text-sm transition-transform duration-150 group-hover:-rotate-6 group-hover:scale-105">GG</span><div class="flex flex-col leading-none"><span class="font-display font-bold text-sm sm:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">piggy</span><span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider hidden sm:block">AGENT INFRA · WORKBENCH</span></div></a><!-- Minimal Primary Navigation --><nav aria-label="主导航" class="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 rounded-2xl bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] min-w-0"><a href="/my-blog/" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Home</a><a href="/my-blog/notes" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 bg-[var(--text-primary)] text-[var(--bg-surface)]" aria-current="page">Notes</a><a href="/my-blog/playground" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Playground</a></nav><!-- Compact Theme Toggle (Pure vanilla JS — CSS Grid overlap locks exact width across themes) --><button id="nav-theme-toggle" type="button" class="toy-btn shrink-0 px-2 sm:px-2.5 justify-center py-1.5 text-xs font-mono" aria-label="切换明暗主题" title="切换明暗工作台"><span class="inline-grid items-center justify-items-center"><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap dark:invisible"><svg class="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><span class="hidden md:inline">DAY</span></span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap invisible dark:visible"><svg class="w-3.5 h-3.5 shrink-0 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span class="hidden md:inline text-[#00E5FF]">GEEK</span></span></span></button></div></header><script>
+  (function () {
+    function bindNavThemeToggle() {
+      const btn = document.getElementById('nav-theme-toggle');
+      if (!btn || btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try {
+          localStorage.setItem('toybox-theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('toybox:theme-change', { detail: { isDark: nextDark } }));
+      });
+    }
+
+    bindNavThemeToggle();
+    if (!window.__toyboxNavThemeBound) {
+      window.__toyboxNavThemeBound = true;
+      document.addEventListener('astro:page-load', bindNavThemeToggle);
+    }
+  })();
+</script><main class="flex-1 w-full"><article class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"><!-- Back link --><div class="mb-8"><a href="/my-blog/notes" class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><span>←</span><span>返回技术笔记库</span></a></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"><!-- Main Article Column --><div class="lg:col-span-8 max-w-[68ch] w-full min-w-0"><header class="mb-8 pb-8 border-b border-[var(--border-subtle)] space-y-4"><div class="flex flex-wrap items-center gap-2.5 text-xs font-mono"><span class="px-2.5 py-0.5 rounded-md font-semibold bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]">视频精炼</span><span class="text-[var(--text-muted)]">2026-11-21</span><span class="text-[var(--text-muted)]">·</span><span class="text-[var(--text-muted)]">阅读约 1 分钟</span></div><h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-[1.2] text-[var(--text-primary)]">Harrison Chase：The Future of Agents，从任务型工具到常驻智能体</h1><p class="text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">LangChain CEO 谈四年演进与 Persistent Agents：四大核心特征、三层架构与 Agent Runtime、Own Your Intelligence，以及记忆架构。</p><div class="flex flex-wrap gap-1.5 pt-1"><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#agents</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#harness</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#video-notes</span></div><div class="pt-2"><a href="/my-blog/notes/interactive/agent/trends-and-talks/2026-11-21-harrison-chase-the-future-of-agents.html" target="_blank" rel="noopener" class="toy-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono">打开完整交互版 ↗</a></div></header><!-- Collapsible Mobile TOC (visible below lg) --><!-- Static Markdown Body with Shiki Dual-Theme Highlighting --><div class="prose-article"><p>45 分钟演讲的视觉精读：常驻智能体的四大特征与目标工程、三层架构、LangSmith 的三项工程落地、「知识工厂」式记忆架构图解，以及 Q&#x26;A 精华。</p>
+<p>完整内容见下方嵌入的交互版，也可以在新窗口打开。</p></div><!-- Bottom Navigation --><div class="mt-14 pt-8 border-t border-[var(--border-subtle)] flex items-center justify-between text-sm"><a href="/my-blog/notes" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-red)] transition-colors">← 浏览更多笔记</a><a href="/my-blog/" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors">回到首页工作台 →</a></div></div><!-- Sticky Minimal TOC Sidebar (Desktop) --></div><section class="mt-12" aria-label="交互版全文"><div class="mb-3 flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)]"><span>INTERACTIVE // 交互版全文</span><a href="/my-blog/notes/interactive/agent/trends-and-talks/2026-11-21-harrison-chase-the-future-of-agents.html" target="_blank" rel="noopener" class="normal-case tracking-normal hover:text-[var(--text-primary)]">新窗口打开 ↗</a></div><iframe src="/my-blog/notes/interactive/agent/trends-and-talks/2026-11-21-harrison-chase-the-future-of-agents.html" title="Harrison Chase：The Future of Agents，从任务型工具到常驻智能体（交互版）" loading="lazy" class="w-full h-[85vh] rounded-2xl border-[1.5px] border-[var(--border-strong)] bg-white"></iframe></section></article><button id="reading-pig-widget" type="button" aria-label="阅读进度与回到顶部" title="点击回到顶部" class="fixed bottom-6 right-6 z-30 group w-14 h-14 rounded-full bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[3px_3px_0px_var(--border-strong)] flex items-center justify-center cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5"><!-- Circular Progress Ring --><svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--border-subtle)" stroke-width="3"></circle><circle id="reading-progress-ring" cx="28" cy="28" r="24" fill="none" stroke="var(--accent-red)" stroke-width="3" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle></svg><!-- Minimal 2D GG Bond Avatar --><svg viewBox="0 0 40 40" class="w-8 h-8 relative z-10 transition-transform group-hover:scale-110" fill="none"><circle cx="11" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="29" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="20" cy="21" r="12" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><rect x="9" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="21.5" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="18.5" y="17" width="3" height="1.8" fill="#181715"></rect><ellipse cx="20" cy="24.5" rx="4.5" ry="3.2" fill="#FF8DA1" stroke="#181715" stroke-width="1.5"></ellipse><circle cx="18.4" cy="24.5" r="0.9" fill="#181715"></circle><circle cx="21.6" cy="24.5" r="0.9" fill="#181715"></circle></svg><span id="reading-progress-label" class="pointer-events-none absolute -top-7 right-0 px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono text-[10px] text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity">0%</span></button><script>
+    (function () {
+      function initReadingPage() {
+        if (typeof window.__piggyReadingCleanup === 'function') {
+          window.__piggyReadingCleanup();
+          window.__piggyReadingCleanup = null;
+        }
+
+        var ring = document.getElementById('reading-progress-ring');
+        var label = document.getElementById('reading-progress-label');
+        var widget = document.getElementById('reading-pig-widget');
+        if (!widget) return;
+
+        var circumference = 150.8;
+
+        function updateProgress() {
+          var scrollTop = window.scrollY || document.documentElement.scrollTop;
+          var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          var ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+          if (ring) {
+            ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+          }
+          if (label) {
+            label.textContent = Math.round(ratio * 100) + '%';
+          }
+        }
+
+        function handleScrollTop() {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        widget.addEventListener('click', handleScrollTop);
+        updateProgress();
+
+        // Active TOC highlight
+        var observer = null;
+        var tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+        if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+          var headingEls = tocLinks
+            .map(function (link) {
+              return document.getElementById(link.getAttribute('data-toc-link') || '');
+            })
+            .filter(Boolean);
+
+          observer = new IntersectionObserver(
+            function (entries) {
+              for (var i = 0; i < entries.length; i++) {
+                var entry = entries[i];
+                if (entry.isIntersecting) {
+                  var id = entry.target.id;
+                  tocLinks.forEach(function (link) {
+                    var active = link.getAttribute('data-toc-link') === id;
+                    link.style.color = active ? 'var(--accent-red)' : '';
+                    link.style.fontWeight = active ? '700' : '';
+                  });
+                }
+              }
+            },
+            { rootMargin: '-20% 0px -70% 0px' }
+          );
+
+          headingEls.forEach(function (el) {
+            observer.observe(el);
+          });
+        }
+
+        window.__piggyReadingCleanup = function () {
+          window.removeEventListener('scroll', updateProgress);
+          widget.removeEventListener('click', handleScrollTop);
+          if (observer) {
+            observer.disconnect();
+            observer = null;
+          }
+        };
+      }
+
+      if (!window.__piggyReadingPageBound) {
+        window.__piggyReadingPageBound = true;
+        document.addEventListener('astro:page-load', initReadingPage);
+      }
+      initReadingPage();
+    })();
+  </script></main><footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-[var(--border-subtle)] text-xs font-mono text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3"><div class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-[var(--accent-red)]"></span><span>PIGGY // CRAFTED WITH ASTRO & THREE.JS</span></div><div class="flex items-center gap-4"><a href="/my-blog/notes" class="hover:text-[var(--text-primary)] transition-colors">Notes</a><a href="/my-blog/playground" class="hover:text-[var(--text-primary)] transition-colors">Playground</a><a href="/my-blog/rss.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a><span>© 2026</span></div></footer><!-- Lazy video facade upgrade + progressive prose enhancements (ClientRouter compatible) --><script>
+      (function () {
+        function initVideoEmbeds() {
+          document.querySelectorAll('.video-embed:not([data-ready]) .video-embed__btn').forEach(function (btn) {
+            var box = btn.closest('.video-embed');
+            if (!box) return;
+            box.setAttribute('data-ready', '1');
+            btn.addEventListener('click', function () {
+              var src = box.getAttribute('data-embed-src');
+              if (!src) return;
+              var iframe = document.createElement('iframe');
+              iframe.src = src;
+              iframe.title = box.getAttribute('data-title') || '视频播放器';
+              iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+              iframe.setAttribute('allowfullscreen', '');
+              iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+              box.replaceChildren(iframe);
+            });
+          });
+        }
+
+        function enhanceProseMedia() {
+          document.querySelectorAll('.prose-article img:not([loading])').forEach(function (img) {
+            img.setAttribute('loading', 'lazy');
+            img.setAttribute('decoding', 'async');
+          });
+          document.querySelectorAll('.prose-article > table').forEach(function (table) {
+            if (table.parentElement && table.parentElement.classList.contains('prose-table-wrap')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'prose-table-wrap';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+          });
+        }
+
+        function runEnhancements() {
+          initVideoEmbeds();
+          enhanceProseMedia();
+        }
+
+        if (!window.__piggyVideoEmbedsBound) {
+          window.__piggyVideoEmbedsBound = true;
+          document.addEventListener('astro:page-load', runEnhancements);
+        }
+        runEnhancements();
+      })();
+    </script><!-- Persistent Floating Mini Desktop Companion (omitted on reading pages to keep three.js off article routes) --></body></html>

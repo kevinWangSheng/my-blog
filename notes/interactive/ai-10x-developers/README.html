@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 10x 开发者调研</title>
+<style>
+:root{color-scheme:light dark}body{margin:0;background:#faf9f6;color:#1c1b19;font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",system-ui,sans-serif}main{max-width:820px;margin:0 auto;padding:40px 20px 80px}a{color:#c2410c}h1,h2,h3{line-height:1.3}h2{margin-top:2.2em;padding-bottom:.3em;border-bottom:1px solid #e7e5e4}pre{background:#f5f5f4;padding:12px 14px;border-radius:8px;overflow:auto;font-size:13px}code{font-size:.9em}table{border-collapse:collapse;display:block;overflow-x:auto;font-size:14px}th,td{border:1px solid #e7e5e4;padding:6px 10px;vertical-align:top}blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid #d6d3d1;color:#57534e}img{max-width:100%}.back{font:13px ui-monospace,monospace;color:#78716c;text-decoration:none}@media (prefers-color-scheme:dark){body{background:#1a1918;color:#e7e5e4}a{color:#fb923c}pre{background:#292524}th,td,h2{border-color:#44403c}blockquote{border-color:#57534e;color:#a8a29e}}
+</style>
+</head>
+<body><main>
+<a class="back" href="/my-blog/notes/">← 返回技术笔记库</a>
+<h1 id="ai-10x-开发者调研">AI 10x 开发者调研</h1>
+<blockquote>
+<p>专题:顶尖开发者如何把 AI 用成生产力杠杆——他们的工作流、思维模型与策略。
+v1:2026-08-24(11 个并行调研代理);v2:2026-08-25(新增 3 个专题代理:2026 前沿 / 验证规模化 / eval 体系,并重构主报告)。</p>
+</blockquote>
+<h2 id="主题报告">主题报告</h2>
+<ul>
+<li><a href="/my-blog/notes/ai-10x-developers/">如何用好 AI:顶尖开发者的共同模式与分歧(v2)</a> —— 总报告:2026 前沿 + 验证规模化为主体,2025 基础层压缩为速查</li>
+<li><a href="/my-blog/notes/interactive/ai-10x-developers/themes/verification-at-scale.html">验证规模化:不逐行看代码,信任从哪来</a> —— 七层验证栈、三个真实完整配置、未解决清单</li>
+<li><a href="/my-blog/notes/interactive/ai-10x-developers/themes/frontier-2026-scan.html">2026 年 4-8 月前沿雷达</a> —— 只收最近四个月的新概念/新做法/新工具,含噪声甄别</li>
+<li><a href="/my-blog/notes/interactive/ai-10x-developers/themes/eval-and-ai-review.html">eval 体系与自动评审</a> —— 评审产品图谱、merge gate 政策、judge 可靠性、对抗性</li>
+<li><a href="/my-blog/notes/interactive/ai-10x-developers/themes/sources-and-counterpoints.html">横向证据与反面证据</a> —— 官方方法论精读、补充人物速写、METR 等校准证据(v1)</li>
+</ul>
+<h2 id="个人报告">个人报告</h2>
+<table>
+<thead>
+<tr>
+<th>人物</th>
+<th>一句话定位</th>
+<th>报告</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Boris Cherny</td>
+<td>Claude Code 创造者(Anthropic)</td>
+<td><a href="/my-blog/notes/interactive/ai-10x-developers/people/boris-cherny.html">people/boris-cherny.md</a></td>
+</tr>
+<tr>
+<td>Ryan Lopopolo</td>
+<td>“harness engineering” 提出者,OpenAI 官方博文作者,现 Google Cloud</td>
+<td><a href="/my-blog/notes/interactive/ai-10x-developers/people/ryan-lopopolo.html">people/ryan-lopopolo.md</a></td>
+</tr>
+<tr>
+<td>Simon Willison</td>
+<td>Datasette 作者,AI 辅助编程领域最高产的方法论作者</td>
+<td><a href="/my-blog/notes/interactive/ai-10x-developers/people/simon-willison.html">people/simon-willison.md</a></td>
+</tr>
+<tr>
+<td>Armin Ronacher</td>
+<td>Flask 作者,从怀疑者到重度 agentic coding 布道者</td>
+<td><a href="/my-blog/notes/interactive/ai-10x-developers/people/armin-ronacher.html">people/armin-ronacher.md</a></td>
+</tr>
+<tr>
+<td>Mitchell Hashimoto</td>
+<td>HashiCorp 联创、Ghostty 作者,务实派</td>
+<td><a href="/my-blog/notes/interactive/ai-10x-developers/people/mitchell-hashimoto.html">people/mitchell-hashimoto.md</a></td>
+</tr>
+<tr>
+<td>Thorsten Ball</td>
+<td>《Writing an Interpreter in Go》作者,Amp 联创,「300 行代码构建 agent」</td>
+<td><a href="/my-blog/notes/interactive/ai-10x-developers/people/thorsten-ball.html">people/thorsten-ball.md</a></td>
+</tr>
+<tr>
+<td>Steve Yegge</td>
+<td>CHOP/《Vibe Coding》书作者,多 agent 编排激进派</td>
+<td><a href="/my-blog/notes/interactive/ai-10x-developers/people/steve-yegge.html">people/steve-yegge.md</a></td>
+</tr>
+<tr>
+<td>Kent Beck</td>
+<td>TDD 之父,augmented coding 提出者</td>
+<td><a href="/my-blog/notes/interactive/ai-10x-developers/people/kent-beck.html">people/kent-beck.md</a></td>
+</tr>
+<tr>
+<td>Peter Steinberger</td>
+<td>PSPDFKit 创始人,最高强度并行 agent 实践者之一</td>
+<td><a href="/my-blog/notes/interactive/ai-10x-developers/people/peter-steinberger.html">people/peter-steinberger.md</a></td>
+</tr>
+<tr>
+<td>Geoffrey Huntley</td>
+<td>Ralph 技术(agent 循环通宵跑)发明者</td>
+<td><a href="/my-blog/notes/interactive/ai-10x-developers/people/geoffrey-huntley.html">people/geoffrey-huntley.md</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="视频解读">视频解读</h2>
+<ul>
+<li><a href="matt-pocock-ai-coding-workflow/matt-pocock-ai-coding-workflow.html">Matt Pocock：AI 编码工作流完整演示</a>（2026-04-24，1:36:30）—— 需求拷问、PRD、Kanban 垂直切片、Ralph 循环、TDD 与自动审查的完整流程；目录内另有早期提示词版作对照</li>
+</ul>
+<h2 id="阅读建议">阅读建议</h2>
+<ul>
+<li>想知道最近几个月的新东西 → themes/frontier-2026-scan.md。</li>
+<li>想解决「产能扩大后怎么验证/eval,不逐行看代码」 → themes/verification-at-scale.md(核心)+ themes/eval-and-ai-review.md(产品与政策)。</li>
+<li>想快速抓住共性 → 主题总报告 v2。</li>
+<li>想学具体工作流 → Boris Cherny(官方正统)、Peter Steinberger(极限并行)、Simon Willison(方法论最全)。</li>
+<li>想理解底层原理 → Thorsten Ball(agent 祛魅)、Kent Beck(测试作为护栏)。</li>
+<li>想看激进玩法与边界 → Steve Yegge、Geoffrey Huntley。</li>
+<li>想要冷静校准 → sources-and-counterpoints.md + 主报告 v2 §6 的新增反例。</li>
+</ul>
+<h2 id="说明">说明</h2>
+<ul>
+<li>每份报告标注了出处;未经查证的内容标「未确认」。</li>
+<li>个人报告是 2026-08-24 的档案快照;主题报告 v2 截至 2026-08-25。领域变化极快,注意时效。</li>
+</ul>
+</main></body>
+</html>

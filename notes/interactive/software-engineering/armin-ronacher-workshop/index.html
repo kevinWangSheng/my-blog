@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Armin Ronacher（Earendil / Pi）：先建工坊，再谈软件工厂（完整保真版）</title>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --surface-subtle: #f2f0eb;
+      --ink: #18181b;
+      --ink-secondary: #3f3f46;
+      --muted: #71717a;
+      --border: #e4e4e7;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --emerald: #047857;
+      --emerald-soft: #ecfdf5;
+      --indigo: #3730a3;
+      --indigo-soft: #eef2ff;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--font-sans); line-height: 1.75; font-size: 15.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+    #progress-bar {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: linear-gradient(90deg, var(--accent), #14b8a6, var(--indigo));
+      z-index: 1000;
+    }
+    .layout {
+      max-width: 1240px; margin: 0 auto;
+      display: grid; grid-template-columns: 260px minmax(0, 1fr);
+      gap: 34px; padding: 32px 24px 80px; align-items: start;
+    }
+    .sidebar {
+      position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 14px; box-shadow: var(--shadow-sm);
+    }
+    .sidebar-title {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--muted); margin: 0 0 10px 8px;
+    }
+    .toc { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+    .toc a {
+      display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+      border-radius: 7px; color: var(--ink-secondary); text-decoration: none;
+      font-size: 13px; line-height: 1.35; transition: all 0.15s ease;
+    }
+    .toc a:hover { background: var(--surface-subtle); color: var(--ink); }
+    .toc-num { font-family: var(--font-mono); font-size: 11px; color: var(--muted); min-width: 18px; }
+    .sidebar-meta {
+      margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); padding-left: 8px; line-height: 1.6;
+    }
+    .sidebar-meta a { color: var(--accent); text-decoration: none; }
+    .content { min-width: 0; }
+    .hero {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 30px 34px; margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .badge-teal { background: var(--accent-soft); color: var(--accent); }
+    .badge-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    h1 { margin: 0 0 10px; font-size: 27px; line-height: 1.3; letter-spacing: -0.02em; }
+    .subtitle { margin: 0; color: var(--ink-secondary); font-size: 15px; }
+    .delta-card {
+      background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 55%, #eef2ff 100%);
+      border: 1.5px solid #99f6e4; border-radius: var(--radius);
+      padding: 22px 26px; margin-bottom: 22px;
+    }
+    .delta-card h2 { margin: 0 0 12px; font-size: 16.5px; color: var(--accent); }
+    .delta-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+    .delta-box { background: rgba(255,255,255,0.92); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; }
+    .delta-box h3 { margin: 0 0 8px; font-size: 13.5px; }
+    .delta-box ul { margin: 0; padding-left: 18px; font-size: 13.8px; }
+    .delta-box li { margin-bottom: 5px; }
+    .delta-box a { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .delta-box a:hover { text-decoration: underline; }
+    section.card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 26px 32px; margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    section.card h2 {
+      margin: 0 0 14px; font-size: 19.5px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    section.card h3 { margin: 16px 0 8px; font-size: 16px; color: var(--ink); }
+    .ts { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-weight: 500; }
+    .tag-new {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--emerald-soft); color: var(--emerald); font-family: var(--font-mono);
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
+    .kpi {
+      background: var(--surface-subtle); border-radius: var(--radius-sm);
+      padding: 14px 15px; border: 1px solid var(--border);
+    }
+    .kpi-val { font-size: 21px; font-weight: 800; color: var(--accent); font-family: var(--font-mono); line-height: 1.2; }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0; }
+    .callout {
+      border-left: 4px solid var(--accent); background: var(--accent-soft);
+      padding: 14px 18px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 14px 0; font-size: 14.5px;
+    }
+    .callout-indigo { border-left-color: var(--indigo); background: var(--indigo-soft); }
+    .callout-amber { border-left-color: var(--amber); background: var(--amber-soft); }
+    code {
+      font-family: var(--font-mono); font-size: 13px;
+      background: var(--surface-subtle); padding: 2px 6px; border-radius: 4px;
+    }
+    blockquote {
+      margin: 14px 0; padding: 14px 18px; background: var(--surface-subtle);
+      border-left: 4px solid var(--accent); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+    ul, ol { padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; }
+      .delta-grid, .kpi-grid, .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-title">完整时间轴目录</div>
+      <ul class="toc">
+        <li><a href="#delta"><span class="toc-num">00</span>30 秒增量跳读卡</a></li>
+        <li><a href="#atelier"><span class="toc-num">01</span>先建工坊再谈工厂</a></li>
+        <li><a href="#harness-still"><span class="toc-num">02</span>Harness 没变，模型变了</a></li>
+        <li><a href="#p90"><span class="toc-num">03</span>P90 飙到 14 分钟+</a></li>
+        <li><a href="#attention"><span class="toc-num">04</span>人类注意力与外部冲击</a></li>
+        <li><a href="#projects"><span class="toc-num">05</span>141 个项目留 10–15 个</a></li>
+        <li><a href="#pushback"><span class="toc-num">06</span>何时对 Agent 说不</a></li>
+        <li><a href="#summary"><span class="toc-num">07</span>Executive Summaries</a></li>
+        <li><a href="#formats"><span class="toc-num">08</span>Wildwuchs 与开放格式</a></li>
+        <li><a href="#excellence"><span class="toc-num">09</span>追求卓越的三大方向</a></li>
+        <li><a href="#durable"><span class="toc-num">10</span>Durable Agents</a></li>
+        <li><a href="#codemode"><span class="toc-num">11</span>Code Mode + 分类器</a></li>
+      </ul>
+      <div class="sidebar-meta">
+        <div><strong>演讲人</strong>：Armin Ronacher（Earendil / Pi）</div>
+        <div><strong>来源</strong>：AI Engineer CODE 2026</div>
+        <div><strong>日期</strong>：2026-11-22（19:56）</div>
+        <div><strong>版本</strong>：去水完整保真版</div>
+        <div style="margin-top:8px;">
+          <a href="../index.html">← 返回活体系总图（交互版）</a><br/>
+          <a href="../youtube-zbtegd8duzm/index.html">前序：zbtegd8duzm 圆桌</a><br/>
+          <a href="/my-blog/notes/armin-ronacher-workshop/">Markdown 完整版</a><br/>
+          <a href="./source/transcript.txt">原始英文逐字稿</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="hero">
+        <div class="badge-row">
+          <span class="badge badge-teal">AI Engineer CODE 2026</span>
+          <span class="badge badge-indigo">完整保真版（去水不精简）</span>
+          <span class="badge badge-amber">zbtegd8duzm 实证续篇</span>
+        </div>
+        <h1>Build the Workshop Before the Software Factory</h1>
+        <p class="subtitle">Armin Ronacher（Earendil CTO / Pi Coding Agent / Flask 作者）完整还原：从工坊（Atelier）隐喻、一年 Pi 个人会话数据（<code>PiAutoResearch</code> 过期、P90 2.5m→14m+、141→10–15 项目）、与儿子提 PR 的质量鸿沟、70% 节点 <strong>Executive Summaries</strong>、德语 <em>Wildwuchs</em> 与开放格式，到 <strong>Durable Agents</strong> 与 <strong>Code Mode + 分类器模型</strong>。</p>
+      </header>
+
+      <div id="delta" class="delta-card">
+        <h2>30 秒增量跳读卡（正文已 100% 保留全部实质信息，可按需直达增量章节）</h2>
+        <div class="delta-grid">
+          <div class="delta-box">
+            <h3>🟢 相对本库已有材料（尤其是 zbtegd8duzm）的纯新增</h3>
+            <ul>
+              <li><a href="#harness-still">Harness 一年未变而插件过期</a>（<code>PiAutoResearch</code> 已不再需要）</li>
+              <li><a href="#p90">一手纵向数据</a>：P90 2.5m→14m+、日 Prompt 120–190 持平、<strong>141 项目留 10–15 个</strong></li>
+              <li><a href="#summary">立场演进：Executive Summaries</a>（70% 节点生成精排 HTML 摘要替代逐行读代码）</li>
+              <li><a href="#formats">Wildwuchs 失控膨胀与开放格式</a> + <a href="#excellence">追求卓越三方向</a></li>
+              <li><a href="#durable">Durable Agents（挂起沙箱省 Flex 算力）</a> + <a href="#codemode">Code Mode &amp; 分类器秒刷 3,000 工单</a></li>
+            </ul>
+          </div>
+          <div class="delta-box">
+            <h3>⚪ 与 zbtegd8duzm 重合（保留本场新例证）</h3>
+            <ul>
+              <li>批判盲目建工厂（保留朋友关掉全自动开源项目反例）</li>
+              <li>RL 只奖目标不管长期架构（保留“辛普森汽车”与父子 PR 对比）</li>
+              <li>故障现场一屋子人全去问 Agent</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <section id="atelier" class="card">
+        <h2>01. 先建工坊（Atelier / Workshop），再谈软件工厂 <span class="ts">[00:00–01:43]</span></h2>
+        <ul>
+          <li>核心主张：与其急着建造「软件工厂（Software Factory）」，不如先建造「<strong>工坊（Atelier / Workshop）</strong>」。</li>
+          <li><strong>艺术家类比</strong>：杰出的艺术家用上最新的 <strong>CNC 机床、3D 打印机和顶级电动工具</strong>，目的不是量产更多廉价货，而是<strong>大幅抬高艺术创作的野心上限</strong>。软件工程亦然——<strong>少想着造出多得多的软件，而是造出更有野心、质量高得多的软件。</strong></li>
+          <li>背景说明：Earendil 正在开发 <strong>Pi Coding Agent</strong>，以下全是一手真实使用数据与反思。</li>
+        </ul>
+      </section>
+
+      <section id="harness-still" class="card">
+        <h2>02. Harness 没变，变的是模型本身 <span class="ts">[01:43–03:17]</span> <span class="tag-new">NEW</span></h2>
+        <ul>
+          <li><strong>核心事实</strong>：Pi Coding Agent 的核心 Harness 在过去一年几乎没有任何改动——今天拥有的工具集和去年 12 月完全一样。但 Armin 今天用 Pi 能做的事强大得多，<strong>纯粹是底层模型变强的结果</strong>。</li>
+          <li><strong>昔日技巧与插件成批过时</strong>：过去一年半社区发明了大量 Prompt 技巧与 Harness 花活，如今绝大多数已不再需要。例如他曾非常喜爱的 <code>PiAutoResearch</code> 插件（驱动 Agent 持续做性能优化），在最新 SOTA 模型上<strong>整个插件已完全多余</strong>。</li>
+          <li><strong>默认配置会话统计</strong>：过滤出只用默认配置的 Pi 会话并用分类器分析，发现<strong>人工纠正总次数</strong>随每一代新模型持续单调下降，对 Agent 的引导上手（onboarding）频率也同步下降。</li>
+        </ul>
+      </section>
+
+      <section id="p90" class="card">
+        <h2>03. 单任务 P90 运行时长从 2.5 分钟飙到 14 分钟+ <span class="ts">[03:17–04:47]</span> <span class="tag-new">NEW</span></h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-val">2.5m → 14m+</div>
+            <div class="kpi-label">P90 单任务时长（Opus 4.6 → 最新模型）</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">120–190</div>
+            <div class="kpi-label">每日主动 Prompt 数（全年持平）</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">141 → 10–15</div>
+            <div class="kpi-label">一年新建仓库 vs 持续维护项目</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">Bash 主导</div>
+            <div class="kpi-label">配置未变下的模型自发涌现行为</div>
+          </div>
+        </div>
+        <ul>
+          <li>去年 12 月使用 <strong>Opus 4.6</strong> 时，单任务 P90 运行时长约 <strong>2.5 分钟</strong>；最新模型已飙至 <strong>14 分钟以上</strong>——尽管 Pi 一行核心没改，但协作模式已经被彻底改写。</li>
+          <li><strong>涌现行为</strong>：新模型远比过去更倾向直接调用 <code>Bash</code> 而非其他封装工具（注：<strong>Astra</strong> 与 <strong>Soul</strong> 实测表现类似 Opus，仅因测试集样本量不足未画入图表）；图表中已出现紫色新趋势——<strong>Code Mode</strong> 正在悄悄抬头。</li>
+          <li><strong>不变的常量</strong>：基础设施没变、模型剧变，但过去一年真正没变的是<strong>我们依然是人类，依然受限于人类的基本认知能力</strong>。</li>
+        </ul>
+      </section>
+
+      <section id="attention" class="card">
+        <h2>04. 人类注意力才是终极上限与外部生态冲击 <span class="ts">[04:47–06:17]</span> <span class="tag-new">NEW</span></h2>
+        <ul>
+          <li>Armin 不愿简单把人称作“瓶颈”，但人类——尤其是<strong>人类注意力（Human Attention）</strong>——确实是决定系统节奏的<strong>定速器（the thing that paces what they can do）</strong>，无论个人还是团队，可用注意力都是一个稳定常量。</li>
+          <li>新模型一出大家就兴奋造 3D 游戏和各种自动化，开启新项目已易如反掌，但<strong>维护它们并没有变容易</strong>。</li>
+          <li><strong>外部生态承压警告</strong>：不仅 GitHub 的提交和仓库数暴涨，互联网上许多历史悠久的老牌网站因为被 Agent 赋予新用途，正突然遭受海量 Agent 流量直接冲击，而它们<strong>根本没为此做好准备</strong>。</li>
+        </ul>
+      </section>
+
+      <section id="projects" class="card">
+        <h2>05. 141 个新建项目，只持续维护了 10–15 个 <span class="ts">[06:17–07:47]</span> <span class="tag-new">NEW</span></h2>
+        <ul>
+          <li><strong>Prompt 恒定 vs. 算力指数爆发</strong>：Armin 每天主动发的 Prompt 全年持平（<strong>120–190 条/天</strong>），但 Agent 活跃工作时长从不足 1 个工作日指数飙升到<strong>数倍于一个工作日</strong>（11 月还没结束）。</li>
+          <li><strong>项目存活率真相</strong>：一年累计创建 <strong>141 个 Git 仓库</strong>，但定期持续提交（提交超过 5 天且反复回访维护）的项目全年几乎是一条直线——<strong>稳定在 10–15 个</strong>。朋友圈非正式调研完全一致。</li>
+        </ul>
+        <div class="callout callout-amber">
+          <strong>全自动开源项目反例：</strong>一位朋友把开源项目做成全自动闭环（Issue → 自动 Review → 自动 Commit 发回），最后却<strong>自己关掉了</strong>——因为不再参与后他不再在乎那个项目，宁愿把 Token 省下来用在真正在意的事情上。<strong>哪怕完全自动化，人类注意力与关心依然不可或缺。</strong>
+        </div>
+      </section>
+
+      <section id="pushback" class="card">
+        <h2>06. 工坊技艺 ①：何时对 Agent 说不（True Skill vs. Agent Skill） <span class="ts">[07:47–10:02]</span></h2>
+        <ul>
+          <li><strong>RL 奖励陷阱与「辛普森汽车」</strong>：Agent 的激励只在于“完成目标”（类似 RL 训练奖励），极易把不断叠加的功能拼成内部复杂度爆炸的<strong>“辛普森汽车（Simpson car）”</strong>。想让系统内在浑然一体，人必须在工作过程中实时介入 Push Back。</li>
+          <li><strong>True Skill vs. Agent Skill</strong>：资深工程师与非工程师用同一套 Agent 存在肉眼可见的鸿沟——<strong>Armin 的儿子现在和他用完全相同的系统给共同项目提 PR，质量差距一目了然</strong>，因为儿子不是软件工程师。</li>
+          <li><strong>最挫败的失控现场</strong>：关键时刻会议室里其他人全在问自己的 Agent，没人真正理解系统在做什么、也没人真正吃透手头的根本问题。因此<strong>必须主动节制速度，停留在理解力可覆盖的范围内</strong>。</li>
+        </ul>
+      </section>
+
+      <section id="summary" class="card">
+        <h2>07. 工坊技艺 ②：用 Executive Summaries 替代逐行读代码 <span class="ts">[10:02–11:32]</span> <span class="tag-new">NEW · 立场演进</span></h2>
+        <div class="callout">
+          当 Commit 量彻底冲破天花板后，Armin 坦承<strong>自己在很多场景下也已经不再逐行读代码</strong>。他回看会话轨迹，选择在任务推进到<strong>大约 70%（即将进入验证阶段之前）</strong>Hook 进去，要求 Agent 输出一份<strong>简短、排版精良的 HTML Executive Summary（执行摘要页）</strong>。由于最新模型文本质量大幅改善，读摘要不再折磨人，成为“不逐行读代码”与“保住系统理解力”之间的有效平衡点。
+        </div>
+      </section>
+
+      <section id="formats" class="card">
+        <h2>08. 失控膨胀（<em>Wildwuchs</em>）与共享文件格式 <span class="ts">[11:32–13:02]</span> <span class="tag-new">NEW</span></h2>
+        <ul>
+          <li>Armin 本人极度推崇<strong>少依赖、多自己写代码</strong>，但用德语词 <strong><em>Wildwuchs</em></strong>（野蛮失控生长）警示协同软件各自膨胀的风险。</li>
+          <li><strong>具体例证</strong>：近期热议的博客展示了一个恶意构造的 <code>tar</code> 归档，<strong>不同的 <code>tar</code> 实现对它的解析结果完全不同</strong>。未来可能出现“每个人都有自己的迷你 Photoshop 克隆版，却再也无法互相发送文件”的碎片化灾难。</li>
+          <li><strong>协作难的从来不是技术</strong>：难的是人与人之间就标准、规范、共享文件格式及其解释方式达成一致——人类协作至今依然艰难，客观上会拖慢速度，但不可或缺。</li>
+          <li><strong>开源社区的现实冲击</strong>：如今开源项目里人类协作大幅减少，海量项目分裂出无数孤立 Fork（因为让 Agent 自己 Fork 改一版比向上游合入容易太多）。我们必须有时克制“干脆重做一个”的冲动，思考是否该与他人协作。</li>
+        </ul>
+      </section>
+
+      <section id="excellence" class="card">
+        <h2>09. 追求卓越的软件（三大正向趋势） <span class="ts">[13:02–15:17]</span> <span class="tag-new">NEW</span></h2>
+        <ol>
+          <li><strong>Verified Software（形式化验证软件）</strong>：近期出现一波不小的爆发。技术栈虽未完全成熟，但极具潜力，值得推进以换取根本上更稳定的软件。</li>
+          <li><strong>更快、更省内存的原生软件重写</strong>：Armin 多年来对“宝贵 RAM 被无意义的 Electron 套壳吃光”深感沮丧；如今越来越多人开始用<strong>原生语言</strong>重建软件。</li>
+          <li><strong>Rust 与内存安全</strong>：强模型找安全漏洞的能力极强，加上 Agent 降低了学习门槛，原本绝不会选 Rust 的人现在开始尝试——因为内存安全的红利几乎可以“免费”获得。</li>
+        </ol>
+      </section>
+
+      <section id="durable" class="card">
+        <h2>10. 下一代 Harness ①：Durable Agents（可挂起与恢复） <span class="ts">[15:17–16:51]</span> <span class="tag-new">NEW</span></h2>
+        <ul>
+          <li><strong>从手动兜底到自我恢复</strong>：2 分钟任务崩了可以手动重启；但当任务拉长到 14 分钟+、甚至过夜跑数千个 Issue 时，必须拥有能自我重启的 <strong>Durable Agents</strong>，并编排可随时启动、停止、挂起（suspend）、恢复（resume）的 <strong>Durable Workflows</strong>。</li>
+          <li><strong>算力与推理成本经济学</strong>：按原始 Token 付费时，使用 <strong>Flex Scheduling（弹性调度）</strong>能拿到显著折扣，但代价是可能连续好几分钟没有 Token 返回。此时系统必须能<strong>把 Agent 连同沙箱（Sandbox）一起挂起</strong>，避免干等 Token 时白白空烧昂贵的沙箱资源。</li>
+        </ul>
+      </section>
+
+      <section id="codemode" class="card">
+        <h2>11. 下一代 Harness ②：Code Mode + Classifier Models <span class="ts">[16:51–19:56]</span> <span class="tag-new">NEW</span></h2>
+        <ul>
+          <li><strong>从“Bash 是一切”到新编排需求</strong>：Pi 至今仍大体信奉“Bash 就是一切”，但面对<strong>编排大量 Subagent</strong> 与<strong>调用非 LLM 决策/分类器模型</strong>时，把几千个工具塞进 Context 极其低效。</li>
+          <li><strong>Cloudflare 提出的 Code Mode</strong>（Codex、Pi 等已支持）：在 Bash 之外提供 <code>JavaScript</code> 执行环境，让大规模工具调用在 JS 中原生编排，彻底绕过低效的 Context 往返——已从新奇点子演变为极其有用的核心能力。</li>
+          <li><strong>叠加 Classifier / Decision Models</strong>：分类器模型极快、极便宜，且<strong>不受缺少活跃 KV Cache 的成本惩罚</strong>。</li>
+          <li><strong>实战场景</strong>：面对 <strong>3,000 条涌入的客户支持请求</strong>，Agent 用 Code Mode 按需生成微型工作流，在每一个 <code>if</code> 分支（转给 Coding Agent 还是要求客户补充反馈）直接走廉价分类器——把过去在 Coding Agent 里需要数小时的批处理压到极低成本瞬间跑完。</li>
+        </ul>
+        <blockquote>
+          <strong>结语 [19:06–19:56]：</strong>「既然现在我们什么都能造了，也许正因如此我们不该什么都造；而应该把精力真正推向比过去更令人愉悦、也更有野心的软件。」
+        </blockquote>
+      </section>
+    </main>
+  </div>
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="Slop Code Bench 16.3%、前压 × 背压、12 条规则、四层栈里买不到的顶层验证，以及为什么审查依然重要。"><link rel="canonical" href="https://kevinwangsheng.github.io/my-blog/notes/dex-horthy-anti-slop/"><link rel="icon" type="image/svg+xml" href="/my-blog/favicon.svg"><link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/my-blog/rss.xml"><meta property="og:title" content="Dex Horthy：12 条防 Slop 软件工厂实践与 Anti-Slop 宣言 — piggy"><meta property="og:description" content="Slop Code Bench 16.3%、前压 × 背压、12 条规则、四层栈里买不到的顶层验证，以及为什么审查依然重要。"><meta property="og:type" content="article"><meta property="og:url" content="https://kevinwangsheng.github.io/my-blog/notes/dex-horthy-anti-slop/"><meta property="og:site_name" content="piggy"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><title>Dex Horthy：12 条防 Slop 软件工厂实践与 Anti-Slop 宣言 — piggy</title><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/my-blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.D1flA_eR.js"></script><!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions --><script>
+      (function () {
+        function applySavedTheme(doc) {
+          try {
+            const target = doc || document;
+            const saved = localStorage.getItem('toybox-theme');
+            if (saved === 'dark') {
+              target.documentElement.classList.add('dark');
+            } else {
+              target.documentElement.classList.remove('dark');
+            }
+          } catch (e) {}
+        }
+
+        applySavedTheme(document);
+
+        if (!window.__toyboxThemeSyncBound) {
+          window.__toyboxThemeSyncBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              applySavedTheme(ev.newDocument);
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applySavedTheme(document);
+          });
+        }
+      })();
+    </script><link rel="stylesheet" href="/my-blog/_astro/BaseLayout.CsxqgQEW.css"></head><body class="min-h-screen flex flex-col selection:bg-[#FF4826]/20 selection:text-[#FF4826] reading-mode"><header class="sticky top-0 z-40 w-full backdrop-blur-md transition-colors duration-300 bg-[var(--bg-canvas)]/88 border-b border-[var(--border-subtle)]"><div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4"><!-- Brand Mark --><a href="/my-blog/" class="group inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none" aria-label="回到首页"><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--accent-red)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] flex items-center justify-center text-white font-display font-extrabold text-xs sm:text-sm transition-transform duration-150 group-hover:-rotate-6 group-hover:scale-105">GG</span><div class="flex flex-col leading-none"><span class="font-display font-bold text-sm sm:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">piggy</span><span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider hidden sm:block">AGENT INFRA · WORKBENCH</span></div></a><!-- Minimal Primary Navigation --><nav aria-label="主导航" class="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 rounded-2xl bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] min-w-0"><a href="/my-blog/" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Home</a><a href="/my-blog/notes" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 bg-[var(--text-primary)] text-[var(--bg-surface)]" aria-current="page">Notes</a><a href="/my-blog/playground" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Playground</a></nav><!-- Compact Theme Toggle (Pure vanilla JS — CSS Grid overlap locks exact width across themes) --><button id="nav-theme-toggle" type="button" class="toy-btn shrink-0 px-2 sm:px-2.5 justify-center py-1.5 text-xs font-mono" aria-label="切换明暗主题" title="切换明暗工作台"><span class="inline-grid items-center justify-items-center"><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap dark:invisible"><svg class="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><span class="hidden md:inline">DAY</span></span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap invisible dark:visible"><svg class="w-3.5 h-3.5 shrink-0 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span class="hidden md:inline text-[#00E5FF]">GEEK</span></span></span></button></div></header><script>
+  (function () {
+    function bindNavThemeToggle() {
+      const btn = document.getElementById('nav-theme-toggle');
+      if (!btn || btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try {
+          localStorage.setItem('toybox-theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('toybox:theme-change', { detail: { isDark: nextDark } }));
+      });
+    }
+
+    bindNavThemeToggle();
+    if (!window.__toyboxNavThemeBound) {
+      window.__toyboxNavThemeBound = true;
+      document.addEventListener('astro:page-load', bindNavThemeToggle);
+    }
+  })();
+</script><main class="flex-1 w-full"><article class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"><!-- Back link --><div class="mb-8"><a href="/my-blog/notes" class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><span>←</span><span>返回技术笔记库</span></a></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"><!-- Main Article Column --><div class="lg:col-span-8 max-w-[68ch] w-full min-w-0"><header class="mb-8 pb-8 border-b border-[var(--border-subtle)] space-y-4"><div class="flex flex-wrap items-center gap-2.5 text-xs font-mono"><span class="px-2.5 py-0.5 rounded-md font-semibold bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]">视频精炼</span><span class="text-[var(--text-muted)]">2026-11-23</span><span class="text-[var(--text-muted)]">·</span><span class="text-[var(--text-muted)]">阅读约 14 分钟</span></div><h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-[1.2] text-[var(--text-primary)]">Dex Horthy：12 条防 Slop 软件工厂实践与 Anti-Slop 宣言</h1><p class="text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">Slop Code Bench 16.3%、前压 × 背压、12 条规则、四层栈里买不到的顶层验证，以及为什么审查依然重要。</p><p class="text-xs font-mono text-[var(--text-muted)] pt-1">系列：AI 软件工程活体系</p><div class="flex flex-wrap gap-1.5 pt-1"><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#coding-agents</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#software-factory</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#video-notes</span></div><div class="pt-2"><a href="/my-blog/notes/interactive/software-engineering/dex-horthy-anti-slop/" target="_blank" rel="noopener" class="toy-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono">打开完整交互版 ↗</a></div></header><!-- Collapsible Mobile TOC (visible below lg) --><details class="lg:hidden mb-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] group"><summary class="px-4 py-3 cursor-pointer select-none list-none flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]"><span>ON THIS PAGE // 目录 (27)</span><span class="transition-transform duration-200 group-open:rotate-180" aria-hidden="true">▾</span></summary><nav aria-label="文章目录" class="px-4 pb-4 pt-2 border-t border-[var(--border-subtle)] space-y-2 text-sm max-h-72 overflow-y-auto"><a href="#30-秒增量跳读卡相对本库已有-4-份材料" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">30 秒增量跳读卡（相对本库已有 4 份材料）</a><a href="#01-背景从-context-engineering-到并入-factory-00000057" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">01. 背景：从 Context Engineering 到并入 Factory [00:00–00:57]</a><a href="#02-slop-code-bench最好模型只拿-16且-slop-正在放大-00570142--06160920" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">02. Slop Code Bench：最好模型只拿 16%，且 Slop 正在放大 [00:57–01:42] &amp; [06:16–09:20]</a><a href="#03-软件工厂不是新魔法而是-30-年来的好工程-01420401" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">03. 软件工厂不是新魔法，而是 30 年来的好工程 [01:42–04:01]</a><a href="#04-前压--背压forward-pressure--back-pressure-04010531" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">04. 前压 × 背压（Forward Pressure × Back Pressure） [04:01–05:31]</a><a href="#05-12-条软件工厂实践12-factor-factories-05311439" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">05. 12 条软件工厂实践（12 Factor Factories） [05:31–14:39]</a><a href="#实践-1用前压--背压设计工厂而非空谈-loops" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 1：用「前压 × 背压」设计工厂，而非空谈 Loops</a><a href="#实践-2know-your-enemy认清敌人无人看管的模型不会维护代码" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 2：Know Your Enemy（认清敌人：无人看管的模型不会维护代码）</a><a href="#实践-3plan-before-you-build用预期痛苦值决定规划深度-09201050" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 3：Plan Before You Build——用「预期痛苦值」决定规划深度 [09:20–10:50]</a><a href="#实践-4align-visually视觉对齐-10501125" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 4：Align Visually（视觉对齐） [10:50–11:25]</a><a href="#实践-5help-agents-test-their-work让-agent-能实测自己的工作-11251135" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 5：Help Agents Test Their Work（让 Agent 能实测自己的工作） [11:25–11:35]</a><a href="#实践-6fight-slop-with-lint-rules用-lint-规则打-slop-11351208" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 6：Fight Slop with Lint Rules（用 Lint 规则打 Slop） [11:35–12:08]</a><a href="#实践-7slop-is-a-toolslop-也是工具不必对每行代码洁癖-12081220" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 7：Slop Is a Tool（Slop 也是工具，不必对每行代码洁癖） [12:08–12:20]</a><a href="#实践-8give-models-feature-flags把特性开关交给模型-12201235" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 8：Give Models Feature Flags（把特性开关交给模型） [12:20–12:35]</a><a href="#实践-9compound-over-time--eval-everything持续复利全面评估-12351240" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 9：Compound Over Time &amp; Eval Everything（持续复利、全面评估） [12:35–12:40]</a><a href="#实践-10unify-your-forge统一你的锻造台-12401320" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 10：Unify Your Forge（统一你的锻造台） [12:40–13:20]</a><a href="#实践-11know-what-you-cant-buy认清什么是花钱买不到的-13201439" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 11：Know What You Can’t Buy（认清什么是花钱买不到的） [13:20–14:39]</a><a href="#11-the-anti-slop-manifesto完整内容-14391824" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">11. The Anti-Slop Manifesto（完整内容） [14:39–18:24]</a><a href="#五条核心价值观" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">五条核心价值观</a><a href="#核心信念与四大-slop-传播机制" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">核心信念与四大 Slop 传播机制</a><a href="#签署者的七条行动承诺" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">签署者的七条行动承诺</a><a href="#12-为什么审查reviewing依然重要-18242024" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">12. 为什么审查（Reviewing）依然重要 [18:24–20:24]</a><a href="#视频图解版video-to-html-skill2026-12-06" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">视频图解版（video-to-html skill，2026-12-06）</a><a href="#截帧" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">截帧</a><a href="#重绘图标注解读重绘" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">重绘图（标注”解读重绘”）</a><a href="#核实" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">核实</a><a href="#文件说明" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">文件说明</a></nav></details><!-- Static Markdown Body with Shiki Dual-Theme Highlighting --><div class="prose-article"><blockquote>
+<p>这篇是文字版全文。图表与交互完整的版本见 <a href="/my-blog/notes/interactive/software-engineering/dex-horthy-anti-slop/">交互版</a>；另有 <a href="/my-blog/notes/interactive/software-engineering/dex-horthy-anti-slop/software-factory-anti-slop.html">另一版图文解读：12 Rules for a Software Factory That Doesn’t Ship Slop</a>。</p>
+</blockquote>
+<blockquote>
+<p><strong>来源</strong>：AI Engineer CODE 2026 Keynote（<code>2026-11-23</code>，20:24）· <a href="https://www.youtube.com/watch?v=-NFMsM2y0Vk">YouTube 原片</a> · 原始逐字稿 · <a href="/my-blog/notes/interactive/software-engineering/dex-horthy-anti-slop/">HTML 完整精读版</a><br>
+<strong>演讲人</strong>：Dex Horthy（原 HumanLayer CEO / 联合创始人，演讲前一周刚并入 <a href="https://factory.com">Factory</a>）<br>
+<strong>说明</strong>：本篇按演讲原时间轴<strong>完整保留全部实质信息、论证逻辑、数据与案例</strong>（仅剔除开场寒暄、口语废话与现场插曲，不做内容精简）。</p>
+</blockquote>
+<hr>
+<h2 id="30-秒增量跳读卡相对本库已有-4-份材料">30 秒增量跳读卡（相对本库已有 4 份材料）</h2>
+<table>
+<thead>
+<tr>
+<th align="left">分类</th>
+<th align="left">内容与直达锚点</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">🟢 <strong>纯新增（直接跳读）</strong></td>
+<td align="left"><a href="#02-slop-code-bench%E6%A8%A1%E5%9E%8B%E4%B8%8D%E4%BC%9A%E7%BB%B4%E6%8A%A4%E4%BB%A3%E7%A0%81">§2 Slop Code Bench（15% / 16.3%）与 Slop 放大</a></td>
+<td align="left">首次量化「多检查点长期演进代码库」能力及新模型反退化例证</td>
+</tr>
+<tr>
+<td align="left">🟢 <strong>纯新增（直接跳读）</strong></td>
+<td align="left"><a href="#04-%E5%89%8D%E5%8E%8B--%E8%83%8C%E5%8E%8Bforward-pressure--back-pressure">§4 前压 × 背压框架</a></td>
+<td align="left">用自动触发（前压）× 自动提质（背压）替代空泛的 Loops 叙事</td>
+</tr>
+<tr>
+<td align="left">🟢 <strong>纯新增（直接跳读）</strong></td>
+<td align="left"><a href="#05-12-%E6%9D%A1%E8%BD%AF%E4%BB%B6%E5%B7%A5%E5%8E%82%E5%AE%9E%E8%B7%B512-factor-factories">§5–§10 12 条实践中的新增概念</a></td>
+<td align="left">预期痛苦值公式、<code>Show Me</code> 视觉对齐、Feature Flags、Unified Forge、买不到的验证层</td>
+</tr>
+<tr>
+<td align="left">🟢 <strong>纯新增（直接跳读）</strong></td>
+<td align="left"><a href="#11-the-anti-slop-manifesto%E5%AE%8C%E6%95%B4%E5%86%85%E5%AE%B9">§11–§12 Anti-Slop Manifesto 完整条款与审查的 Alpha</a></td>
+<td align="left">Slop 的精确不对称定义、5 条价值、4 大传播机制与 7 条行动承诺</td>
+</tr>
+<tr>
+<td align="left">⚪ <strong>与已读重合（已完整保留，可按需跳过）</strong></td>
+<td align="left">传统软件工厂链路、先 Plan 再写、给 Agent 自测环境、Lint 规则、人工审查仍重要</td>
+<td align="left">完整保留 Dex 的原话、具体工具名与权衡推理</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="01-背景从-context-engineering-到并入-factory-00000057">01. 背景：从 Context Engineering 到并入 Factory <code>[00:00–00:57]</code></h2>
+<ul>
+<li>演讲标题「12 Factor Factories and the War on Slop」最初是个玩笑名字，但大家叫顺口了就沿用了下来。</li>
+<li>Dex 回顾自己过去一年在 Coding Agents 领域的脉络：一年前主推 <strong>Context Engineering</strong>（在 YouTube 上获得大量播放）；截至本次演讲前约一周，他一直是多人协作 Coding Agent 工作区 <strong>HumanLayer</strong> 的 CEO 兼联合创始人，现已正式并入 <strong>Factory</strong>。</li>
+<li>去年夏天（演讲前约三个月）整个行业都在狂热炒作「Software Factories（软件工厂）」，而 AI 领域的三个月感觉就像过了一辈子。</li>
+</ul>
+<hr>
+<h2 id="02-slop-code-bench最好模型只拿-16且-slop-正在放大-00570142--06160920">02. Slop Code Bench：最好模型只拿 16%，且 Slop 正在放大 <code>[00:57–01:42]</code> &#x26; <code>[06:16–09:20]</code></h2>
+<ul>
+<li><strong>从直觉到数据</strong>：Dex 在 2026 年 6 月曾做过一次基于直觉的演讲——主张「我们大概还是应该读代码」，并分析 RL 和 Verifier 的工作方式如何导致模型倾向于<strong>只顾着把测试刷绿</strong>（这与 Google 团队的说法一致）。现在，他不再只有直觉，而是拿出了 <strong>University of Wisconsin（Gabe Orlanski 实验室）</strong> 在演讲当天刚发布论文与新数据的基准测试 <strong>Slop Code Bench</strong>。</li>
+<li><strong>为什么一次性克隆不代表真实软件工程</strong>：
+<ul>
+<li>今天的模型已经很擅长解决一次性问题、做小游戏、生成 Blender slop，甚至用 Agent Swarm 在几天或几小时内把整个 Excel 或 Redis 克隆出来。</li>
+<li><strong>但那要求你提前知道全部需求。</strong> 现实中绝大多数团队不是这样写软件的：我们是先发一个功能、再发下一个功能、再发下一个功能。纯手工写代码时，工程师会在演进过程中不断意识到“这个抽象很糟，需要收口或删掉”；而模型如果处于无人看管状态、只是不断往机器里塞新功能，它<strong>不会</strong>自主让代码库随时间推移变得更可维护。</li>
+<li>（当然，如果你明确指挥模型去修代码库，它能修——但前提是<strong>你自己得知道代码库里有什么、以及你想要什么</strong>。）</li>
+</ul>
+</li>
+<li><strong>Slop Code Bench 测什么 &#x26; 得分（高度未饱和）</strong>：
+<ul>
+<li>通过**多检查点（checkpoints）**衡量模型随时间持续演进同一代码库的能力，同时考察模型设计良好库与接口的能力。</li>
+<li><strong>核心分数</strong>：<strong>GPT-5.5 得分 15%</strong>，<strong>Astra 得分 16.3%</strong>——虽在缓慢进步，但距离饱和还有很长的路。</li>
+<li><strong>200 条代码质量指标与自定义规则</strong>：包含圈复杂度（cyclomatic complexity）、每符号行数（lines per symbol）、高复杂度函数占比等；其中 <strong>50 条</strong>基于传统成熟实践，其余 <strong>~150 条</strong>是通过对比 AI 生成代码与前 AI 时代人类仓库专门定制的。</li>
+</ul>
+</li>
+<li><strong>令人震惊的「Slop 放大」退化现象</strong>：
+<ul>
+<li>虽有个别进步（例如模型学会了在 Python 里抛异常而不是返回元组），但<strong>大量公认不好的编码模式在今天的新模型中的出现频率，远高于 6 个月前的旧模型</strong>——几乎让人感觉 Slop 正在随训练代际被放大。</li>
+<li><strong>具体例证</strong>：Claude 和 GLM 现在甚至开始用 <strong>Python 2 风格写 Python 3</strong>——<code>%s</code> 格式化字符串卷土重来，默认不再使用 f-string。</li>
+<li>至于 Anthropic 博客声称给新模型（<strong>Fable 4 / 5.2</strong>）提示“你拥有这个代码库（you own the codebase）”就能让它保持整洁，Dex 表示目前尚无定论，团队正在后台跑 Slop Code Bench 验证。</li>
+<li><strong>例外情况</strong>：如果只是做一次性 FPS/FBS 游戏（如 Ben 做的酷炫游戏），可以不在意长期维护；但凡系统需要存活 3–6 个月以上、或本身已是长期演进的老仓库，就必须认清“模型不会自动维护代码”这一现实，并保持对系统和代码的理解。</li>
+</ul>
+</li>
+<li><strong>叠加行业实证（Faros 研究）</strong>：约 <strong>30% 的 PR 在未经审查的情况下合并</strong>，伴随更长的评论、更多的评论、更高的单 PR 事故率与更高的单开发者 Bug 数。</li>
+</ul>
+<hr>
+<h2 id="03-软件工厂不是新魔法而是-30-年来的好工程-01420401">03. 软件工厂不是新魔法，而是 30 年来的好工程 <code>[01:42–04:01]</code></h2>
+<ul>
+<li><strong>澄清误解</strong>：Dex 原拟标题是 <em>Why Software Factories Fail</em>，结果被贴上“反软件工厂”的标签。他澄清自己其实非常喜欢软件工厂，准确表述应是：<strong>你的软件工厂里如果踩了某些坑（比如盲目搞 Dark Factory），就会导致它失败。</strong></li>
+<li><strong>核心共识</strong>：软件工厂本质上就是<strong>良好的软件工程</strong>（前一天 Lauren 在同场大会上也讲了同样的观点；Factory 博客也强调“工厂思维是标准化<strong>流程</strong>，而不仅仅是输出”）。</li>
+<li><strong>还原 30 年前就已成型的「前 AI 软件工厂」完整链路</strong>：
+<ol>
+<li>工程师、PM 或 CEO 确定愿景与要做的事，录入 <strong>Tracker</strong>；</li>
+<li>有人从 Tracker 领任务，把东西做出来，跑单测、自动化测试，并在本地戳一戳验证；</li>
+<li>准备好后提 <strong>Pull Request</strong>；其他人拉下来交互测试，同时 <strong>CI</strong> 跑一堆检查和静态 Linter；</li>
+<li>发现问题就打回修改；</li>
+<li>准备上生产时，用 <strong>Canaries（金丝雀）、Rollouts（灰度发布）、Feature Flags（特性开关）</strong> 等手段逐步放量；</li>
+<li>最终触达用户——用户会抱怨坏掉的地方、提出还没做的新需求，信息回流给团队；</li>
+<li>凌晨 3 点出故障时，不能等用户最先发现，于是引入 <strong>Monitoring（监控报警）</strong> 在凌晨 3 点叫醒工程师，在用户察觉前解决。</li>
+</ol>
+</li>
+<li><strong>Agentic 化的本质</strong>：把上述 30 年成熟流水线里的「有人来构建（someone builds the thing）」替换成「<strong>Agent 来构建（an agent builds the thing）</strong>」，其余关于沙箱、模型与编排只是实现载体。</li>
+</ul>
+<hr>
+<h2 id="04-前压--背压forward-pressure--back-pressure-04010531">04. 前压 × 背压（Forward Pressure × Back Pressure） <code>[04:01–05:31]</code></h2>
+<p>相比行业里被炒得很热、却流于空泛的 <strong>“Loops”</strong> 概念，Dex 认为更有战术价值的心智模型是 <strong>前压与背压的相互作用</strong>：</p>
+<ol>
+<li><strong>Forward Pressure（前压：是什么自动触发新工作启动？）</strong>
+<ul>
+<li>能否把所有 Feature Request 直接路由进工厂？</li>
+<li>能否把线上事故报警直接接入工厂——<strong>让我在凌晨 3 点被叫醒时，看到的不再只是一段报错堆栈（stack trace），而是一个已经准备好、试图解决该故障的 Pull Request？</strong></li>
+</ul>
+</li>
+<li><strong>Back Pressure（背压：如何在不打扰人类的前提下，让 Agent 自主爬山提质？）</strong>
+<ul>
+<li>当构建时间从数小时/数天压缩到几分钟/几小时后，若审查与测试仍沿用旧方式（耗时数小时到数天），瓶颈立刻卡在下游。</li>
+<li>对策是引入 <strong>Agentic Code Review</strong>（现场调查显示已有不少听众开始用，但还不算普及）、<strong>Agentic Testing</strong>，并重资产投入 <strong>CI/CD、Linter</strong>，甚至 <strong>Lean 形式化验证</strong>（现场已有少数硬核团队在用）。</li>
+<li>核心目标：把所有低垂果实（low-hanging issues）全在自动环节修掉，让最终送到人类眼前的产出尽可能接近最优。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="05-12-条软件工厂实践12-factor-factories-05311439">05. 12 条软件工厂实践（12 Factor Factories） <code>[05:31–14:39]</code></h2>
+<p>Dex 提醒大家别天天刷 Twitter 被噪音和炒作搞崩心态（“Twitter is going to break your brain”）。就像 2025 年 6 月他在 RAG/Memory/State/History 的喧嚣中提炼出 Context Engineering 的永恒要素一样，他将最初的 9 条扩充为 <strong>12 条经得起时间检验的软件工厂实践</strong>：</p>
+<h3 id="实践-1用前压--背压设计工厂而非空谈-loops">实践 1：用「前压 × 背压」设计工厂，而非空谈 Loops</h3>
+<ul>
+<li>聚焦两个战术问题：如何自动启动工作（Forward Pressure），以及如何确保产出到达人类之前已完成最大化自治提质（Back Pressure）。</li>
+</ul>
+<h3 id="实践-2know-your-enemy认清敌人无人看管的模型不会维护代码">实践 2：Know Your Enemy（认清敌人：无人看管的模型不会维护代码）</h3>
+<ul>
+<li>详见 §02（Slop Code Bench 15% / 16.3% 与 Slop 放大现象）。任何需要长期演进的代码库都不能放任 Agent 盲目叠加特性。</li>
+</ul>
+<h3 id="实践-3plan-before-you-build用预期痛苦值决定规划深度-09201050">实践 3：Plan Before You Build——用「预期痛苦值」决定规划深度 <code>[09:20–10:50]</code></h3>
+<ul>
+<li>过去构建和测试都很慢，团队通过架构评审、Sprint Planning 对齐来降低返工概率；<strong>如今即便构建变快了，如果你认真做，审查和测试依然很慢</strong>，因此事前对齐依然值钱。</li>
+<li>但<strong>不要过度规划</strong>（Dex 坦承自己也干过写 6 小时 Spec 结果觉得还不如直接 YOLO 的事）。他在三个档位间做量化权衡：
+<ol>
+<li><strong>两句话 YOLO</strong>：几乎零前期成本，适合小改动或不在乎细节的地方，大概 50% 概率需要再补几句 Prompt 就能搞定；</li>
+<li><strong>5 小时手写详尽 Spec</strong>：前期投入高，事后大约只有 10% 需要修改；</li>
+<li><strong>20 小时纯手写代码</strong>：不会因为 Agent 犯错而返工（当然人类自己还是会犯错）。</li>
+</ol>
+</li>
+<li><strong>决策公式（Expected Pain / 预期痛苦值）</strong>：
+<blockquote>
+<p><strong>预期痛苦值 = 未来需要修改的概率 × 修改它的难度</strong></p>
+</blockquote>
+<ul>
+<li>Dex 绝不会在规划阶段跟模型争论“按钮是什么颜色”，但一定会把<strong>数据库 Schema</strong> 这类后期极难修改的底座在规划阶段彻底敲定。每个团队应根据问题与代码库特征，自己决定落在这个光谱的哪一点。</li>
+</ul>
+</li>
+</ul>
+<h3 id="实践-4align-visually视觉对齐-10501125">实践 4：Align Visually（视觉对齐） <code>[10:50–11:25]</code></h3>
+<ul>
+<li>引用 Coda 的观点：人类躲避猛兽、采摘水果演化了数百万年，<strong>阅读纯文本的历史只有大约 5,000 年</strong>——人脑天生是高度视觉化的。</li>
+<li>Dex 发布了一个开源 Skill 叫 <strong><code>Show Me</code></strong>（已有约 <strong>40,000 次安装</strong>），用 <strong>HTML 原型（mockups）、表格、图表</strong> 替代令人麻木的大段文字墙，让人类以最高带宽与 Agent 对齐意图。</li>
+</ul>
+<h3 id="实践-5help-agents-test-their-work让-agent-能实测自己的工作-11251135">实践 5：Help Agents Test Their Work（让 Agent 能实测自己的工作） <code>[11:25–11:35]</code></h3>
+<ul>
+<li>提供截图、浏览器、视频、curl 等一切手段，让 Agent 能对着真实运行结果“爬山（hill climb against an outcome）”。如果你在做 iOS App，就要确保 Agent 在它所处的环境里能<strong>真正编译、运行并测试这个 App</strong>。</li>
+</ul>
+<h3 id="实践-6fight-slop-with-lint-rules用-lint-规则打-slop-11351208">实践 6：Fight Slop with Lint Rules（用 Lint 规则打 Slop） <code>[11:35–12:08]</code></h3>
+<ul>
+<li>如果你在写 TypeScript，强烈推荐 Cloudflare Principal Engineer <strong>Dylan Moroy</strong> 的开源仓库 <strong><code>Anti Slop</code></strong>（约 <strong>100 条</strong>专门阻止 Agent 生成 Slop 的规则）；</li>
+<li><strong>Factory</strong> 也提供了一个 ESLint 插件；</li>
+<li>写 Python 可以直接把 <strong>Slop Code Bench</strong> 里的代码质量规则 Fork 出来用——各主流语言现在都已有对应工具，应该立刻用起来。</li>
+</ul>
+<h3 id="实践-7slop-is-a-toolslop-也是工具不必对每行代码洁癖-12081220">实践 7：Slop Is a Tool（Slop 也是工具，不必对每行代码洁癖） <code>[12:08–12:20]</code></h3>
+<ul>
+<li>不是所有 Slop 都是坏事：<strong>Vibe Coding、快速原型、副项目</strong>，或者藏在 <strong>Feature Flag 背后</strong>、只是用来验证“用户到底想不想要这个功能”的实验代码，用 Slop 快速试错完全没问题，不必在验证需求前就精雕细琢每一行。</li>
+</ul>
+<h3 id="实践-8give-models-feature-flags把特性开关交给模型-12201235">实践 8：Give Models Feature Flags（把特性开关交给模型） <code>[12:20–12:35]</code></h3>
+<ul>
+<li>给模型接入 <strong>PostHog、Statsig、LaunchDarkly</strong> 等特性开关系统，让它能上线实验、观察真实表现数据，再决定什么才应该留在产品里。</li>
+</ul>
+<h3 id="实践-9compound-over-time--eval-everything持续复利全面评估-12351240">实践 9：Compound Over Time &#x26; Eval Everything（持续复利、全面评估） <code>[12:35–12:40]</code></h3>
+<ul>
+<li>对一切环节建立评估（Eval），并持续从历史 Session 中学习沉淀复利。</li>
+</ul>
+<h3 id="实践-10unify-your-forge统一你的锻造台-12401320">实践 10：Unify Your Forge（统一你的锻造台） <code>[12:40–13:20]</code></h3>
+<ul>
+<li>过去大家靠邮件列表互相发 git patch（Linus 和 Linux 社区至今仍如此），后来绝大多数团队把代码统一收口到了 GitHub（Forge）。</li>
+<li>但在 AI 时代，团队协作却在<strong>倒退</strong>：大家在 Slack 里把 Claude 的回答复制发给同事 → 同事粘进自己的 Agent → 得出回复再发回来 → 你再粘进自己的 Agent，来回当人肉传话筒。</li>
+<li>必须把分散在 <strong>Notion、Google Docs、设计文档、决策记录</strong> 中的一切尽可能与代码收口在一起，让人不仅看到“写了什么代码”，还能看到<strong>促成这段代码的全部决策脉络</strong>。</li>
+</ul>
+<h3 id="实践-11know-what-you-cant-buy认清什么是花钱买不到的-13201439">实践 11：Know What You Can’t Buy（认清什么是花钱买不到的） <code>[13:20–14:39]</code></h3>
+<p>Dex 把软件工厂技术栈分成四层，划清「可外采」与「必须自建」的边界：</p>
+<ol>
+<li><strong>VM / 开发环境</strong>：可以买现成的，也可以带自己的环境（对大多数团队而言高度个性化）；</li>
+<li><strong>Harness（执行底座）</strong>：可以买前沿商用 Harness，也可以拿 <strong>OpenCode</strong> 或 <strong>Pi</strong> 这类极简底座深度魔改；</li>
+<li><strong>Control Plane（控制平面）</strong>：包括 Session 与 Plan 的多人协作、自动化、调度、事件响应与治理（这也是 Dex 兴奋加入 Factory 的原因——Factory 在这一层有更宏大的视角，已解掉很多问题）；</li>
+<li><strong>最顶层——对你自己代码的「验证（Verification）」：绝对买不到！</strong> 没有任何厂商能卖给你一个黑盒来验证你的业务代码。如果你有几百名工程师、几百个代码仓库，只有你自己拥有那些业务判断、知道该怎么测试它。底层组件是无差别的，但软件工厂本质上是一种<strong>组织工作的方法论</strong>。</li>
+</ol>
+<hr>
+<h2 id="11-the-anti-slop-manifesto完整内容-14391824">11. The Anti-Slop Manifesto（完整内容） <code>[14:39–18:24]</code></h2>
+<p>Dex 宣布与 <strong>Swyx、Philipp</strong> 以及多位大会演讲者和参会者联合推出 <strong><a href="https://slopmanifesto.com">slopmanifesto.com</a></strong>（已获得来自 ZoomInfo、OpenAI 等公司人士签署）。他强调：软件工厂是为了放大人类杠杆（人时间的最高回报），而对抗 Slop 的意义远不止于写代码本身。</p>
+<h3 id="五条核心价值观">五条核心价值观</h3>
+<ol>
+<li><strong>Outcomes over outputs</strong>（结果重于产出量）</li>
+<li><strong>Understanding over speed</strong>（理解重于速度）</li>
+<li><strong>Our own thinking over whatever the model came up with as a first draft</strong>（独立思考重于模型给的初稿）</li>
+<li><strong>Better work over easier work</strong>（更好的作品重于更省事的工作）</li>
+<li><strong>Improving the system over dispatching/patching outputs</strong>（改进系统重于修补/分发输出）</li>
+</ol>
+<h3 id="核心信念与四大-slop-传播机制">核心信念与四大 Slop 传播机制</h3>
+<ul>
+<li><strong>能力与失控并存</strong>：AI 是我们用过最有用的工具，但一个 Agent Swarm <strong>一天能产出的工作量，超过一个人类一辈子能审完的量</strong>（比如 OpenAI 最近的一些数学产出）。</li>
+<li><strong>Slop 的精确定义</strong>：
+<blockquote>
+<p><strong>Slop is when we put less effort into producing something than we ask the consumer on the other end to spend understanding it.</strong><br>
+（所谓 Slop，就是我们在生产某样东西上投入的精力，少于我们要求另一端的接收方理解它所付出的精力。）</p>
+</blockquote>
+</li>
+<li><strong>用 AI ≠ Slop</strong>：使用 AI 本身不会让产物变成 Slop；只有当你<strong>不对 AI 输出的质量和接收者的阅读体验负责就直接甩给别人</strong>时，它才是 Slop。</li>
+<li><strong>AI 无法替代判断力</strong>：AI 不能替代人类判断力，它只能<strong>放大我们的判断力——或者放大我们缺乏判断力</strong>。</li>
+<li><strong>机制 1（极端不对称性）</strong>：生成 1,000 行 PR 或 10 页文档的成本趋近于 0，但人工审阅它的成本依然基本恒定。</li>
+<li><strong>机制 2（绕问题与加法惯性）</strong>：当我们反复绕过问题（work around）而不是正确解决它，且工具天生偏爱“做加法”而非“做减法”时，Slop 就会疯狂滋生。</li>
+<li><strong>机制 3（组织压力）</strong>：许多 Slop 来自公司自上而下的施压——逼迫员工去“重新定义人类产能极限”。</li>
+<li><strong>机制 4（复利污染，Slop Compounds）</strong>：留在知识库、聊天记录和代码里的 Slop 越多，下一个 Agent 读取并复制它的就越多；团队里到处飞的 Slop 越多，大家就越会丧失与之抗争的意志，最终沟通与质量一起螺旋恶化。</li>
+</ul>
+<h3 id="签署者的七条行动承诺">签署者的七条行动承诺</h3>
+<ol>
+<li>承认人类的时间与注意力极其宝贵，致力于明智地使用它；</li>
+<li>对抗 Slop，因为 AI 应该让我们的工作<strong>更好</strong>，而不仅仅是<strong>更省事</strong>；</li>
+<li>优化我们的系统、工具与产品，使其服务于<strong>高效提取人类意图</strong>与<strong>高效促进人类理解</strong>；</li>
+<li>与模型协作时先做独立思考——调研资料、代码与先例，在动手前真正理解问题；</li>
+<li>无论 AI 帮了多少忙，<strong>对我们交付物的意图、品味与后果全权负责</strong>；</li>
+<li>当要发送由 Agent 写的内容给别人时，<strong>明确告知对方这是 Agent 写的，并在丢进 Slack 或邮件前亲自确认它足够好</strong>；</li>
+<li>当别人给我们发来 Slop 时，<strong>必须礼貌而有同理心地 Push Back</strong>，请对方先自己审一遍（Dex 坦承自己也曾站在两边，每个人都需要被这样提醒过）。</li>
+</ol>
+<hr>
+<h2 id="12-为什么审查reviewing依然重要-18242024">12. 为什么审查（Reviewing）依然重要 <code>[18:24–20:24]</code></h2>
+<ul>
+<li><strong>审查永远存在 Alpha</strong>：随着模型变强，我们也许最终会停止阅读大部分代码，但我们依然会审查 <strong>Plan（计划）、Design（设计）或 Result（结果）</strong>。如果你什么都不审、不往桌面上带入任何自己的思考，你最终拿到的就只是<strong>和所有人一模一样的平庸 AI 输出</strong>。</li>
+<li><strong>自动审查有用，但不充分</strong>：Agent Reviewer、Linter、Verifier 都很有用，但它们<strong>远远不够（not sufficient）</strong>。</li>
+<li><strong>按风险抽审，看结果不看虚荣指标</strong>：当下我们仍需审查一部分产出，具体审哪些子集取决于风险（stakes）。真正重要的是<strong>交付了什么、谁在用它、它帮了多大忙</strong>——而不是代码行数、合并了多少 PR，更不是你同时开了多少个并行 Agent（并行跑得爽只有在它真正帮你达成结果时才有意义）。</li>
+<li><strong>重新划定 Slop 的善恶边界</strong>：未经审查的输出并不总是坏的——一次性 Prompt、Vibe Coding 在合适场景下都是高杠杆工具。<strong>只有当 Slop 损害了我们的目标（好产品、可维护系统、替人省时间精力）时，它才是坏的。</strong></li>
+<li><strong>没有标准答案，需要持续自我校准</strong>：眼下没有人把这一切彻底想明白了，每个人都在重新学习自己能接受什么、不能接受什么。</li>
+<li><strong>全场 TL;DR</strong>：<strong>Give a shit —— 真正关心你在做的事。</strong></li>
+</ul>
+<hr>
+<h2 id="视频图解版video-to-html-skill2026-12-06">视频图解版（video-to-html skill，2026-12-06）</h2>
+<ul>
+<li><strong>主产物</strong>：<code>software-factory-anti-slop.html</code>（单文件，约 1.06 MB，截帧以 WebP base64 内嵌，可离线打开）</li>
+<li><strong>视频</strong>：<a href="https://www.youtube.com/watch?v=-NFMsM2y0Vk">https://www.youtube.com/watch?v=-NFMsM2y0Vk</a> ，12 Rules for a Software Factory That Doesn’t Ship Slop，Dex Horthy，AI Engineer Code Summit 2026，20:24</li>
+<li><strong>文字稿来源</strong>：本地 whisper（ggml-large-v3）；专有名词对照 <code>source/video.en-orig-auto.json3</code> 和视频描述校正（页面附录前附有勘误）</li>
+</ul>
+<h3 id="截帧">截帧</h3>
+<p><code>frames/</code> 里共 23 张，全部打开检查过。页面实际用了 13 张：
+92 SCB strict/core 柱状图 · 97 Faros 报告页（+31.3%）· 602 2022 软件工厂（含规划）· 292 Agentic 软件工厂 · 425 SCB checkpoint 出题方式 · 512 新旧模型坏模式表 · 542 Fable 5.2 “说清代码归谁” · 657 expected pain 曲线 · 677 show-me 安装 · 712 dmmulroy/anti-slop · 792 Forge Lifecycle · 832 工厂分层 · 885 宣言原文。
+未使用的 10 张（82 V2 柱状图、142 Lauren 推文、148 Eno 推文、479 指标点图、486 Orlanski 文章头图、492 slop 趋势图、522 Python 2 代码、552 Ben Davis 推文、672 show-me 示例、845 building blocks）的信息已经用文字写进正文，或者与已选的帧重复。</p>
+<h3 id="重绘图标注解读重绘">重绘图（标注”解读重绘”）</h3>
+<ol>
+<li>forward / back pressure 流水线图（HTML/CSS，手机上自动改为纵向排列）</li>
+<li>12 条实践分组总览（可点击跳转到对应小节）
+另有表格：规划深度 vs 返工概率、宣言五条价值观、证据表。</li>
+</ol>
+<h3 id="核实">核实</h3>
+<p><code>notes/evidence.md</code> 共 18 条：已核实 12，有出入 3（Faros 31.3% 是增幅而非占比；“slop 在放大”实为”上移到设计层”；anti-slop 实际 23 条规则而非约 100 条），未能核实 3（SCB “200/50 条规则”、签名者来自 ZoomInfo/xAI/OpenAI、Lauren 的演讲内容）。</p>
+<h3 id="文件说明">文件说明</h3>
+<ul>
+<li><code>page.src.html</code>：页面源文件（含占位符）；<code>software-factory-anti-slop.html</code>：构建产物</li>
+<li><code>notes/outline.md</code> 大纲 · <code>notes/evidence.md</code> 核实记录 · <code>notes/run-report.md</code> skill 测试反馈</li>
+<li><code>frames/</code> 原分辨率截帧（已裁掉会场边框）</li>
+<li><code>qa/</code>：contact-<em>.jpg 联系表；zoom-</em>.jpg 用 ffmpeg 生成的局部加密联系表；desktop.png / mobile.png（qa.sh 生成）；d-* / m-* 用 Playwright 截的局部图，覆盖深色模式、灯箱、手机端各区块</li>
+<li><code>source/</code>：第 1 步取材产物</li>
+</ul>
+<p>另有早期直接用提示词做的图解版：twelve-factor-factories-anti-slop.prompt-v1.html，仅作对照。</p></div><!-- Bottom Navigation --><div class="mt-14 pt-8 border-t border-[var(--border-subtle)] flex items-center justify-between text-sm"><a href="/my-blog/notes" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-red)] transition-colors">← 浏览更多笔记</a><a href="/my-blog/" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors">回到首页工作台 →</a></div></div><!-- Sticky Minimal TOC Sidebar (Desktop) --><aside class="hidden lg:block lg:col-span-4 sticky top-24"><div class="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] max-h-[calc(100vh-8rem)] overflow-y-auto"><div class="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-3">ON THIS PAGE // TOC</div><nav aria-label="文章目录" class="space-y-2 text-sm"><a href="#30-秒增量跳读卡相对本库已有-4-份材料" data-toc-link="30-秒增量跳读卡相对本库已有-4-份材料" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">30 秒增量跳读卡（相对本库已有 4 份材料）</a><a href="#01-背景从-context-engineering-到并入-factory-00000057" data-toc-link="01-背景从-context-engineering-到并入-factory-00000057" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">01. 背景：从 Context Engineering 到并入 Factory [00:00–00:57]</a><a href="#02-slop-code-bench最好模型只拿-16且-slop-正在放大-00570142--06160920" data-toc-link="02-slop-code-bench最好模型只拿-16且-slop-正在放大-00570142--06160920" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">02. Slop Code Bench：最好模型只拿 16%，且 Slop 正在放大 [00:57–01:42] &amp; [06:16–09:20]</a><a href="#03-软件工厂不是新魔法而是-30-年来的好工程-01420401" data-toc-link="03-软件工厂不是新魔法而是-30-年来的好工程-01420401" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">03. 软件工厂不是新魔法，而是 30 年来的好工程 [01:42–04:01]</a><a href="#04-前压--背压forward-pressure--back-pressure-04010531" data-toc-link="04-前压--背压forward-pressure--back-pressure-04010531" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">04. 前压 × 背压（Forward Pressure × Back Pressure） [04:01–05:31]</a><a href="#05-12-条软件工厂实践12-factor-factories-05311439" data-toc-link="05-12-条软件工厂实践12-factor-factories-05311439" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">05. 12 条软件工厂实践（12 Factor Factories） [05:31–14:39]</a><a href="#实践-1用前压--背压设计工厂而非空谈-loops" data-toc-link="实践-1用前压--背压设计工厂而非空谈-loops" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 1：用「前压 × 背压」设计工厂，而非空谈 Loops</a><a href="#实践-2know-your-enemy认清敌人无人看管的模型不会维护代码" data-toc-link="实践-2know-your-enemy认清敌人无人看管的模型不会维护代码" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 2：Know Your Enemy（认清敌人：无人看管的模型不会维护代码）</a><a href="#实践-3plan-before-you-build用预期痛苦值决定规划深度-09201050" data-toc-link="实践-3plan-before-you-build用预期痛苦值决定规划深度-09201050" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 3：Plan Before You Build——用「预期痛苦值」决定规划深度 [09:20–10:50]</a><a href="#实践-4align-visually视觉对齐-10501125" data-toc-link="实践-4align-visually视觉对齐-10501125" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 4：Align Visually（视觉对齐） [10:50–11:25]</a><a href="#实践-5help-agents-test-their-work让-agent-能实测自己的工作-11251135" data-toc-link="实践-5help-agents-test-their-work让-agent-能实测自己的工作-11251135" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 5：Help Agents Test Their Work（让 Agent 能实测自己的工作） [11:25–11:35]</a><a href="#实践-6fight-slop-with-lint-rules用-lint-规则打-slop-11351208" data-toc-link="实践-6fight-slop-with-lint-rules用-lint-规则打-slop-11351208" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 6：Fight Slop with Lint Rules（用 Lint 规则打 Slop） [11:35–12:08]</a><a href="#实践-7slop-is-a-toolslop-也是工具不必对每行代码洁癖-12081220" data-toc-link="实践-7slop-is-a-toolslop-也是工具不必对每行代码洁癖-12081220" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 7：Slop Is a Tool（Slop 也是工具，不必对每行代码洁癖） [12:08–12:20]</a><a href="#实践-8give-models-feature-flags把特性开关交给模型-12201235" data-toc-link="实践-8give-models-feature-flags把特性开关交给模型-12201235" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 8：Give Models Feature Flags（把特性开关交给模型） [12:20–12:35]</a><a href="#实践-9compound-over-time--eval-everything持续复利全面评估-12351240" data-toc-link="实践-9compound-over-time--eval-everything持续复利全面评估-12351240" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 9：Compound Over Time &amp; Eval Everything（持续复利、全面评估） [12:35–12:40]</a><a href="#实践-10unify-your-forge统一你的锻造台-12401320" data-toc-link="实践-10unify-your-forge统一你的锻造台-12401320" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 10：Unify Your Forge（统一你的锻造台） [12:40–13:20]</a><a href="#实践-11know-what-you-cant-buy认清什么是花钱买不到的-13201439" data-toc-link="实践-11know-what-you-cant-buy认清什么是花钱买不到的-13201439" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">实践 11：Know What You Can’t Buy（认清什么是花钱买不到的） [13:20–14:39]</a><a href="#11-the-anti-slop-manifesto完整内容-14391824" data-toc-link="11-the-anti-slop-manifesto完整内容-14391824" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">11. The Anti-Slop Manifesto（完整内容） [14:39–18:24]</a><a href="#五条核心价值观" data-toc-link="五条核心价值观" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">五条核心价值观</a><a href="#核心信念与四大-slop-传播机制" data-toc-link="核心信念与四大-slop-传播机制" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">核心信念与四大 Slop 传播机制</a><a href="#签署者的七条行动承诺" data-toc-link="签署者的七条行动承诺" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">签署者的七条行动承诺</a><a href="#12-为什么审查reviewing依然重要-18242024" data-toc-link="12-为什么审查reviewing依然重要-18242024" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">12. 为什么审查（Reviewing）依然重要 [18:24–20:24]</a><a href="#视频图解版video-to-html-skill2026-12-06" data-toc-link="视频图解版video-to-html-skill2026-12-06" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">视频图解版（video-to-html skill，2026-12-06）</a><a href="#截帧" data-toc-link="截帧" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">截帧</a><a href="#重绘图标注解读重绘" data-toc-link="重绘图标注解读重绘" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">重绘图（标注”解读重绘”）</a><a href="#核实" data-toc-link="核实" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">核实</a><a href="#文件说明" data-toc-link="文件说明" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">文件说明</a></nav></div></aside></div></article><button id="reading-pig-widget" type="button" aria-label="阅读进度与回到顶部" title="点击回到顶部" class="fixed bottom-6 right-6 z-30 group w-14 h-14 rounded-full bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[3px_3px_0px_var(--border-strong)] flex items-center justify-center cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5"><!-- Circular Progress Ring --><svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--border-subtle)" stroke-width="3"></circle><circle id="reading-progress-ring" cx="28" cy="28" r="24" fill="none" stroke="var(--accent-red)" stroke-width="3" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle></svg><!-- Minimal 2D GG Bond Avatar --><svg viewBox="0 0 40 40" class="w-8 h-8 relative z-10 transition-transform group-hover:scale-110" fill="none"><circle cx="11" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="29" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="20" cy="21" r="12" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><rect x="9" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="21.5" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="18.5" y="17" width="3" height="1.8" fill="#181715"></rect><ellipse cx="20" cy="24.5" rx="4.5" ry="3.2" fill="#FF8DA1" stroke="#181715" stroke-width="1.5"></ellipse><circle cx="18.4" cy="24.5" r="0.9" fill="#181715"></circle><circle cx="21.6" cy="24.5" r="0.9" fill="#181715"></circle></svg><span id="reading-progress-label" class="pointer-events-none absolute -top-7 right-0 px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono text-[10px] text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity">0%</span></button><script>
+    (function () {
+      function initReadingPage() {
+        if (typeof window.__piggyReadingCleanup === 'function') {
+          window.__piggyReadingCleanup();
+          window.__piggyReadingCleanup = null;
+        }
+
+        var ring = document.getElementById('reading-progress-ring');
+        var label = document.getElementById('reading-progress-label');
+        var widget = document.getElementById('reading-pig-widget');
+        if (!widget) return;
+
+        var circumference = 150.8;
+
+        function updateProgress() {
+          var scrollTop = window.scrollY || document.documentElement.scrollTop;
+          var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          var ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+          if (ring) {
+            ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+          }
+          if (label) {
+            label.textContent = Math.round(ratio * 100) + '%';
+          }
+        }
+
+        function handleScrollTop() {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        widget.addEventListener('click', handleScrollTop);
+        updateProgress();
+
+        // Active TOC highlight
+        var observer = null;
+        var tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+        if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+          var headingEls = tocLinks
+            .map(function (link) {
+              return document.getElementById(link.getAttribute('data-toc-link') || '');
+            })
+            .filter(Boolean);
+
+          observer = new IntersectionObserver(
+            function (entries) {
+              for (var i = 0; i < entries.length; i++) {
+                var entry = entries[i];
+                if (entry.isIntersecting) {
+                  var id = entry.target.id;
+                  tocLinks.forEach(function (link) {
+                    var active = link.getAttribute('data-toc-link') === id;
+                    link.style.color = active ? 'var(--accent-red)' : '';
+                    link.style.fontWeight = active ? '700' : '';
+                  });
+                }
+              }
+            },
+            { rootMargin: '-20% 0px -70% 0px' }
+          );
+
+          headingEls.forEach(function (el) {
+            observer.observe(el);
+          });
+        }
+
+        window.__piggyReadingCleanup = function () {
+          window.removeEventListener('scroll', updateProgress);
+          widget.removeEventListener('click', handleScrollTop);
+          if (observer) {
+            observer.disconnect();
+            observer = null;
+          }
+        };
+      }
+
+      if (!window.__piggyReadingPageBound) {
+        window.__piggyReadingPageBound = true;
+        document.addEventListener('astro:page-load', initReadingPage);
+      }
+      initReadingPage();
+    })();
+  </script></main><footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-[var(--border-subtle)] text-xs font-mono text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3"><div class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-[var(--accent-red)]"></span><span>PIGGY // CRAFTED WITH ASTRO & THREE.JS</span></div><div class="flex items-center gap-4"><a href="/my-blog/notes" class="hover:text-[var(--text-primary)] transition-colors">Notes</a><a href="/my-blog/playground" class="hover:text-[var(--text-primary)] transition-colors">Playground</a><a href="/my-blog/rss.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a><span>© 2026</span></div></footer><!-- Lazy video facade upgrade + progressive prose enhancements (ClientRouter compatible) --><script>
+      (function () {
+        function initVideoEmbeds() {
+          document.querySelectorAll('.video-embed:not([data-ready]) .video-embed__btn').forEach(function (btn) {
+            var box = btn.closest('.video-embed');
+            if (!box) return;
+            box.setAttribute('data-ready', '1');
+            btn.addEventListener('click', function () {
+              var src = box.getAttribute('data-embed-src');
+              if (!src) return;
+              var iframe = document.createElement('iframe');
+              iframe.src = src;
+              iframe.title = box.getAttribute('data-title') || '视频播放器';
+              iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+              iframe.setAttribute('allowfullscreen', '');
+              iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+              box.replaceChildren(iframe);
+            });
+          });
+        }
+
+        function enhanceProseMedia() {
+          document.querySelectorAll('.prose-article img:not([loading])').forEach(function (img) {
+            img.setAttribute('loading', 'lazy');
+            img.setAttribute('decoding', 'async');
+          });
+          document.querySelectorAll('.prose-article > table').forEach(function (table) {
+            if (table.parentElement && table.parentElement.classList.contains('prose-table-wrap')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'prose-table-wrap';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+          });
+        }
+
+        function runEnhancements() {
+          initVideoEmbeds();
+          enhanceProseMedia();
+        }
+
+        if (!window.__piggyVideoEmbedsBound) {
+          window.__piggyVideoEmbedsBound = true;
+          document.addEventListener('astro:page-load', runEnhancements);
+        }
+        runEnhancements();
+      })();
+    </script><!-- Persistent Floating Mini Desktop Companion (omitted on reading pages to keep three.js off article routes) --></body></html>

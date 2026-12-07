@@ -2,21 +2,162 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://kevinwangsheng.github.io/my-blog/</loc>
-    <lastmod>2026-09-08</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://kevinwangsheng.github.io/my-blog/notes</loc>
-    <lastmod>2026-09-08</lastmod>
-  </url>
-  <url>
-    <loc>https://kevinwangsheng.github.io/my-blog/reports</loc>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://kevinwangsheng.github.io/my-blog/playground</loc>
   </url>
   <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/andrew-dai-google-14-years</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/personal-software-factory-path</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/code-mode-explained</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/scott-roberts-autocomplete-for-actions</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/ai-software-engineering-synthesis</loc>
+    <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/katelyn-lesse-anthropic</loc>
+    <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/pi-agent-architecture-evolution</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/steve-yegge-trash-mountain</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/agent-infra-systems-bottlenecks-2026-11</loc>
+    <lastmod>2026-11-23</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/dex-horthy-anti-slop</loc>
+    <lastmod>2026-11-23</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/armin-ronacher-workshop</loc>
+    <lastmod>2026-11-22</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/harrison-chase-future-of-agents</loc>
+    <lastmod>2026-11-21</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/lauren-tan-poteto</loc>
+    <lastmod>2026-11-20</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/pi-creators-roundtable</loc>
+    <lastmod>2026-11-17</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/lydia-hallie-claude-code-practices</loc>
+    <lastmod>2026-11-13</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/agent-infra-ecosystem-map</loc>
+    <lastmod>2026-11-10</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/agent-system-control</loc>
+    <lastmod>2026-11-05</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/software-factory-2026</loc>
+    <lastmod>2026-11-02</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/matt-pocock-ai-coding-workflow</loc>
+    <lastmod>2026-10-22</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/codex-architecture</loc>
+    <lastmod>2026-10-20</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/agentic-software-delivery</loc>
+    <lastmod>2026-10-06</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/voice-agent-2026</loc>
+    <lastmod>2026-09-27</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/context-engineering-2026</loc>
+    <lastmod>2026-09-19</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/agent-infra-indie-entry-points</loc>
+    <lastmod>2026-09-16</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/multi-agent-2026</loc>
+    <lastmod>2026-09-12</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/prompt-engineering-2026</loc>
+    <lastmod>2026-09-11</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/fable-astra-usage</loc>
+    <lastmod>2026-09-09</lastmod>
+  </url>
+  <url>
     <loc>https://kevinwangsheng.github.io/my-blog/notes/adversarial-review-loop-decay</loc>
     <lastmod>2026-09-08</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/yc-paper-club-self-improving-harnesses</loc>
+    <lastmod>2026-09-07</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/agent-dev-workflow-map</loc>
+    <lastmod>2026-09-04</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/agent-field-dependency-map</loc>
+    <lastmod>2026-09-04</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/fable-5-1-first-day</loc>
+    <lastmod>2026-09-02</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/clare-liguori-ai-native-dev-team</loc>
+    <lastmod>2026-09-01</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/agent-memory-2026</loc>
+    <lastmod>2026-08-31</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/agent-self-improvement-2026</loc>
+    <lastmod>2026-08-30</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/agent-skill-evaluation</loc>
+    <lastmod>2026-08-26</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/ai-10x-developers</loc>
+    <lastmod>2026-08-25</lastmod>
   </url>
   <url>
     <loc>https://kevinwangsheng.github.io/my-blog/notes/field-guide-to-fable</loc>

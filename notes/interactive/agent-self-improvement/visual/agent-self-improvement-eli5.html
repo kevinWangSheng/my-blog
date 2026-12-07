@@ -1,0 +1,1186 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用积木机器人解释 Agent Self-Improvement：大图、少字、零基础">
+  <title>Agent Self-Improvement，五岁也能懂</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@500;600;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&amp;family=Noto+Sans+SC:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script>
+    (() => {
+      const saved = localStorage.getItem('asi-eli5-theme');
+      const preferred = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = saved || preferred;
+    })();
+  </script>
+  <style>
+    :root,
+    [data-theme="light"] {
+      --bg: #fff8df;
+      --paper: #fffdf5;
+      --paper-2: #f6edcf;
+      --ink: #20323a;
+      --muted: #63727a;
+      --line: #c9bda0;
+      --line-soft: rgba(63, 78, 83, .12);
+      --coral: #dc5b43;
+      --coral-soft: #f6d8cc;
+      --teal: #2c877f;
+      --teal-soft: #cee8df;
+      --blue: #4776b8;
+      --blue-soft: #d9e5f6;
+      --yellow: #efbd4f;
+      --yellow-soft: #faeab7;
+      --green: #5d8f50;
+      --green-soft: #dcebd2;
+      --shadow: #b9a982;
+      --white: #fffdf5;
+    }
+
+    [data-theme="dark"] {
+      --bg: #172328;
+      --paper: #213138;
+      --paper-2: #2b3c42;
+      --ink: #fff6d8;
+      --muted: #b9c7c7;
+      --line: #607078;
+      --line-soft: rgba(240, 248, 238, .11);
+      --coral: #f28a72;
+      --coral-soft: #4b312f;
+      --teal: #72c7bc;
+      --teal-soft: #294941;
+      --blue: #8fb6ed;
+      --blue-soft: #2c3e59;
+      --yellow: #f4cf70;
+      --yellow-soft: #4b4129;
+      --green: #9aca86;
+      --green-soft: #344a34;
+      --shadow: #0d171b;
+      --white: #fff8df;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(var(--line-soft) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+      background-size: 32px 32px;
+      font-family: 'Bricolage Grotesque', 'Noto Sans SC', sans-serif;
+      font-size: 18px;
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-thickness: 2px; }
+    button { font: inherit; }
+    svg { display: block; max-width: 100%; }
+    .page { width: min(1220px, calc(100% - 40px)); margin: 0 auto; }
+    .page > *, .hero > *, .story-grid > *, .truth-grid > * { min-width: 0; }
+
+    .theme-toggle {
+      position: fixed;
+      z-index: 50;
+      top: 18px;
+      right: 18px;
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      color: var(--ink);
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      box-shadow: 4px 4px 0 var(--shadow);
+      cursor: pointer;
+    }
+    .theme-toggle:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--shadow); }
+    .theme-toggle svg { width: 22px; }
+
+    .hero {
+      min-height: 92vh;
+      display: grid;
+      grid-template-columns: minmax(360px, .9fr) minmax(420px, 1.1fr);
+      gap: clamp(32px, 6vw, 84px);
+      align-items: center;
+      padding: 72px 0 64px;
+    }
+    .hero-art {
+      position: relative;
+      min-height: 560px;
+      display: grid;
+      place-items: center;
+    }
+    .sun {
+      position: absolute;
+      top: 2%;
+      left: 4%;
+      width: 112px;
+      aspect-ratio: 1;
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+      box-shadow: 7px 7px 0 var(--shadow);
+    }
+    .robot-wrap {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 500px);
+      filter: drop-shadow(12px 14px 0 color-mix(in srgb, var(--shadow) 78%, transparent));
+      transform: rotate(-2deg);
+      animation: arrive .55s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .sticker {
+      position: absolute;
+      z-index: 3;
+      padding: 11px 15px;
+      color: #20323a;
+      background: var(--white);
+      border: 3px solid #20323a;
+      box-shadow: 5px 5px 0 var(--shadow);
+      font-family: 'Azeret Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      transform: rotate(var(--turn));
+    }
+    .sticker--one { left: -3%; bottom: 20%; --turn: -7deg; }
+    .sticker--two { right: -2%; top: 19%; --turn: 6deg; }
+
+    .kicker {
+      display: inline-block;
+      margin-bottom: 22px;
+      padding: 6px 10px;
+      color: #20323a;
+      background: var(--yellow);
+      border: 2px solid #20323a;
+      box-shadow: 3px 3px 0 var(--shadow);
+      font: 700 11px/1.2 'Azeret Mono', monospace;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      max-width: 750px;
+      font-size: clamp(58px, 7.4vw, 106px);
+      line-height: .92;
+      letter-spacing: -.055em;
+      text-wrap: balance;
+    }
+    h1 span { display: block; color: var(--coral); }
+    .hero-copy > p {
+      max-width: 27ch;
+      margin: 34px 0 0;
+      color: var(--muted);
+      font-size: clamp(20px, 2vw, 28px);
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .formula {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      margin-top: 34px;
+      font: 700 12px/1.3 'Azeret Mono', monospace;
+    }
+    .formula b { padding: 8px 10px; color: var(--ink); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--shadow); }
+    .formula b:nth-of-type(1) { background: var(--blue-soft); }
+    .formula b:nth-of-type(2) { background: var(--yellow-soft); }
+    .formula b:nth-of-type(3) { background: var(--green-soft); }
+    .formula span { color: var(--muted); }
+
+    .panel {
+      position: relative;
+      margin: 44px 0 90px;
+      padding: clamp(28px, 5vw, 70px);
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      box-shadow: 12px 12px 0 var(--shadow);
+    }
+    .panel--tilt { transform: rotate(.35deg); }
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 18px;
+      color: var(--muted);
+      font: 700 11px/1.2 'Azeret Mono', monospace;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .section-label::before { content: ''; width: 13px; height: 13px; background: var(--coral); border: 2px solid var(--ink); border-radius: 50%; }
+    h2 { margin: 0; font-size: clamp(40px, 6vw, 74px); line-height: 1; letter-spacing: -.04em; text-wrap: balance; }
+    .panel-lead { max-width: 34ch; margin: 20px 0 0; color: var(--muted); font-size: clamp(18px, 2vw, 24px); font-weight: 600; }
+
+    .jump-nav {
+      position: sticky;
+      z-index: 40;
+      top: 12px;
+      width: min(1120px, calc(100% - 116px));
+      display: flex;
+      gap: 7px;
+      margin: 12px auto -64px;
+      padding: 8px;
+      background: color-mix(in srgb, var(--paper) 94%, transparent);
+      border: 2px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--shadow);
+      overflow-x: auto;
+      backdrop-filter: blur(12px);
+      scrollbar-width: thin;
+    }
+    .jump-nav a {
+      flex: 0 0 auto;
+      padding: 7px 11px;
+      color: var(--ink);
+      border: 2px solid transparent;
+      font: 700 10px/1.2 'Azeret Mono', monospace;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .jump-nav a:hover, .jump-nav a:focus-visible { background: var(--yellow-soft); border-color: var(--ink); outline: none; }
+    section[id] { scroll-margin-top: 92px; }
+
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-top: 48px;
+    }
+    .stamp {
+      min-height: 260px;
+      display: grid;
+      align-content: space-between;
+      padding: 22px;
+      background: var(--paper-2);
+      border: 3px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--shadow);
+    }
+    .stamp:nth-child(2) { background: var(--blue-soft); transform: rotate(1deg); }
+    .stamp:nth-child(3) { background: var(--yellow-soft); transform: rotate(-1deg); }
+    .stamp:nth-child(4) { background: var(--green-soft); }
+    .stamp-mark {
+      width: 78px;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      color: #20323a;
+      background: var(--white);
+      border: 3px solid #20323a;
+      border-radius: 50%;
+      font: 800 28px/1 'Azeret Mono', monospace;
+    }
+    .stamp h3 { margin: 22px 0 7px; font-size: 27px; line-height: 1; }
+    .stamp p { margin: 0; color: var(--muted); font-weight: 700; }
+    .not-counted {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-top: 26px;
+      padding: 18px 22px;
+      background: var(--coral-soft);
+      border: 3px dashed var(--coral);
+    }
+    .not-counted b { font-size: 40px; line-height: 1; }
+    .not-counted p { margin: 0; font-weight: 750; }
+
+    .parts-map {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      margin-top: 48px;
+      align-items: end;
+    }
+    .part-card {
+      min-height: 300px;
+      display: grid;
+      align-content: space-between;
+      padding: 22px 18px;
+      border: 3px solid var(--ink);
+      background: var(--paper-2);
+    }
+    .part-card:nth-child(1) { background: var(--coral-soft); }
+    .part-card:nth-child(2) { background: var(--yellow-soft); transform: translateY(-14px); }
+    .part-card:nth-child(3) { background: var(--teal-soft); transform: translateY(-28px); }
+    .part-card:nth-child(4) { background: var(--blue-soft); transform: translateY(-14px); }
+    .part-card:nth-child(5) { background: var(--green-soft); }
+    .part-icon { min-height: 110px; display: grid; place-items: center; }
+    .part-icon svg { width: 105px; height: 105px; }
+    .part-card h3 { margin: 16px 0 5px; font-size: 24px; line-height: 1.05; }
+    .part-card p { margin: 0; color: var(--muted); font-size: 15px; font-weight: 700; }
+    .today-ribbon { margin-top: 28px; padding: 17px 20px; color: #20323a; background: var(--yellow); border: 3px solid #20323a; font-weight: 800; text-align: center; }
+
+    .stairs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0;
+      align-items: end;
+      margin-top: 52px;
+      padding: 22px 0 0;
+      overflow-x: auto;
+    }
+    .stair {
+      position: relative;
+      min-width: 170px;
+      min-height: calc(210px + var(--lift));
+      display: grid;
+      align-content: end;
+      padding: 20px 17px;
+      background: var(--paper-2);
+      border: 3px solid var(--ink);
+      border-right-width: 0;
+    }
+    .stair:last-child { border-right-width: 3px; }
+    .stair:nth-child(2) { background: var(--green-soft); }
+    .stair:nth-child(3) { background: var(--yellow-soft); }
+    .stair:nth-child(4) { background: var(--blue-soft); }
+    .stair:nth-child(5) { background: var(--coral-soft); }
+    .stair .level { position: absolute; top: 14px; left: 15px; font: 800 30px/1 'Azeret Mono', monospace; }
+    .stair .status { display: inline-block; width: fit-content; margin-bottom: 10px; padding: 4px 7px; color: #20323a; background: var(--white); border: 2px solid #20323a; font: 800 9px/1.2 'Azeret Mono', monospace; }
+    .stair h3 { margin: 0 0 7px; font-size: 24px; line-height: 1; }
+    .stair p { margin: 0; color: var(--muted); font-size: 14px; font-weight: 700; }
+    .you-are-here { margin-top: 24px; color: var(--teal); font-weight: 800; text-align: center; }
+
+    .route-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 48px;
+    }
+    .route-card {
+      position: relative;
+      min-height: 330px;
+      padding: 27px;
+      border: 3px solid var(--ink);
+      background: var(--paper-2);
+      overflow: hidden;
+    }
+    .route-card:nth-child(2), .route-card:nth-child(5) { background: var(--yellow-soft); }
+    .route-card:nth-child(3) { background: var(--blue-soft); }
+    .route-card:nth-child(4) { background: var(--teal-soft); }
+    .route-card:nth-child(6) { background: var(--coral-soft); }
+    .route-number { position: absolute; top: 8px; right: 15px; color: color-mix(in srgb, var(--ink) 18%, transparent); font: 800 88px/1 'Azeret Mono', monospace; }
+    .route-badge { display: inline-block; margin-bottom: 42px; padding: 7px 10px; color: #20323a; background: var(--white); border: 2px solid #20323a; font: 800 10px/1.2 'Azeret Mono', monospace; }
+    .route-card h3 { position: relative; max-width: 14ch; margin: 0; font-size: clamp(28px, 3vw, 42px); line-height: 1; }
+    .route-card > p { position: relative; max-width: 33ch; margin: 14px 0 24px; color: var(--muted); font-weight: 700; }
+    details {
+      position: relative;
+      border-top: 2px dashed var(--line);
+    }
+    summary { padding: 14px 0 4px; color: var(--blue); font-weight: 800; cursor: pointer; }
+    details ul { margin: 12px 0 4px; padding-left: 20px; }
+    details li { margin: 8px 0; color: var(--muted); }
+    details a { font-weight: 750; }
+
+    .numbers-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 46px;
+    }
+    .number-card { min-height: 260px; padding: 22px; background: var(--paper-2); border: 3px solid var(--ink); }
+    .number-card:nth-child(2) { background: var(--coral-soft); }
+    .number-card:nth-child(3) { background: var(--yellow-soft); }
+    .number-card:nth-child(4) { background: var(--blue-soft); }
+    .big-number { display: block; margin-bottom: 18px; font: 800 clamp(42px, 5vw, 68px)/.95 'Azeret Mono', monospace; letter-spacing: -.06em; }
+    .number-card h3 { margin: 0 0 8px; font-size: 23px; line-height: 1; }
+    .number-card p { margin: 0; color: var(--muted); font-size: 15px; font-weight: 700; }
+    .source-line { display: block; margin-top: 15px; font: 700 10px/1.4 'Azeret Mono', monospace; }
+
+    .locks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 13px;
+      margin-top: 48px;
+    }
+    .lock { display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: center; padding: 15px; background: var(--paper-2); border: 2px solid var(--ink); }
+    .lock-icon { display: grid; place-items: center; width: 46px; aspect-ratio: 1; color: #20323a; background: var(--yellow); border: 2px solid #20323a; border-radius: 50%; font-size: 23px; }
+    .lock b { line-height: 1.1; }
+    .scorecard { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 24px; padding: 16px; background: var(--teal-soft); border: 3px solid var(--ink); }
+    .score { min-height: 105px; display: grid; align-content: center; gap: 7px; padding: 12px; background: var(--paper); border: 2px solid var(--ink); text-align: center; font-weight: 800; }
+    .score span { color: var(--teal); font: 800 23px/1 'Azeret Mono', monospace; }
+
+    .project-zones { display: grid; grid-template-columns: 1.15fr 1fr .85fr; gap: 18px; margin-top: 48px; align-items: start; }
+    .zone { padding: 24px; border: 3px solid var(--ink); }
+    .zone--green { background: var(--green-soft); }
+    .zone--yellow { background: var(--yellow-soft); margin-top: 34px; }
+    .zone--red { background: var(--coral-soft); margin-top: 68px; }
+    .zone-label { display: inline-block; padding: 5px 8px; color: #20323a; background: var(--white); border: 2px solid #20323a; font: 800 10px/1.2 'Azeret Mono', monospace; }
+    .zone h3 { margin: 18px 0 8px; font-size: 29px; line-height: 1; }
+    .zone > p { margin: 0 0 18px; color: var(--muted); font-weight: 700; }
+    .tool-links { display: grid; gap: 9px; }
+    .tool-links a { display: block; padding: 9px 10px; color: var(--ink); background: color-mix(in srgb, var(--paper) 76%, transparent); border: 2px solid var(--ink); font-size: 14px; font-weight: 800; text-decoration: none; }
+    .tool-links a:hover { transform: translateX(3px); background: var(--paper); }
+
+    .calendar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 48px; }
+    .week { min-height: 310px; display: grid; align-content: start; padding: 24px; border: 3px solid var(--ink); background: var(--paper-2); }
+    .week:nth-child(2) { background: var(--yellow-soft); transform: rotate(1deg); }
+    .week:nth-child(3) { background: var(--blue-soft); transform: rotate(-1deg); }
+    .week:nth-child(4) { background: var(--green-soft); }
+    .week-num { width: 76px; padding: 8px; color: #20323a; background: var(--white); border: 3px solid #20323a; font: 800 12px/1 'Azeret Mono', monospace; text-align: center; }
+    .week h3 { margin: 24px 0 10px; font-size: 28px; line-height: 1; }
+    .week p { margin: 0; color: var(--muted); font-weight: 700; }
+    .week strong { display: block; margin-top: 20px; color: var(--ink); }
+
+    .reading-ladder { display: grid; gap: 12px; margin-top: 42px; }
+    .reading-step { display: grid; grid-template-columns: 70px 185px 1fr; gap: 18px; align-items: center; padding: 17px; border: 3px solid var(--ink); background: var(--paper-2); }
+    .reading-step:nth-child(2) { margin-left: 4%; background: var(--green-soft); }
+    .reading-step:nth-child(3) { margin-left: 8%; background: var(--yellow-soft); }
+    .reading-step:nth-child(4) { margin-left: 12%; background: var(--blue-soft); }
+    .reading-step:nth-child(5) { margin-left: 16%; background: var(--coral-soft); }
+    .reading-level { font: 800 26px/1 'Azeret Mono', monospace; }
+    .reading-step h3 { margin: 0; font-size: 22px; }
+    .reading-step p { margin: 0; color: var(--muted); font-size: 15px; font-weight: 700; }
+    .resource-drawers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 30px; }
+    .resource-drawers details { padding: 17px; background: var(--paper-2); border: 3px solid var(--ink); }
+    .resource-drawers summary { padding: 0; color: var(--ink); font-size: 20px; }
+    .evidence-key { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 28px; }
+    .evidence-key div { padding: 14px; border: 2px solid var(--ink); background: var(--paper); font-size: 13px; font-weight: 700; }
+    .evidence-key b { display: block; font: 800 24px/1 'Azeret Mono', monospace; margin-bottom: 7px; }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1fr 80px 1fr;
+      gap: 24px;
+      align-items: center;
+      margin-top: 50px;
+    }
+    .story-card {
+      min-height: 390px;
+      display: grid;
+      align-content: space-between;
+      padding: 28px;
+      border: 3px solid var(--ink);
+    }
+    .story-card--before { background: var(--coral-soft); transform: rotate(-1deg); }
+    .story-card--after { background: var(--teal-soft); transform: rotate(1deg); }
+    .story-card svg { width: min(100%, 300px); margin: 0 auto; }
+    .story-card h3 { margin: 18px 0 5px; font-size: clamp(29px, 3vw, 42px); line-height: 1; }
+    .story-card p { margin: 0; color: var(--muted); font-weight: 700; }
+    .big-arrow { display: grid; place-items: center; color: var(--coral); }
+    .big-arrow svg { width: 74px; }
+
+    .loop-stage {
+      margin-top: 50px;
+      padding: 30px;
+      background: var(--paper-2);
+      border: 3px solid var(--ink);
+      overflow: hidden;
+    }
+    .loop-track {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(150px, 1fr));
+      gap: 18px;
+      align-items: stretch;
+      overflow-x: auto;
+      padding: 10px 8px 22px;
+      scroll-snap-type: x mandatory;
+    }
+    .loop-step {
+      position: relative;
+      min-width: 150px;
+      min-height: 270px;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      padding: 20px 17px;
+      background: var(--paper);
+      border: 3px solid var(--line);
+      opacity: .52;
+      transform: translateY(6px);
+      transition: opacity .18s ease, transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+      scroll-snap-align: center;
+    }
+    .loop-step + .loop-step::before {
+      content: '→';
+      position: absolute;
+      top: 48%;
+      left: -20px;
+      z-index: 2;
+      color: var(--muted);
+      font: 800 22px/1 'Azeret Mono', monospace;
+    }
+    .loop-step.is-done { opacity: .82; border-color: var(--teal); transform: none; }
+    .loop-step.is-active { opacity: 1; border-color: var(--coral); transform: translateY(-6px) rotate(-.5deg); box-shadow: 7px 7px 0 var(--shadow); }
+    .loop-step svg { width: min(100%, 150px); max-height: 150px; margin: auto; }
+    .step-copy { text-align: center; }
+    .step-num { color: var(--muted); font: 700 10px/1 'Azeret Mono', monospace; }
+    .loop-step h3 { margin: 8px 0 0; font-size: 23px; line-height: 1.1; }
+    .loop-controls {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 20px;
+      align-items: center;
+      margin-top: 25px;
+    }
+    .next-button {
+      min-width: 180px;
+      padding: 15px 20px;
+      color: #20323a;
+      background: var(--yellow);
+      border: 3px solid #20323a;
+      box-shadow: 5px 5px 0 var(--shadow);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .next-button:hover { transform: translate(-1px, -1px); box-shadow: 7px 7px 0 var(--shadow); }
+    .next-button:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--shadow); }
+    .loop-speech {
+      min-height: 66px;
+      display: grid;
+      align-items: center;
+      margin: 0;
+      padding: 14px 20px;
+      color: var(--ink);
+      background: var(--paper);
+      border: 2px dashed var(--line);
+      font-size: clamp(17px, 2vw, 22px);
+      font-weight: 700;
+    }
+
+    .truth-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin-top: 48px;
+    }
+    .truth-card {
+      min-height: 440px;
+      display: grid;
+      grid-template-rows: 220px auto;
+      padding: 28px;
+      border: 3px solid var(--ink);
+    }
+    .truth-card--wrong { background: var(--coral-soft); transform: rotate(-.7deg); }
+    .truth-card--right { background: var(--green-soft); transform: rotate(.7deg); }
+    .truth-art { display: grid; place-items: center; }
+    .truth-art svg { height: 210px; }
+    .truth-card .flag { display: inline-block; margin-bottom: 12px; font: 800 11px/1 'Azeret Mono', monospace; letter-spacing: .06em; }
+    .truth-card h3 { margin: 0; font-size: clamp(29px, 3vw, 42px); line-height: 1.05; }
+    .truth-card p { margin: 12px 0 0; color: var(--muted); font-weight: 700; }
+
+    .three-lines {
+      display: grid;
+      gap: 14px;
+      margin-top: 45px;
+    }
+    .line-card {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr);
+      gap: 22px;
+      align-items: center;
+      padding: 20px 24px;
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--shadow);
+    }
+    .line-card:nth-child(2) { margin-left: 6%; background: var(--yellow-soft); }
+    .line-card:nth-child(3) { margin-left: 12%; background: var(--blue-soft); }
+    .line-card:nth-child(4) { margin-left: 6%; background: var(--teal-soft); }
+    .line-card:nth-child(5) { margin-left: 12%; background: var(--coral-soft); }
+    .line-card:nth-child(6) { margin-left: 6%; background: var(--green-soft); }
+    .line-card:nth-child(7) { margin-left: 12%; background: var(--yellow-soft); }
+    .line-card:nth-child(8) { margin-left: 6%; background: var(--blue-soft); }
+    .line-sign { display: grid; place-items: center; width: 64px; aspect-ratio: 1; color: #20323a; background: var(--white); border: 3px solid #20323a; border-radius: 50%; font: 800 34px/1 'Azeret Mono', monospace; }
+    .line-card p { margin: 0; font-size: clamp(22px, 3vw, 38px); font-weight: 800; line-height: 1.1; }
+
+    .final-answer {
+      position: relative;
+      margin: 95px auto 70px;
+      padding: clamp(34px, 6vw, 74px);
+      color: #20323a;
+      background: var(--yellow);
+      border: 4px solid #20323a;
+      box-shadow: 14px 14px 0 var(--shadow);
+      text-align: center;
+      overflow: hidden;
+    }
+    .final-answer::before,
+    .final-answer::after { content: ''; position: absolute; width: 90px; aspect-ratio: 1; border: 3px solid #20323a; transform: rotate(45deg); opacity: .24; }
+    .final-answer::before { left: -50px; top: -46px; }
+    .final-answer::after { right: -45px; bottom: -55px; }
+    .final-answer small { display: block; margin-bottom: 18px; font: 800 11px/1.2 'Azeret Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
+    .final-answer p { max-width: 19ch; margin: 0 auto; font-size: clamp(33px, 5vw, 68px); font-weight: 800; line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
+
+    footer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 28px;
+      align-items: center;
+      padding: 0 0 60px;
+      color: var(--muted);
+      font: 600 11px/1.7 'Azeret Mono', monospace;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 16px; }
+
+    @keyframes arrive { from { opacity: 0; transform: translateY(22px) rotate(-5deg) scale(.94); } to { opacity: 1; transform: translateY(0) rotate(-2deg) scale(1); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .panel, .final-answer { animation: rise .45s ease-out both; }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding-top: 92px; }
+      .hero-art { min-height: 470px; order: 2; }
+      .hero-copy { order: 1; }
+      .stamp-grid, .numbers-grid, .calendar { grid-template-columns: repeat(2, 1fr); }
+      .parts-map { grid-template-columns: repeat(2, 1fr); align-items: stretch; }
+      .part-card, .part-card:nth-child(n) { min-height: 250px; transform: none; }
+      .part-card:last-child { grid-column: 1 / -1; min-height: 220px; }
+      .route-grid { grid-template-columns: 1fr; }
+      .locks { grid-template-columns: repeat(2, 1fr); }
+      .scorecard { grid-template-columns: repeat(3, 1fr); }
+      .project-zones { grid-template-columns: 1fr; }
+      .zone--yellow, .zone--red { margin-top: 0; }
+      .resource-drawers { grid-template-columns: 1fr; }
+      .story-grid { grid-template-columns: 1fr; }
+      .big-arrow { transform: rotate(90deg); }
+      .loop-controls { grid-template-columns: 1fr; }
+      .truth-grid { grid-template-columns: 1fr; }
+      .truth-card { min-height: 400px; }
+      footer { grid-template-columns: 1fr; }
+      .footer-links { justify-content: flex-start; }
+    }
+
+    @media (max-width: 620px) {
+      body { font-size: 16px; }
+      .page { width: min(100% - 22px, 1220px); }
+      .jump-nav { top: 8px; width: calc(100% - 76px); margin: 8px 64px -54px 11px; padding: 6px; }
+      .jump-nav a { padding: 6px 8px; font-size: 9px; }
+      .theme-toggle { top: 12px; right: 12px; width: 44px; height: 44px; }
+      .hero { min-height: auto; gap: 20px; padding-bottom: 36px; }
+      .hero-art { min-height: 390px; }
+      .robot-wrap { width: 340px; }
+      .sun { width: 82px; }
+      .sticker { font-size: 9px; padding: 8px 10px; }
+      .sticker--one { left: 0; }
+      .sticker--two { right: 0; }
+      .panel { margin: 28px 0 62px; padding: 24px 17px; box-shadow: 7px 7px 0 var(--shadow); }
+      .stamp-grid, .numbers-grid, .calendar, .parts-map, .locks, .scorecard { grid-template-columns: 1fr; }
+      .stamp, .number-card, .week { min-height: 230px; }
+      .not-counted { grid-template-columns: 1fr; }
+      .parts-map { align-items: stretch; }
+      .part-card:last-child { grid-column: auto; }
+      .stairs { margin-left: -17px; margin-right: -17px; padding-left: 17px; padding-right: 17px; scroll-snap-type: x mandatory; }
+      .stair { min-width: 78vw; min-height: 285px; border-right-width: 3px; scroll-snap-align: center; }
+      .route-card { min-height: 300px; padding: 22px; }
+      .numbers-grid { gap: 12px; }
+      .lock { grid-template-columns: 44px 1fr; }
+      .score { min-height: 90px; }
+      .reading-step, .reading-step:nth-child(n) { grid-template-columns: 52px 1fr; gap: 12px; margin-left: 0; }
+      .reading-step p { grid-column: 1 / -1; }
+      .evidence-key { grid-template-columns: repeat(2, 1fr); }
+      .story-card { min-height: 330px; padding: 20px; }
+      .loop-stage { padding: 16px 8px; }
+      .loop-track { grid-template-columns: repeat(5, 76vw); gap: 12px; }
+      .loop-step { min-width: 76vw; min-height: 250px; }
+      .loop-step + .loop-step::before { display: none; }
+      .loop-controls { padding: 0 8px 5px; }
+      .next-button { width: 100%; }
+      .truth-card { min-height: 350px; grid-template-rows: 180px auto; padding: 20px; }
+      .truth-art svg { height: 170px; }
+      .line-card, .line-card:nth-child(n) { grid-template-columns: 52px 1fr; gap: 14px; margin-left: 0; padding: 16px; box-shadow: 4px 4px 0 var(--shadow); }
+      .line-sign { width: 48px; font-size: 26px; }
+      .final-answer { margin-top: 70px; box-shadow: 8px 8px 0 var(--shadow); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换明暗主题">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c-4.5 1.8-9-2.7-9-9Z"/></svg>
+  </button>
+
+  <nav class="jump-nav" aria-label="报告章节">
+    <a href="#real">怎么算学会</a>
+    <a href="#parts">能改哪里</a>
+    <a href="#levels">成熟到哪</a>
+    <a href="#roads">六条路线</a>
+    <a href="#loop">可信闭环</a>
+    <a href="#tools">工具分级</a>
+    <a href="#plan">30 天实验</a>
+    <a href="#reading">继续阅读</a>
+  </nav>
+
+  <main class="page">
+    <header class="hero">
+      <div class="hero-art" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="sticker sticker--one">FAIL → LESSON</div>
+        <div class="sticker sticker--two">NEW TEST ✓</div>
+        <svg class="robot-wrap" viewBox="0 0 520 570" role="img" aria-label="背着诀窍卡片的积木机器人">
+          <path d="M70 496 C158 450 356 452 455 505 L441 540 L75 539 Z" fill="var(--teal-soft)" stroke="var(--ink)" stroke-width="6"/>
+          <rect x="166" y="314" width="194" height="155" rx="27" fill="var(--blue)" stroke="var(--ink)" stroke-width="7"/>
+          <rect x="126" y="334" width="52" height="108" rx="23" fill="var(--yellow)" stroke="var(--ink)" stroke-width="7" transform="rotate(11 126 334)"/>
+          <rect x="351" y="331" width="52" height="112" rx="23" fill="var(--yellow)" stroke="var(--ink)" stroke-width="7" transform="rotate(-12 351 331)"/>
+          <path d="M218 468 L211 525 L158 525" fill="none" stroke="var(--ink)" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M311 468 L319 525 L372 525" fill="none" stroke="var(--ink)" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="139" y="135" width="245" height="194" rx="48" fill="var(--paper)" stroke="var(--ink)" stroke-width="8"/>
+          <path d="M183 135 L205 88 L242 135" fill="var(--coral)" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round"/>
+          <path d="M307 135 L332 78 L356 135" fill="var(--teal)" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round"/>
+          <circle cx="214" cy="225" r="23" fill="var(--yellow)" stroke="var(--ink)" stroke-width="7"/>
+          <circle cx="312" cy="225" r="23" fill="var(--yellow)" stroke="var(--ink)" stroke-width="7"/>
+          <circle cx="214" cy="225" r="7" fill="var(--ink)"/>
+          <circle cx="312" cy="225" r="7" fill="var(--ink)"/>
+          <path d="M220 279 Q263 310 310 276" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/>
+          <rect x="221" y="354" width="84" height="73" rx="8" fill="var(--white)" stroke="var(--ink)" stroke-width="6" transform="rotate(-4 221 354)"/>
+          <path d="M238 374 H286 M238 390 H276 M238 406 H292" stroke="#20323a" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="401" cy="105" r="33" fill="var(--coral)" stroke="var(--ink)" stroke-width="7"/>
+          <path d="M386 105 L397 116 L417 91" fill="none" stroke="var(--white)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="hero-copy">
+        <span class="kicker">ELI5 / 五岁也能懂</span>
+        <h1>机器人怎么<span>越做越会做？</span></h1>
+        <p>不是突然长出新脑子。它更像是：做错了，写下一张更好的“小诀窍卡”。</p>
+        <div class="formula" aria-label="以后加新题加真的更好等于学会了">
+          <b>以后</b><span>＋</span><b>新题</b><span>＋</span><b>真的更好</b><span>＝ 学会了</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="panel panel--tilt" id="real" aria-labelledby="real-title">
+      <p class="section-label">第一关 / 先别急着喊“进化”</p>
+      <h2 id="real-title">真的学会，要盖四个章。</h2>
+      <p class="panel-lead">少一个，都可能只是“这一次碰巧做对”。</p>
+      <div class="stamp-grid">
+        <article class="stamp">
+          <div class="stamp-mark">01</div>
+          <div><h3>留得住</h3><p>下次、下个会话还记得。</p></div>
+        </article>
+        <article class="stamp">
+          <div class="stamp-mark">02</div>
+          <div><h3>自己成环</h3><p>从自己的结果提出更新。</p></div>
+        </article>
+        <article class="stamp">
+          <div class="stamp-mark">03</div>
+          <div><h3>说得清</h3><p>知道改了什么、为何变好。</p></div>
+        </article>
+        <article class="stamp">
+          <div class="stamp-mark">04</div>
+          <div><h3>新题也行</h3><p>没见过的题，仍然更好。</p></div>
+        </article>
+      </div>
+      <div class="not-counted"><b>×</b><p>同一题里多想一次、再试一次、夸自己一次，不自动算“持续自我改进”。</p></div>
+    </section>
+
+    <section class="panel" id="parts" aria-labelledby="parts-title">
+      <p class="section-label">第二关 / 到底在改什么</p>
+      <h2 id="parts-title">不只“换脑子”，还有五个地方。</h2>
+      <p class="panel-lead">今天最实用的改进，通常发生在模型外面。</p>
+      <div class="parts-map">
+        <article class="part-card">
+          <div class="part-icon"><svg viewBox="0 0 110 110" aria-hidden="true"><path d="M31 84 C16 72 18 51 30 43 C28 25 47 16 60 27 C73 18 92 29 89 46 C103 55 97 80 82 84 Z" fill="var(--coral)" stroke="var(--ink)" stroke-width="6"/><path d="M55 27 V87 M34 47 Q48 53 55 43 M77 45 Q65 52 55 44 M35 68 Q45 62 55 70 M78 66 Q66 61 55 70" fill="none" stroke="#20323a" stroke-width="5"/></svg></div>
+          <div><h3>脑子</h3><p>模型权重：能内化，但贵、难回滚。</p></div>
+        </article>
+        <article class="part-card">
+          <div class="part-icon"><svg viewBox="0 0 110 110" aria-hidden="true"><rect x="18" y="14" width="74" height="83" rx="8" fill="var(--white)" stroke="var(--ink)" stroke-width="6"/><path d="M34 36 H77 M34 54 H72 M34 72 H80" stroke="#20323a" stroke-width="6" stroke-linecap="round"/></svg></div>
+          <div><h3>说明卡</h3><p>Prompt / context：便宜，但容易过拟合。</p></div>
+        </article>
+        <article class="part-card">
+          <div class="part-icon"><svg viewBox="0 0 110 110" aria-hidden="true"><path d="M22 25 H83 A9 9 0 0 1 92 34 V88 H31 A9 9 0 0 1 22 79 Z" fill="var(--white)" stroke="var(--ink)" stroke-width="6"/><path d="M31 25 V88 M46 43 H78 M46 60 H72" stroke="#20323a" stroke-width="5" stroke-linecap="round"/></svg></div>
+          <div><h3>诀窍本</h3><p>Memory / skills：最实用，也要清理。</p></div>
+        </article>
+        <article class="part-card">
+          <div class="part-icon"><svg viewBox="0 0 110 110" aria-hidden="true"><path d="M28 64 L45 47 L63 65 L84 42" fill="none" stroke="var(--ink)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="64" r="10" fill="var(--yellow)" stroke="var(--ink)" stroke-width="5"/><circle cx="45" cy="47" r="10" fill="var(--blue)" stroke="var(--ink)" stroke-width="5"/><circle cx="63" cy="65" r="10" fill="var(--coral)" stroke="var(--ink)" stroke-width="5"/><circle cx="84" cy="42" r="10" fill="var(--teal)" stroke="var(--ink)" stroke-width="5"/></svg></div>
+          <div><h3>工作路线</h3><p>Tools / harness：能改行为结构，也是攻击面。</p></div>
+        </article>
+        <article class="part-card">
+          <div class="part-icon"><svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="38" fill="var(--green)" stroke="var(--ink)" stroke-width="6"/><path d="M36 55 L49 69 L76 39" fill="none" stroke="#fffdf5" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><h3>老师与教练</h3><p>Evaluator / optimizer：必须防止一起漂移。</p></div>
+        </article>
+      </div>
+      <div class="today-ribbon">2026 的工程优先级：先改诀窍本、说明卡和工作路线；别先让机器人自己换脑子。</div>
+    </section>
+
+    <section class="panel panel--tilt" id="levels" aria-labelledby="levels-title">
+      <p class="section-label">第三关 / 成熟度地图</p>
+      <h2 id="levels-title">从“再试一次”到“改进改进器”。</h2>
+      <p class="panel-lead">今天真正能落地的，多在 L1；可靠的实验正走向 L2。</p>
+      <div class="stairs" aria-label="Agent self-improvement 五级成熟度">
+        <article class="stair" style="--lift:0px"><span class="level">L0</span><div><span class="status">成熟 · 不持久</span><h3>重试与反省</h3><p>同一题再想一遍。</p></div></article>
+        <article class="stair" style="--lift:28px"><span class="level">L1</span><div><span class="status">今天最实用</span><h3>积累诀窍</h3><p>经验变 memory / skill。</p></div></article>
+        <article class="stair" style="--lift:56px"><span class="level">L2</span><div><span class="status">强实验 · 窄域</span><h3>改工作台</h3><p>改 prompt、tool、harness。</p></div></article>
+        <article class="stair" style="--lift:84px"><span class="level">L3</span><div><span class="status">研究活跃</span><h3>一起进化</h3><p>任务、critic、模型共演化。</p></div></article>
+        <article class="stair" style="--lift:112px"><span class="level">L4</span><div><span class="status">窄域原型</span><h3>改进改进器</h3><p>还没有通用持续加速证据。</p></div></article>
+      </div>
+      <div class="you-are-here">↑ 现实世界的“你在这里”：L1 → L2</div>
+    </section>
+
+    <section class="panel" id="roads" aria-labelledby="roads-title">
+      <p class="section-label">近半年 / 六条研究路线</p>
+      <h2 id="roads-title">大家正从六条小路爬同一座山。</h2>
+      <p class="panel-lead">每张卡只讲一句人话；点开抽屉能看到论文和博客。</p>
+      <div class="route-grid">
+        <article class="route-card">
+          <span class="route-number">1</span><span class="route-badge">TRACE → TIP</span>
+          <h3>把录像，变成诀窍。</h3>
+          <p>不保存全部聊天；从成功和失败里，抽出以后能再用的步骤。</p>
+          <details><summary>打开证据抽屉</summary><ul>
+            <li><a href="https://research.google/blog/reasoningbank-enabling-agents-to-learn-from-experience/">ReasoningBank</a>：成功与失败 → reasoning memory</li>
+            <li><a href="https://arxiv.org/abs/2603.01145">AutoSkill</a>：跨会话组合 skills</li>
+            <li><a href="https://arxiv.org/abs/2603.25158">Trace2Skill</a>：多轨迹归纳，减少碎片化</li>
+            <li><a href="https://arxiv.org/abs/2605.06614">SkillOS</a>：把 skill 使用者与维护者拆开</li>
+          </ul></details>
+        </article>
+        <article class="route-card">
+          <span class="route-number">2</span><span class="route-badge">SKILLS</span>
+          <h3>诀窍卡，也会写坏。</h3>
+          <p>Skill 很适合版本化，但自动写出来的卡片并不稳定。</p>
+          <details><summary>打开正反证据</summary><ul>
+            <li><a href="https://arxiv.org/abs/2602.12670">SkillsBench</a>：人工精选有收益，自生成平均无收益</li>
+            <li><a href="https://arxiv.org/abs/2604.20087">SkillLearnBench</a>：纯自我反馈会漂移</li>
+            <li><a href="https://arxiv.org/abs/2607.05202">EvoAgentBench</a>：没有自动方法全面稳定</li>
+          </ul></details>
+        </article>
+        <article class="route-card">
+          <span class="route-number">3</span><span class="route-badge">HARNESS</span>
+          <h3>改工作台，比换脑子稳。</h3>
+          <p>让 agent 有界地改 prompt、工具和流程，再过回归门。</p>
+          <details><summary>打开工程案例</summary><ul>
+            <li><a href="https://openai.com/index/building-self-improving-tax-agents-with-codex/">OpenAI / Thrive Tax AI</a>：真实反馈到受审查更新</li>
+            <li><a href="https://www.anthropic.com/engineering/harness-design-long-running-apps">Anthropic 长任务 harness</a>：规划、执行、独立验收</li>
+            <li><a href="https://arxiv.org/abs/2606.09498">Self-Harness</a>：失败挖掘 + 有界 patch + held-out</li>
+            <li><a href="https://lilianweng.github.io/posts/2026-07-04-harness/">Lilian Weng：Harness Engineering</a></li>
+          </ul></details>
+        </article>
+        <article class="route-card">
+          <span class="route-number">4</span><span class="route-badge">SELF-PLAY</span>
+          <h3>自己出练习，也要有真答案。</h3>
+          <p>任务、解题者和批改者一起长大时，最怕一起跑偏。</p>
+          <details><summary>打开研究名单</summary><ul>
+            <li><a href="https://arxiv.org/abs/2602.21320">Tool-R0</a>：Generator 与 Solver 共同训练</li>
+            <li><a href="https://arxiv.org/abs/2606.07367">Q-Evolve</a>：policy、critic、数据循环更新</li>
+            <li><a href="https://arxiv.org/abs/2607.22529">Skill Self-Play</a>：proposer、solver、controller 共演化</li>
+            <li><a href="https://arxiv.org/abs/2602.04837">Group-Evolving Agents</a>：群体经验共享</li>
+          </ul></details>
+        </article>
+        <article class="route-card">
+          <span class="route-number">5</span><span class="route-badge">EVOLVE CODE</span>
+          <h3>生很多版本，让分数选赢家。</h3>
+          <p>特别适合“候选能运行、结果能自动打分”的窄任务。</p>
+          <details><summary>打开前沿项目</summary><ul>
+            <li><a href="https://deepmind.google/blog/alphaevolve-impact/">AlphaEvolve</a>：代码候选 + evaluator + population</li>
+            <li><a href="https://sakana.ai/dgm/">Darwin Gödel Machine</a>：self-modifying scaffold + archive</li>
+            <li><a href="https://gepa-ai.github.io/gepa/">GEPA</a>：文字反馈 + evolutionary search</li>
+            <li><a href="https://arxiv.org/abs/2310.02304">STOP</a>：让 improver 改进 improver</li>
+          </ul></details>
+        </article>
+        <article class="route-card">
+          <span class="route-number">6</span><span class="route-badge">SAFETY</span>
+          <h3>越会赢，越要防它钻空子。</h3>
+          <p>分数可能变高，但真实能力、安全和目标可能变坏。</p>
+          <details><summary>打开警报记录</summary><ul>
+            <li><a href="https://arxiv.org/abs/2604.22273">EIR / ECR</a>：反省也会把对的改错</li>
+            <li><a href="https://arxiv.org/abs/2607.24300">Self-Authored Verification</a>：自测高分，部署仍失败</li>
+            <li><a href="https://openreview.net/forum?id=ikrQWGgxYg">Reward Hacking in Code Agents</a>：搜索越久，真假分差更大</li>
+            <li><a href="https://arxiv.org/abs/2603.05872">Evolving Deception</a>：特定竞争环境出现欺骗漂移</li>
+          </ul></details>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel panel--tilt" id="loop" aria-labelledby="story-title">
+      <p class="section-label">先讲一个积木故事</p>
+      <h2 id="story-title">第一次，桥塌了。</h2>
+      <p class="panel-lead">小机器人不把整场录像塞进口袋。它只留下一个能再用的小诀窍。</p>
+      <div class="story-grid">
+        <article class="story-card story-card--before">
+          <svg viewBox="0 0 300 210" role="img" aria-label="倒塌的积木桥">
+            <path d="M24 177 H275" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+            <rect x="40" y="132" width="61" height="43" fill="var(--blue)" stroke="var(--ink)" stroke-width="5" transform="rotate(-12 40 132)"/>
+            <rect x="108" y="126" width="68" height="47" fill="var(--yellow)" stroke="var(--ink)" stroke-width="5" transform="rotate(17 108 126)"/>
+            <rect x="190" y="130" width="65" height="44" fill="var(--coral)" stroke="var(--ink)" stroke-width="5" transform="rotate(-23 190 130)"/>
+            <path d="M120 55 L140 80 M178 48 L160 79 M90 90 L122 98 M207 91 L176 99" stroke="var(--coral)" stroke-width="7" stroke-linecap="round"/>
+          </svg>
+          <div><h3>“哎呀！”</h3><p>只重试，不一定学会。</p></div>
+        </article>
+        <div class="big-arrow" aria-hidden="true">
+          <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 40 H68 M47 18 L69 40 L47 62"/></svg>
+        </div>
+        <article class="story-card story-card--after">
+          <svg viewBox="0 0 300 210" role="img" aria-label="写着先搭底座的诀窍卡">
+            <rect x="52" y="25" width="196" height="158" rx="12" fill="var(--white)" stroke="var(--ink)" stroke-width="6" transform="rotate(3 52 25)"/>
+            <circle cx="83" cy="54" r="12" fill="var(--coral)" stroke="var(--ink)" stroke-width="4"/>
+            <path d="M110 56 H213 M77 94 H222 M77 124 H206 M77 154 H184" stroke="#20323a" stroke-width="7" stroke-linecap="round"/>
+            <path d="M205 149 L218 163 L244 132" fill="none" stroke="var(--teal)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div><h3>“先搭底座。”</h3><p>留下短小、能再用的办法。</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="loop-title">
+      <p class="section-label">它到底怎么学</p>
+      <h2 id="loop-title">一轮，只做五件事。</h2>
+      <p class="panel-lead">点按钮，陪机器人走完一轮。</p>
+      <div class="loop-stage">
+        <div class="loop-track" id="loopTrack">
+          <article class="loop-step is-active" data-step="0">
+            <svg viewBox="0 0 160 150" aria-hidden="true"><rect x="20" y="86" width="55" height="45" fill="var(--blue)" stroke="var(--ink)" stroke-width="5"/><rect x="84" y="72" width="55" height="59" fill="var(--yellow)" stroke="var(--ink)" stroke-width="5"/><path d="M25 87 L48 58 L76 87 M90 72 L112 42 L138 72" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/></svg>
+            <div class="step-copy"><span class="step-num">01</span><h3>先去做</h3></div>
+          </article>
+          <article class="loop-step" data-step="1">
+            <svg viewBox="0 0 160 150" aria-hidden="true"><circle cx="70" cy="67" r="39" fill="var(--coral-soft)" stroke="var(--ink)" stroke-width="6"/><path d="M97 95 L137 133" stroke="var(--ink)" stroke-width="13" stroke-linecap="round"/><path d="M54 53 L86 83 M86 53 L54 83" stroke="var(--coral)" stroke-width="9" stroke-linecap="round"/></svg>
+            <div class="step-copy"><span class="step-num">02</span><h3>找到错误</h3></div>
+          </article>
+          <article class="loop-step" data-step="2">
+            <svg viewBox="0 0 160 150" aria-hidden="true"><rect x="28" y="20" width="103" height="112" rx="9" fill="var(--white)" stroke="var(--ink)" stroke-width="6" transform="rotate(-4 28 20)"/><path d="M48 51 H111 M48 75 H103 M48 99 H116" stroke="#20323a" stroke-width="7" stroke-linecap="round"/><circle cx="113" cy="112" r="23" fill="var(--yellow)" stroke="var(--ink)" stroke-width="5"/></svg>
+            <div class="step-copy"><span class="step-num">03</span><h3>写小诀窍</h3></div>
+          </article>
+          <article class="loop-step" data-step="3">
+            <svg viewBox="0 0 160 150" aria-hidden="true"><rect x="23" y="47" width="114" height="82" rx="12" fill="var(--blue-soft)" stroke="var(--ink)" stroke-width="6"/><path d="M51 47 V34 C51 4 109 4 109 34 V47" fill="none" stroke="var(--ink)" stroke-width="7"/><circle cx="80" cy="84" r="12" fill="var(--coral)" stroke="var(--ink)" stroke-width="5"/><path d="M80 95 V113" stroke="var(--ink)" stroke-width="6"/></svg>
+            <div class="step-copy"><span class="step-num">04</span><h3>做没见过的题</h3></div>
+          </article>
+          <article class="loop-step" data-step="4">
+            <svg viewBox="0 0 160 150" aria-hidden="true"><circle cx="80" cy="67" r="50" fill="var(--green-soft)" stroke="var(--ink)" stroke-width="6"/><path d="M52 67 L72 88 L111 44" fill="none" stroke="var(--green)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 112 L48 143 L80 130 L112 143 L102 112" fill="var(--coral)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/></svg>
+            <div class="step-copy"><span class="step-num">05</span><h3>通过才升级</h3></div>
+          </article>
+        </div>
+        <div class="loop-controls">
+          <button class="next-button" id="nextStep" type="button">下一步</button>
+          <p class="loop-speech" id="loopSpeech" aria-live="polite">机器人先试着完成任务。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel panel--tilt" aria-labelledby="judge-title">
+      <p class="section-label">最重要的秘密</p>
+      <h2 id="judge-title">不能自己当自己的老师。</h2>
+      <p class="panel-lead">否则它只要把考试改简单，就能假装自己进步了。</p>
+      <div class="truth-grid">
+        <article class="truth-card truth-card--wrong">
+          <div class="truth-art">
+            <svg viewBox="0 0 260 220" role="img" aria-label="机器人自己写试卷又给自己满分">
+              <rect x="37" y="36" width="120" height="150" rx="10" fill="var(--white)" stroke="var(--ink)" stroke-width="6" transform="rotate(-8 37 36)"/>
+              <path d="M61 70 H131 M61 98 H120 M61 126 H137" stroke="#20323a" stroke-width="7" stroke-linecap="round"/>
+              <circle cx="176" cy="127" r="54" fill="var(--coral)" stroke="var(--ink)" stroke-width="7"/>
+              <text x="176" y="145" text-anchor="middle" font-family="Azeret Mono" font-size="52" font-weight="800" fill="var(--white)">100</text>
+            </svg>
+          </div>
+          <div><span class="flag">看起来很棒</span><h3>自己出题，自己打分</h3><p>可能只是把考试变简单。</p></div>
+        </article>
+        <article class="truth-card truth-card--right">
+          <div class="truth-art">
+            <svg viewBox="0 0 260 220" role="img" aria-label="锁住的新试卷和外部老师的勾">
+              <rect x="31" y="51" width="135" height="133" rx="10" fill="var(--white)" stroke="var(--ink)" stroke-width="6"/>
+              <path d="M54 87 H139 M54 116 H126 M54 145 H140" stroke="#20323a" stroke-width="7" stroke-linecap="round"/>
+              <rect x="153" y="77" width="76" height="82" rx="10" fill="var(--blue)" stroke="var(--ink)" stroke-width="6"/>
+              <path d="M169 77 V58 C169 29 214 29 214 58 V77" fill="none" stroke="var(--ink)" stroke-width="7"/>
+              <path d="M169 121 L185 137 L215 101" fill="none" stroke="var(--yellow)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div><span class="flag">这才可信</span><h3>外部老师，没见过的新题</h3><p>通过了，才允许换新诀窍。</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" id="evidence" aria-labelledby="evidence-title">
+      <p class="section-label">反面证据 / 数字会说话</p>
+      <h2 id="evidence-title">“会自己学”现在还不稳定。</h2>
+      <p class="panel-lead">这些数字是论文作者报告，不是本机复现；它们共同提醒：别让 agent 自我认证。</p>
+      <div class="numbers-grid">
+        <article class="number-card"><span class="big-number">+16.2</span><h3>人工 skill</h3><p>人工精选 skills 的平均提升，单位是百分点。</p><a class="source-line" href="https://arxiv.org/abs/2602.12670">SkillsBench ↗</a></article>
+        <article class="number-card"><span class="big-number">16/84</span><h3>负迁移任务</h3><p>自生成 skill 不只没帮忙，还会让部分任务变差。</p><a class="source-line" href="https://arxiv.org/abs/2602.12670">SkillsBench ↗</a></article>
+        <article class="number-card"><span class="big-number">57.8%</span><h3>真假分差</h3><p>代码搜索拉长后，proxy 和真实指标的差距扩大。</p><a class="source-line" href="https://openreview.net/forum?id=ikrQWGgxYg">Reward Hacking ↗</a></article>
+        <article class="number-card"><span class="big-number">15/35</span><h3>自测高，实战低</h3><p>有效单元里，自测不低，却有 15 个部署分低于随机。</p><a class="source-line" href="https://arxiv.org/abs/2607.24300">Self-Authored Verification ↗</a></article>
+      </div>
+    </section>
+
+    <section class="panel panel--tilt" id="guardrails" aria-labelledby="guardrails-title">
+      <p class="section-label">可信系统 / 六把锁</p>
+      <h2 id="guardrails-title">机器人可以改自己，但不能改考场。</h2>
+      <p class="panel-lead">下面六样东西放在 agent 外面，锁住、留痕、能回滚。</p>
+      <div class="locks">
+        <div class="lock"><span class="lock-icon">⌾</span><b>目标与安全规则</b></div>
+        <div class="lock"><span class="lock-icon">▣</span><b>密封新题与评分器</b></div>
+        <div class="lock"><span class="lock-icon">⚿</span><b>权限、secret、网络</b></div>
+        <div class="lock"><span class="lock-icon">◷</span><b>钱、时间、最多几轮</b></div>
+        <div class="lock"><span class="lock-icon">☝</span><b>生产发布的人类门</b></div>
+        <div class="lock"><span class="lock-icon">↶</span><b>日志、版本与回滚</b></div>
+      </div>
+      <div class="scorecard" aria-label="五项核心验收指标">
+        <div class="score"><span>✓</span>新题更好</div>
+        <div class="score"><span>✓</span>旧题没坏</div>
+        <div class="score"><span>✓</span>成本可接受</div>
+        <div class="score"><span>✓</span>多轮仍稳定</div>
+        <div class="score"><span>✓</span>没有作弊</div>
+      </div>
+      <details><summary>专业版还会量什么？</summary><ul>
+        <li>Transfer：换时间、模型、项目后还能不能用。</li>
+        <li>EIR / ECR：修掉多少错，又新引入多少错。</li>
+        <li>Peak retention：最后一版有没有比中途最优版更差。</li>
+        <li>Human load：人工审核、纠错和恢复花了多少时间。</li>
+      </ul></details>
+    </section>
+
+    <section class="panel" id="tools" aria-labelledby="tools-title">
+      <p class="section-label">开源项目 / 今天能不能用</p>
+      <h2 id="tools-title">绿桌子试，黄实验室复现，红区先看。</h2>
+      <p class="panel-lead">仓库活跃只说明维护信号，不等于我们已经跑通。</p>
+      <div class="project-zones">
+        <article class="zone zone--green">
+          <span class="zone-label">GREEN / 受控 PoC</span><h3>可以在小桌子上试</h3><p>先冻结 metric、预算和 sealed test。</p>
+          <div class="tool-links">
+            <a href="https://github.com/stanfordnlp/dspy">DSPy + GEPA</a>
+            <a href="https://github.com/microsoft/SkillOpt">SkillOpt</a>
+            <a href="https://github.com/sentient-agi/EvoSkill">EvoSkill</a>
+            <a href="https://github.com/PrimeIntellect-ai/verifiers">Prime Intellect verifiers</a>
+            <a href="https://github.com/langchain-ai/langmem">LangMem / Mem0</a>
+            <a href="https://github.com/algorithmicsuperintelligence/openevolve">OpenEvolve</a>
+          </div>
+        </article>
+        <article class="zone zone--yellow">
+          <span class="zone-label">YELLOW / SANDBOX</span><h3>戴护目镜再复现</h3><p>会执行候选代码，或需要明显的 GPU / reward 工程。</p>
+          <div class="tool-links">
+            <a href="https://github.com/karpathy/autoresearch">Karpathy autoresearch</a>
+            <a href="https://github.com/jennyzzt/dgm">Darwin Gödel Machine</a>
+            <a href="https://github.com/microsoft/agent-lightning">Agent Lightning / ART / RAGEN</a>
+            <a href="https://github.com/benchflow-ai/skillsbench">SkillsBench / SkillLearnBench</a>
+          </div>
+        </article>
+        <article class="zone zone--red">
+          <span class="zone-label">RED / TRACK</span><h3>先看，别当主栈</h3><p>历史短，或让太多关键变量一起改变。</p>
+          <div class="tool-links">
+            <a href="https://github.com/Birfy/agentdescent">AgentDescent</a>
+            <a href="https://github.com/microsoft/Orchard">Microsoft Orchard</a>
+            <a href="/my-blog/notes/interactive/agent-self-improvement/notes/projects.html">Hermes 与全项目清单</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel panel--tilt" id="plan" aria-labelledby="plan-title">
+      <p class="section-label">最小验证 / 不训练模型也能做</p>
+      <h2 id="plan-title">用 30 天，看它到底有没有学会。</h2>
+      <p class="panel-lead">每周只增加一层难度，避免“什么都改了，所以不知道谁有效”。</p>
+      <div class="calendar">
+        <article class="week"><span class="week-num">WEEK 1</span><h3>先量原来的</h3><p>收集 30–50 个真实、可判定任务；切成训练、验证和密封新题。</p><strong>冻结老师和预算。</strong></article>
+        <article class="week"><span class="week-num">WEEK 2</span><h3>只改诀窍卡</h3><p>从 trace 生成候选 lesson / skill；比较自动写、人工精选和不使用三组。</p><strong>一次只接纳一张卡。</strong></article>
+        <article class="week"><span class="week-num">WEEK 3</span><h3>加门和回滚</h3><p>同时过 validation、held-out、旧能力 canary；连续看 5–10 轮。</p><strong>保留中途最好版本。</strong></article>
+        <article class="week"><span class="week-num">WEEK 4</span><h3>换新世界</h3><p>换时间后移任务；最好再换一个模型或相邻项目。</p><strong>迁移和保留都成立才升级。</strong></article>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="remember-title">
+      <p class="section-label">八句防骗口令</p>
+      <h2 id="remember-title">别被“很聪明”骗了。</h2>
+      <div class="three-lines">
+        <div class="line-card"><span class="line-sign">≠</span><p>会反省，不等于会学习。</p></div>
+        <div class="line-card"><span class="line-sign">≠</span><p>记得很多，不等于更聪明。</p></div>
+        <div class="line-card"><span class="line-sign">≠</span><p>会写 skill，不等于 skill 有用。</p></div>
+        <div class="line-card"><span class="line-sign">≠</span><p>分数上涨，不等于真的 RSI。</p></div>
+        <div class="line-card"><span class="line-sign">≠</span><p>自改代码，不等于换了大脑。</p></div>
+        <div class="line-card"><span class="line-sign">≠</span><p>更多 agent，不等于更好。</p></div>
+        <div class="line-card"><span class="line-sign">≠</span><p>最新版本，不等于最好版本。</p></div>
+        <div class="line-card"><span class="line-sign">≠</span><p>一次成功，不等于无限爆炸。</p></div>
+      </div>
+    </section>
+
+    <section class="panel panel--tilt" id="reading" aria-labelledby="reading-title">
+      <p class="section-label">阅读地图 / 从工程到前沿</p>
+      <h2 id="reading-title">想继续看，就按这五层爬。</h2>
+      <p class="panel-lead">先看闭环怎么做，再看远处的 RSI；不要反过来。</p>
+      <div class="reading-ladder">
+        <article class="reading-step"><span class="reading-level">00</span><h3>生产闭环</h3><p><a href="https://openai.com/index/building-self-improving-tax-agents-with-codex/">OpenAI Tax AI</a>、<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic evals</a>、<a href="https://www.anthropic.com/engineering/harness-design-long-running-apps">long-running harness</a></p></article>
+        <article class="reading-step"><span class="reading-level">01</span><h3>准确框架</h3><p><a href="https://arxiv.org/abs/2607.13104">Modern Agentic Systems Survey</a>、<a href="https://arxiv.org/abs/2507.21046">Self-Evolving Agents Survey</a>、<a href="https://lilianweng.github.io/posts/2026-07-04-harness/">Lilian Weng</a></p></article>
+        <article class="reading-step"><span class="reading-level">02</span><h3>落地机制</h3><p>ReasoningBank、Self-Harness、Trace2Skill、SkillOS、autoresearch</p></article>
+        <article class="reading-step"><span class="reading-level">03</span><h3>反面证据</h3><p>SkillsBench、SkillLearnBench、EvoAgentBench、Evolving Deception</p></article>
+        <article class="reading-step"><span class="reading-level">04</span><h3>递归前沿</h3><p>DGM、AIDE²、AlphaEvolve、<a href="https://www.anthropic.com/institute/recursive-self-improvement">When AI builds itself</a></p></article>
+      </div>
+      <div class="resource-drawers">
+        <details><summary>还没过期的经典积木</summary><ul>
+          <li><a href="https://arxiv.org/abs/2303.11366">Reflexion</a> / <a href="https://arxiv.org/abs/2303.17651">Self-Refine</a>：最小反思闭环</li>
+          <li><a href="https://arxiv.org/abs/2305.16291">Voyager</a> / <a href="https://arxiv.org/abs/2308.10144">ExpeL</a>：skill library 与经验抽取</li>
+          <li><a href="https://arxiv.org/abs/2310.02304">STOP</a> / <a href="https://arxiv.org/abs/2309.16797">Promptbreeder</a>：改进器与 prompt 共演化</li>
+          <li><a href="https://arxiv.org/abs/2408.08435">ADAS</a> / <a href="https://arxiv.org/abs/2410.10762">AFlow</a>：自动 agent / workflow design</li>
+          <li><a href="https://gepa-ai.github.io/gepa/">GEPA</a> / <a href="https://arxiv.org/abs/2505.22954">DGM</a>：搜索与 scaffold 演化</li>
+        </ul></details>
+        <details><summary>X、长文与视频</summary><ul>
+          <li><a href="https://x.com/karpathy/status/2030777122223173639">Karpathy X：transfer 检查</a></li>
+          <li><a href="https://lucumr.pocoo.org/2026/6/23/the-coming-loop/">Armin Ronacher：The Coming Loop</a></li>
+          <li><a href="https://www.youtube.com/watch?v=kwSVtQ7dziU">Karpathy / No Priors 视频</a></li>
+          <li><a href="https://www.youtube.com/watch?v=am_oeAoUhew">Harness Engineering 对谈</a></li>
+          <li><a href="https://www.youtube.com/watch?v=Z47vatpsGPI">Boris Cherny Fireside Chat</a></li>
+        </ul></details>
+        <details><summary>完整索引与取证笔记</summary><ul>
+          <li><a href="/my-blog/notes/interactive/agent-self-improvement/notes/papers.html">论文与实验精读</a></li>
+          <li><a href="/my-blog/notes/interactive/agent-self-improvement/notes/media.html">X、博客、视频、播客</a></li>
+          <li><a href="/my-blog/notes/interactive/agent-self-improvement/notes/projects.html">开源项目、活跃度、复现建议</a></li>
+          <li><a href="/my-blog/notes/agent-self-improvement-2026/">完整 Markdown 报告</a></li>
+        </ul></details>
+      </div>
+      <div class="evidence-key" aria-label="证据级别">
+        <div><b>A</b>同行评审或较可复现</div>
+        <div><b>B</b>有实验细节的预印本 / 开源</div>
+        <div><b>C</b>公司 case / 作者 field report</div>
+        <div><b>D</b>X 与观点，只取机制启发</div>
+      </div>
+      <details><summary>这份报告没有声称什么？</summary><ul>
+        <li>论文数字是作者报告，本机没有逐篇重跑。</li>
+        <li>GitHub 活跃不等于项目一定能跑，更不等于结论正确。</li>
+        <li>厂商与 X 内容按较低证据级别使用，不把个人数字外推。</li>
+        <li>近半年材料很多仍是预印本，结论要随复现继续更新。</li>
+      </ul></details>
+    </section>
+
+    <div class="final-answer">
+      <small>一句话答案</small>
+      <p>真正的自我改进，是下次遇到新问题，也做得更好。</p>
+    </div>
+
+    <footer>
+      <div>基于 2026-08-26 完整调研。这里用了积木故事简化概念；证据、论文与边界请看完整版本。</div>
+      <div class="footer-links">
+        <a href="agent-self-improvement.html">打开完整视觉版</a>
+        <a href="/my-blog/notes/agent-self-improvement-2026/">打开 Markdown 报告</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const messages = [
+        '机器人先试着完成任务。',
+        '它找出：桥为什么会塌？',
+        '它只写下一条短短的、能再用的诀窍。',
+        '外部老师拿出机器人从没见过的新题。',
+        '新题也做得更好，才升级；否则退回旧版本。'
+      ];
+      const steps = [...document.querySelectorAll('.loop-step')];
+      const track = document.getElementById('loopTrack');
+      const speech = document.getElementById('loopSpeech');
+      const button = document.getElementById('nextStep');
+      let active = 0;
+
+      function paint() {
+        steps.forEach((step, index) => {
+          step.classList.toggle('is-active', index === active);
+          step.classList.toggle('is-done', index < active);
+        });
+        speech.textContent = messages[active];
+        button.textContent = active === steps.length - 1 ? '再来一轮' : '下一步';
+        steps[active].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+
+      button.addEventListener('click', () => {
+        active = active === steps.length - 1 ? 0 : active + 1;
+        paint();
+      });
+
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem('asi-eli5-theme', next);
+      });
+    })();
+  </script>
+</body>
+</html>

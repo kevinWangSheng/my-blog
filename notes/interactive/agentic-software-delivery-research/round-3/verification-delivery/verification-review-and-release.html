@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round 3 — Verification, review, PR preparation, merge and release authority</title>
+<style>
+:root{color-scheme:light dark}body{margin:0;background:#faf9f6;color:#1c1b19;font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",system-ui,sans-serif}main{max-width:820px;margin:0 auto;padding:40px 20px 80px}a{color:#c2410c}h1,h2,h3{line-height:1.3}h2{margin-top:2.2em;padding-bottom:.3em;border-bottom:1px solid #e7e5e4}pre{background:#f5f5f4;padding:12px 14px;border-radius:8px;overflow:auto;font-size:13px}code{font-size:.9em}table{border-collapse:collapse;display:block;overflow-x:auto;font-size:14px}th,td{border:1px solid #e7e5e4;padding:6px 10px;vertical-align:top}blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid #d6d3d1;color:#57534e}img{max-width:100%}.back{font:13px ui-monospace,monospace;color:#78716c;text-decoration:none}@media (prefers-color-scheme:dark){body{background:#1a1918;color:#e7e5e4}a{color:#fb923c}pre{background:#292524}th,td,h2{border-color:#44403c}blockquote{border-color:#57534e;color:#a8a29e}}
+</style>
+</head>
+<body><main>
+<a class="back" href="/my-blog/notes/">← 返回技术笔记库</a>
+<h1 id="round-3--verification-review-pr-preparation-merge-and-release-authority">Round 3 — Verification, review, PR preparation, merge and release authority</h1>
+<p><strong>Status:</strong> node study; current as of 2026-10-05<br>
+<strong>Input:</strong> Round 1 workflow families and evidence rules; Round 2 control-plane and lifecycle maps.<br>
+<strong>Scope:</strong> tests/evals, external runtime/UI/API validation, agent review, PR/MR preparation, merge authority, release gates, rollback claims and evidence capture.<br>
+<strong>Boundary:</strong> descriptive comparison only. This note does not select or recommend a future environment.</p>
+<p>Evidence labels are the project labels: <strong>F</strong> direct fact, <strong>C</strong> named case observation, <strong>X</strong> cross-case pattern, <strong>R</strong> reasoned inference, <strong>H</strong> hypothesis, <strong>U</strong> unknown/insufficient evidence. Deployment states are <strong>D0</strong> concept, <strong>D1</strong> demo/prototype, <strong>D2</strong> pilot/internal trial, <strong>D3</strong> sustained production practice, and <strong>D4</strong> independently corroborated production evidence.</p>
+<h2 id="main-findings">Main findings</h2>
+<ol>
+<li><strong>The public workflows automate evidence production more often than evidence acceptance.</strong> Running tests, linters, scanners, trace graders, browser/UI checks, CI repair and PR updates are repeatedly documented. Deciding that a test suite is an adequate oracle, accepting residual risk, merging protected code, releasing to production and rolling back remain human or policy gates in the disclosed workflows. (X, D1–D3; efficacy and prevalence U.)</li>
+<li><strong>“Agent review” has several non-equivalent meanings.</strong> It can be a pre-PR self-review, an agent responding to human review comments, a separate review agent, or a policy/check that blocks a merge. A second model prompt is not demonstrated independence; public sources rarely report reviewer agreement, false negatives, or defect escape. (F/C; X for mechanism variety; U for independence.)</li>
+<li><strong>A green check is a typed signal, not a proof of correctness.</strong> GitHub status checks can be required, but a skipped check reports success and a check can be manually set by a writer with repository API access. Code scanning may be required, but only findings in changed lines appear in pull-request context. (F; <a href="https://docs.github.com/en/pull-requests/reference/status-checks">GitHub status checks</a>, <a href="https://docs.github.com/en/code-security/concepts/code-scanning/code-scanning-alerts">code scanning alerts</a>, accessed 2026-10-05.)</li>
+<li><strong>Merge and release authority are separate transitions.</strong> Branch protection can require reviews, code-owner approval, status checks, conversation resolution and deployment success. Environment protection can withhold secrets until reviewers, timers or custom rules pass. An agent updating a PR, enabling auto-merge or preparing a deployment is therefore not evidence that it can authorize production. (F, R.)</li>
+<li><strong>Staged rollout is the strongest disclosed pattern for broad changes.</strong> Sourcegraph Agentic Batch Changes plans scope, tests a canary, publishes drafts, pauses at checkpoints and reacts to CI/conflicts; its docs explicitly retain merge authority on the code host and state that conversation pauses are agent instructions rather than server-enforced approval gates. (F/C, D1–D2 capability/early beta; outcome generalization U.)</li>
+<li><strong>The strongest quantitative evidence remains case-specific and self-reported.</strong> OpenAI reports roughly 1,500 merged PRs in a five-month internal experiment; Sourcegraph reports nearly 1,000 Agentic Batch Changes changesets merged during beta and older Batch Changes customers merging hundreds of thousands of changesets. These establish reported scale, not a denominator-based quality or causal productivity effect. METR’s randomized study (16 experienced developers, 246 tasks, early-2025 tools) found a 19% slowdown for that population, a relevant negative counterexample but not a current factory estimate. (F/C, D2–D3; D4 absent for these claims.)</li>
+</ol>
+<h2 id="what-is-actually-automated">What is actually automated</h2>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Repeatedly documented automation</th>
+<th>Authority still visible outside the agent</th>
+<th>Evidence state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test/eval setup</td>
+<td>Run repository tests/linters; add tests; collect CI; grade traces against criteria; compare workflow revisions</td>
+<td>Choosing independent oracles, test adequacy, flaky-test policy, risk threshold</td>
+<td>F/C; X for capability pattern; quality impact U</td>
+</tr>
+<tr>
+<td>External validation</td>
+<td>Browser/UI or E2E checks, security/code scans, deployment checks, runtime health predicates</td>
+<td>Deciding whether the environment represents production and whether a signal is sufficient</td>
+<td>F/C; production prevalence U</td>
+</tr>
+<tr>
+<td>Agent review</td>
+<td>Self-review before PR, review-comment response, CI-failure diagnosis, proposed fixes, security-review suggestions</td>
+<td>Human architecture/security/privacy judgment and acceptance of residual risk</td>
+<td>F/C; reviewer independence and catch rate U</td>
+</tr>
+<tr>
+<td>PR/MR preparation</td>
+<td>Create draft/ready PR, update branch, rebase/resolve conflicts, attach checks and summaries</td>
+<td>Code-owner review, required approvals, branch rules, merge-queue policy</td>
+<td>F/C; merge authority generally policy-controlled</td>
+</tr>
+<tr>
+<td>Merge</td>
+<td>Conditional auto-merge once configured reviews/checks/deployments pass</td>
+<td>Protected branch rules, stale approval behavior, bypass permissions</td>
+<td>F; autonomous-merge prevalence U</td>
+</tr>
+<tr>
+<td>Release/deploy</td>
+<td>Trigger pipeline, stage/canary, evaluate custom protection rule, withhold secrets until gate</td>
+<td>Environment reviewers, change windows, health/rollback decision, incident command</td>
+<td>F/C; autonomous release/rollback outcomes U</td>
+</tr>
+<tr>
+<td>Evidence capture</td>
+<td>Trace/logs, check annotations, PR timeline, deployment history, audit events, durable workflow history</td>
+<td>Cross-system correlation, retention, tamper resistance, whether teams actually audit</td>
+<td>F; audit completeness U</td>
+</tr>
+</tbody>
+</table>
+<p>The recurring pattern is <strong>automated preparation and observation, policy-mediated state transitions</strong>. This is an analytical cross-case pattern, not a measured prevalence claim. (X/R.)</p>
+<h2 id="validation-and-evaluation-mechanisms">Validation and evaluation mechanisms</h2>
+<h3 id="repository-checks-and-ci-signals">Repository checks and CI signals</h3>
+<p>GitHub documents status checks from CI, tests, code scanning or deployment systems. Required checks must pass before a protected branch can merge, but skipped checks are reported as <code>Success</code>; checks can be created through APIs by actors with write permissions. GitHub retains checks data for 400 days, then archives and later deletes it. (F, platform capability; D1/E2.) These are concrete failure modes for evidence interpretation: a workflow can appear green because a job was skipped, because a check was attached to the wrong commit, or because a writer could set a status. The docs do not report false-pass rates or how organizations audit these paths. (U.)</p>
+<p>GitHub code scanning maps alerts to pull requests when the relevant lines are in the diff; depending on branch rules, the scan can be required for merge. This gives a typed security signal and merge gate, but not full-repository proof or absence of logic flaws. (F/R.)</p>
+<h3 id="trace-and-workflow-evaluation">Trace and workflow evaluation</h3>
+<p>OpenAI’s agent-evals documentation (accessed 2026-10-05) separates three surfaces: inspect traces while debugging, apply structured graders to traces, and move to repeatable datasets/eval runs for regression and prompt/workflow comparison (<a href="https://developers.openai.com/api/docs/guides/agent-evals">Evaluate agent workflows</a>, <a href="https://developers.openai.com/api/docs/guides/trace-grading">Trace grading</a>). Trace records include model calls, tool calls, guardrails and handoffs; graders can score tool choice, handoff timing, instruction adherence and safety behavior. (F, D1/E2.) This establishes a mechanism for evaluating agent behavior beyond final text, not a software-delivery outcome or independent oracle. (R/U.)</p>
+<p>The OpenAI cookbook example uses a manually reviewed dataset, model graders and a stated 0.7 summary threshold; it demonstrates an evaluation workflow, not a production software-factory denominator (<a href="https://developers.openai.com/cookbook/examples/agentkit/agentkit_walkthrough">AgentKit walkthrough</a>, accessed 2026-10-05). (F, D1.)</p>
+<h3 id="runtimeuiapi-validation">Runtime/UI/API validation</h3>
+<p>Public product cases expose several forms of external validation:</p>
+<ul>
+<li>GitHub Copilot coding agent runs tests and linters in its cloud development environment and can be asked from a PR comment to fix failing Actions or address review comments; GitHub Mobile now starts a fix task from a failed check and returns the result for human inspection before merge (<a href="https://github.blog/changelog/2026-03-24-ask-copilot-to-make-changes-to-any-pull-request">PR changes</a>, 2026-03-24; <a href="https://github.blog/changelog/2026-07-23-github-mobile-fix-failing-actions-checks-with-copilot-cloud-agent">Mobile fix</a>, 2026-07-23). (F/C, D2 capability/early adoption.)</li>
+<li>Sourcegraph Agentic Batch Changes monitors CI and conflicts, iterates changesets, and supports a one-repository canary before fan-out. It can read live checks and branch state before asking for help; the September 2026 changelog also records fixes for attempt-limit notifications, locked workspaces and insufficient PR-read permissions (<a href="https://sourcegraph.com/docs/agentic-batch-changes">docs</a>, <a href="https://sourcegraph.com/changelog/2026-09-21">September 21 updates</a>). (F/C, D1–D2.)</li>
+<li>Uber’s software-factory account describes dedicated agents for code review, CI repair, E2E/visual validation, alerts and maintenance. It is a named internal practice report, but public metrics do not provide per-agent precision/recall, escaped defects, denominator or independent audit. (C, D2–D3 self-report; <a href="https://www.uber.com/gb/en/blog/efficient-software-factory/">Uber Software Factory</a>, 2026-08-27.)</li>
+<li>OpenAI’s harness account states that tests, custom linters, observability and review feedback are encoded in the repository; humans steer while agents execute. It reports daily internal users, external alpha testers, roughly 1,500 merged PRs over five months and approximately one million lines generated, but says long-term architectural coherence and how to encode human judgment remain unresolved. (C, D2–D3 self-report; <a href="https://openai.com/index/harness-engineering/">Harness engineering</a>, 2026-02-11.)</li>
+</ul>
+<p>“External validation” therefore ranges from a deterministic test command to a browser run or production health predicate. The evidence does not justify treating all green signals as equivalent. (R.)</p>
+<h2 id="review-and-pr-preparation-by-workflow-family">Review and PR preparation by workflow family</h2>
+<table>
+<thead>
+<tr>
+<th>Round-1 family or substrate</th>
+<th>Review/PR behavior visible</th>
+<th>Merge/release boundary</th>
+<th>What remains unknown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A Interactive task-to-change</td>
+<td>Agent runs local checks and prepares a diff/PR while a human steers and reviews</td>
+<td>Normal repository process</td>
+<td>Review time, defect escape, whether human re-runs tests independently</td>
+</tr>
+<tr>
+<td>B Async issue-to-PR</td>
+<td>Remote agent returns a PR; Copilot/Jules can update existing work and respond to CI/review comments</td>
+<td>Human review and code-host policy</td>
+<td>Clarification rate, environment fidelity, auto-merge rate</td>
+</tr>
+<tr>
+<td>C Ticket/control-plane orchestrator</td>
+<td>Persistent agent plans, updates artifacts/PRs and can restart; humans inspect results</td>
+<td>Repo/deploy policy external to ticket agent</td>
+<td>Whether ticket state remains authoritative after PR/deploy divergence</td>
+</tr>
+<tr>
+<td>D Agent-first repository factory</td>
+<td>Custom tests/linters/structural rules and review feedback become repository tooling; self-review and automated checks scale baseline attention</td>
+<td>Public OpenAI account leaves humans steering/risk judgment; exact merge policy undisclosed</td>
+<td>Long-term architecture, correlated review errors, active human minutes</td>
+</tr>
+<tr>
+<td>E Event-driven lifecycle factory</td>
+<td>CI failure, alert, bug or maintenance event starts diagnosis/repair/review agents</td>
+<td>Existing CI, incident and release controls</td>
+<td>Trigger noise, loops, production mutations, rollback correctness</td>
+</tr>
+<tr>
+<td>F Staged batch change</td>
+<td>Plan → canary → draft changeset → staged rollout → CI/conflict iteration → tracked merge status</td>
+<td>Docs explicitly say merge on code host/changeset view; pauses may be prompt-level rather than server-enforced</td>
+<td>Canary representativeness, halted-rollout rate, merged/attempted denominator</td>
+</tr>
+<tr>
+<td>G Enabling runtime substrate</td>
+<td>Traces, handoffs, approvals and resumable runs can be evaluated; runtime can produce artifacts to an application</td>
+<td>Application-defined repository/release policy; runtime alone has no merge authority</td>
+<td>Durable side-effect deduplication, cross-system audit and production adoption</td>
+</tr>
+</tbody>
+</table>
+<h2 id="merge-and-release-gates">Merge and release gates</h2>
+<h3 id="branch-and-merge-authority">Branch and merge authority</h3>
+<p>GitHub protected branches/rulesets can require pull-request reviews, code-owner review, status checks, conversation resolution, signed commits, merge queues and successful deployments. Required approval can be dismissed or become stale after a new push; the most recent reviewable push may need approval from someone other than the pusher (<a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">About protected branches</a>, accessed 2026-10-05). (F.)</p>
+<p>GitHub auto-merge is conditional on configured policy; it does not bypass required checks or approvals. A subsequent push or changed merge base can invalidate prior evidence. (F/R.) Thus <strong>agent can update PR</strong> and <strong>agent can cause a merge once repository policy permits</strong> are separate claims. (R.)</p>
+<p>Sourcegraph’s Agentic Batch Changes docs make the boundary explicit: after reviewer approval and green CI, merge occurs on the code host or supported changeset view, and the agent cannot merge from the conversation. Its configuration docs state that code-host branch protection, required checks and review rules remain unchanged; only the batch-change owner can approve actions/publish. (F, D1–D2.)</p>
+<h3 id="release-gates-and-deployment-evidence">Release gates and deployment evidence</h3>
+<p>GitHub Actions environments support required reviewers, wait timers, branch/tag restrictions and custom protection rules. Jobs cannot access environment secrets until protection passes; self-review can be disabled and up to six reviewers/teams can be configured (<a href="https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments">Deployments and environments</a>, accessed 2026-10-05). (F.) Custom rules can consult health metrics, security scans or ticket systems, but documentation does not establish that the predicate was evaluated against the artifact actually deployed or that rollback succeeded. (U.)</p>
+<p>The Round 2 control-plane note correctly separates branch merge, deployment eligibility, secret release and external health approval. This node study adds that each transition has a different evidence object: PR checks and approvals, deployment job/environment record, artifact digest/configuration and runtime health window. Collapsing them into a single “passed CI” label loses authority and provenance. (R.)</p>
+<h3 id="rollback-versus-recovery">Rollback versus recovery</h3>
+<p>Resuming a failed agent run or retrying a CI job is not a rollback. Public runtime documentation describes snapshots/checkpoints and durable history; release platforms describe deployment history and gates. These are different mechanisms. A case must provide a concrete revert/roll-forward or traffic-shift record before “rollback” can be claimed. (R/U.) No public source reviewed here supplies a denominator for rollback success or time to restore in an agent-driven release workflow. (U.)</p>
+<h2 id="metrics-and-denominators">Metrics and denominators</h2>
+<table>
+<thead>
+<tr>
+<th>Source / date</th>
+<th>Reported metric</th>
+<th>Denominator/comparator</th>
+<th>Evidence interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenAI Harness engineering, 2026-02-11</td>
+<td>~1,500 merged PRs over five months; ~1M lines; estimated ~1/10 handwritten time</td>
+<td>No task-level baseline, acceptance rate, defects, review minutes or control group; internal team and alpha users</td>
+<td>C, D2–D3; scale/operation claim, not causal efficacy or quality proof</td>
+</tr>
+<tr>
+<td>Sourcegraph Agentic Batch Changes launch, 2026-09-14</td>
+<td>Nearly 1,000 changesets created by Agentic Batch Changes merged in beta; classic Batch Changes customers merged hundreds of thousands, largest single change >2,200 changesets</td>
+<td>Attempts, rejected/closed changesets, defects, reviewer time and repository count for the beta are not disclosed</td>
+<td>C, D2; merged-outcome count, useful scale evidence but incomplete denominator</td>
+</tr>
+<tr>
+<td>GitLab governance article, 2026-07-31</td>
+<td>Survey: >1,500 developers/technology leaders; 73% concerned about long-term maintainability; 86% agree unguided AI can compound technical debt</td>
+<td>Survey population and question wording are disclosed in article; no causal link to a review/release mechanism</td>
+<td>F/C, observational governance evidence, not workflow efficacy</td>
+</tr>
+<tr>
+<td>METR randomized study, Jul 2025 (tools Feb–Jun 2025)</td>
+<td>16 experienced open-source developers, 246 tasks; AI-enabled condition 19% slower</td>
+<td>Randomized task-level comparison for a specific tool vintage/population; not a 2026 factory or review gate</td>
+<td>F, stronger causal counterevidence for its scope; external validity limited</td>
+</tr>
+<tr>
+<td>METR 2026 update, Feb–May 2026</td>
+<td>Follow-up experiment affected by AI adoption selection/task substitution; survey of 349 technical workers reports self-reported value uplift</td>
+<td>Not comparable to the 2025 RCT; self-report and concurrent-agent timing are difficult to interpret</td>
+<td>F/C, current measurement caveat; not deployment evidence</td>
+</tr>
+<tr>
+<td>GitHub checks docs, accessed 2026-10-05</td>
+<td>Check data retained 400 days, then archived/deleted after 10 days; skipped checks report success</td>
+<td>Platform retention/semantics, no observed false-pass rate</td>
+<td>F, operational evidence-capture boundary</td>
+</tr>
+</tbody>
+</table>
+<p>Metrics repeatedly absent from public agent-factory reports are: PRs attempted versus merged, review rejection/defect catch rate, escaped defects after agent approval, time and retries per accepted change, human active minutes, flaky-check rate, percentage of release gates requiring intervention, rollback rate/time to restore, and cost per accepted outcome. (U.)</p>
+<h2 id="failure-modes-and-counterevidence">Failure modes and counterevidence</h2>
+<ol>
+<li><strong>Skipped or stale evidence:</strong> skipped GitHub jobs can report success; new commits or merge-base changes can dismiss/revoke old approvals. (F.)</li>
+<li><strong>Wrong commit/artifact:</strong> checks may run on a different commit than the one deployed; public docs expose the need for current status but do not prove cross-system artifact binding. (R/U.)</li>
+<li><strong>Agent self-review correlation:</strong> self-review and code-generation share model/context, so apparent two-step review may reproduce the same blind spot. No public rates found for independent catch or disagreement. (H/U.)</li>
+<li><strong>Prompt-level approval illusion:</strong> Sourcegraph documents pauses that are instructions, not server-enforced gates. A user may authorize publication broadly while the agent’s conversational state changes; capability is not policy enforcement. (F/R.)</li>
+<li><strong>Over-broad credentials:</strong> Agentic Batch Changes acts with the user’s repository permissions and configured publish credential; GitHub Apps and CI tokens can have write scopes. Least-privilege operation and real revocation behavior are not established by product docs. (F/U.)</li>
+<li><strong>Canary misrepresentation:</strong> one repository or project may not represent all dependency, test, owner or runtime variants in a staged batch rollout. Public docs do not give halted-rollout or escaped-defect rates. (R/U.)</li>
+<li><strong>Flaky/insufficient tests:</strong> green tests can be weak, flaky or coupled to implementation; passing checks do not prove product behavior. DORA’s 2025 observational report links AI adoption with throughput/product-performance gains alongside lower delivery stability; METR’s 2025 randomized study found a slowdown in its task population, while its 2026 update warns that selection effects make current speed estimates difficult to interpret. (F; counterevidence.)</li>
+<li><strong>Release/recovery conflation:</strong> a retry or resumed workflow can duplicate an external side effect; deployment history does not prove rollback. Durable execution documentation establishes state recovery, not idempotent production mutation. (R/U.)</li>
+<li><strong>Audit fragmentation:</strong> PR, CI, deployment, trace and incident records can live in separate systems with different identities and retention. Public docs establish that each record exists, not that teams correlate them for every agent run. (F/U.)</li>
+<li><strong>Selection and survivorship bias:</strong> OpenAI, Uber, GitHub, Sourcegraph and GitLab publish successful or capability-focused narratives; failed pilots, rejected PRs and incidents are under-observed. (R/U.)</li>
+</ol>
+<h2 id="what-is-proposal-versus-operation">What is proposal versus operation</h2>
+<table>
+<thead>
+<tr>
+<th>Claim type</th>
+<th>Evidence that would support it</th>
+<th>Current status in reviewed material</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent can run tests/lint and create/update a PR</td>
+<td>Product docs, reproducible demo or code path</td>
+<td><strong>F</strong> for GitHub Copilot/Jules/Sourcegraph mechanisms; D1–D2 capability/early practice</td>
+</tr>
+<tr>
+<td>Agent can repair CI or address review comments</td>
+<td>Documented trigger + resulting branch update</td>
+<td><strong>F/C</strong> for GitHub Copilot and Sourcegraph; outcome quality U</td>
+</tr>
+<tr>
+<td>Agent review catches defects missed by humans</td>
+<td>Paired review protocol, labeled defects and denominator</td>
+<td><strong>U</strong>; no independent rate found</td>
+</tr>
+<tr>
+<td>Agent can autonomously merge protected code</td>
+<td>Branch rules, identity, approval and merge audit records</td>
+<td><strong>F</strong> that platforms support conditional auto-merge; <strong>U</strong> for agent prevalence and quality</td>
+</tr>
+<tr>
+<td>Agent can autonomously deploy and roll back production</td>
+<td>Artifact-bound deployment logs, health predicate, rollback records and incident denominator</td>
+<td><strong>U</strong> in reviewed current cases; “deployed” narratives do not specify authority</td>
+</tr>
+<tr>
+<td>Agent factory improves delivery outcomes</td>
+<td>Baseline, exposure, task mix, accepted outcomes, defects, human time and independent comparison</td>
+<td><strong>U/H</strong>; self-reported counts are not sufficient</td>
+</tr>
+</tbody>
+</table>
+<h2 id="unknowns-carried-forward">Unknowns carried forward</h2>
+<ul>
+<li>How many agent-authored PRs are auto-merged after policy gates, versus merely prepared for humans.</li>
+<li>Whether agent review is independent in model, context, tool access and incentive, and its false-negative/false-positive rates.</li>
+<li>Whether tests and runtime/UI checks are generated or selected by the same agent that wrote the code, and how often an independent oracle disagrees.</li>
+<li>How teams bind exact commit, artifact digest, configuration, deployment environment and health window across CI and release records.</li>
+<li>Human active minutes and queue age for review, gate approvals, CI repair and exception handling.</li>
+<li>Escaped-defect, rollback, incident and time-to-restore denominators for agent-driven releases.</li>
+<li>Whether staged canaries predict failure across heterogeneous repositories and whether partial rollouts leave durable repair debt.</li>
+<li>How often prompt-level pauses are bypassed, ignored or misinterpreted compared with server-enforced approvals.</li>
+<li>Whether trace/check/audit retention is sufficient for a long-running workflow and can be correlated across delegated human and agent identities.</li>
+<li>How model/tool/rule updates alter review reliability and release-gate behavior over a 90-day/6-month window.</li>
+</ul>
+<h2 id="round-3-carry-forward">Round-3 carry-forward</h2>
+<p>The local-node evidence supports a narrower statement than “agents can safely merge and release.” Current public cases repeatedly automate <strong>validation execution, review preparation, PR maintenance, staged rollout mechanics and evidence collection</strong>. They generally retain <strong>risk acceptance, protected-branch authority, production release, rollback and incident command</strong> as human or policy-controlled transitions. Sourcegraph’s staged batch flow and GitHub’s branch/environment rules make the separation explicit; OpenAI/Uber case reports show the operational ambition but disclose insufficient denominators for efficacy. (X/R; D1–D3, no D4 for autonomous end-to-end release.)</p>
+<p>The next research pass should seek independent or inspectable evidence for the missing transitions: actual agent-identity merge logs, release artifacts tied to checks, review defect labels, rollback/postmortem records and human-time denominators. Those are evidence gaps, not recommendations about what the target system should be.</p>
+<h2 id="source-register-all-accessed-2026-10-05">Source register (all accessed 2026-10-05)</h2>
+<ul>
+<li>OpenAI, <em>Harness engineering: leveraging Codex in an agent-first world</em>, 2026-02-11 — <a href="https://openai.com/index/harness-engineering/">https://openai.com/index/harness-engineering/</a></li>
+<li>OpenAI, <em>Evaluate agent workflows</em> — <a href="https://developers.openai.com/api/docs/guides/agent-evals">https://developers.openai.com/api/docs/guides/agent-evals</a></li>
+<li>OpenAI, <em>Trace grading</em> — <a href="https://developers.openai.com/api/docs/guides/trace-grading">https://developers.openai.com/api/docs/guides/trace-grading</a></li>
+<li>OpenAI Cookbook, <em>AgentKit walkthrough</em> — <a href="https://developers.openai.com/cookbook/examples/agentkit/agentkit_walkthrough">https://developers.openai.com/cookbook/examples/agentkit/agentkit_walkthrough</a></li>
+<li>GitHub, <em>Ask @copilot to make changes to any pull request</em>, 2026-03-24 — <a href="https://github.blog/changelog/2026-03-24-ask-copilot-to-make-changes-to-any-pull-request/">https://github.blog/changelog/2026-03-24-ask-copilot-to-make-changes-to-any-pull-request/</a></li>
+<li>GitHub, <em>Fix failing Actions checks with Copilot cloud agent</em>, 2026-07-23 — <a href="https://github.blog/changelog/2026-07-23-github-mobile-fix-failing-actions-checks-with-copilot-cloud-agent/">https://github.blog/changelog/2026-07-23-github-mobile-fix-failing-actions-checks-with-copilot-cloud-agent/</a></li>
+<li>GitHub Docs, <em>Status checks</em> — <a href="https://docs.github.com/en/pull-requests/reference/status-checks">https://docs.github.com/en/pull-requests/reference/status-checks</a></li>
+<li>GitHub Docs, <em>About protected branches</em> — <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches</a></li>
+<li>GitHub Docs, <em>Deployments and environments</em> — <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments">https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments</a></li>
+<li>GitHub Docs, <em>Code scanning alerts</em> — <a href="https://docs.github.com/en/code-security/concepts/code-scanning/code-scanning-alerts">https://docs.github.com/en/code-security/concepts/code-scanning/code-scanning-alerts</a></li>
+<li>Sourcegraph, <em>Agentic Batch Changes</em> — <a href="https://sourcegraph.com/docs/agentic-batch-changes">https://sourcegraph.com/docs/agentic-batch-changes</a></li>
+<li>Sourcegraph, <em>Agentic Batch Changes configuration</em> — <a href="https://sourcegraph.com/docs/agentic-batch-changes/configuration">https://sourcegraph.com/docs/agentic-batch-changes/configuration</a></li>
+<li>Sourcegraph, <em>September 21st updates</em>, 2026-09-21 — <a href="https://sourcegraph.com/changelog/2026-09-21">https://sourcegraph.com/changelog/2026-09-21</a></li>
+<li>Sourcegraph, <em>Introducing Agentic Batch Changes</em>, 2026-09-14 — <a href="https://sourcegraph.com/blog/introducing-agentic-batch-changes">https://sourcegraph.com/blog/introducing-agentic-batch-changes</a></li>
+<li>Uber, <em>Running a Software Factory Efficiently at Uber Scale</em>, 2026-08-27 — <a href="https://www.uber.com/gb/en/blog/efficient-software-factory/">https://www.uber.com/gb/en/blog/efficient-software-factory/</a></li>
+<li>GitLab, <em>How to govern agentic AI, MCPs, and AI code assistants</em>, 2026-07-31 — <a href="https://about.gitlab.com/blog/govern-agentic-ai-mcps-code-assistants/">https://about.gitlab.com/blog/govern-agentic-ai-mcps-code-assistants/</a></li>
+<li>METR, <em>Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity</em>, 2025-07 — <a href="https://metr.org/Early_2025_AI_Experienced_OS_Devs_Study-paper.pdf">https://metr.org/Early_2025_AI_Experienced_OS_Devs_Study-paper.pdf</a></li>
+<li>DORA, <em>DORA Research 2025</em> — <a href="https://dora.dev/research/2025/dora-report/">https://dora.dev/research/2025/dora-report/</a></li>
+</ul>
+</main></body>
+</html>

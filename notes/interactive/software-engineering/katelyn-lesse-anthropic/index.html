@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anthropic 2026 软件工程全景实录 · Katelyn Lesse 深度访谈图解</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --bg-warm: #f3ede3;
+      --surface: #ffffff;
+      --surface-tint: #fcfaf6;
+      --ink: #1a1816;
+      --ink-2: #3d3833;
+      --muted: #766e66;
+      --border: #e6dfd5;
+      --border-strong: #d3c9bc;
+
+      --clay: #c4512d;
+      --clay-deep: #9c3b1d;
+      --clay-soft: #fdf0eb;
+      --slate: #264653;
+      --slate-soft: #edf4f6;
+      --moss: #22664a;
+      --moss-soft: #ebf7f1;
+      --ochre: #a86c16;
+      --ochre-soft: #fcf5e6;
+      --plum: #6d3b6e;
+      --plum-soft: #f7eff7;
+
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow-xs: 0 1px 2px rgba(26, 24, 22, 0.04);
+      --shadow-md: 0 10px 30px rgba(26, 24, 22, 0.06);
+
+      --font-serif: "Newsreader", "Noto Serif SC", "Songti SC", Georgia, serif;
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      line-height: 1.78;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle archival paper texture */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.25;
+      background-image: radial-gradient(rgba(120, 100, 80, 0.12) 0.5px, transparent 0.5px);
+      background-size: 18px 18px;
+    }
+
+    #progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px; width: 0%;
+      background: linear-gradient(90deg, var(--clay), var(--ochre), var(--slate));
+      z-index: 999;
+      transition: width 0.08s linear;
+    }
+
+    /* Layout */
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 36px;
+      padding: 28px 28px 96px;
+      align-items: start;
+    }
+
+    /* Sidebar */
+    .rail {
+      position: sticky;
+      top: 24px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      box-shadow: var(--shadow-xs);
+    }
+    .rail-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--clay);
+      text-decoration: none;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: var(--clay-soft);
+      margin-bottom: 14px;
+      transition: background 0.15s;
+    }
+    .rail-back:hover { background: #f9dfd4; }
+    .rail-kicker {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 14px 0 8px 8px;
+    }
+    .toc {
+      list-style: none;
+      margin: 0; padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .toc a {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      color: var(--ink-2);
+      text-decoration: none;
+      font-size: 13px;
+      line-height: 1.38;
+      transition: all 0.15s ease;
+    }
+    .toc a:hover { background: var(--bg-warm); color: var(--ink); }
+    .toc a.active {
+      background: var(--clay-soft);
+      color: var(--clay-deep);
+      font-weight: 600;
+    }
+    .toc-n {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      min-width: 22px;
+    }
+    .toc a.active .toc-n { color: var(--clay); }
+    .rail-sep { height: 1px; background: var(--border); margin: 14px 6px; }
+    .rail-meta {
+      padding: 0 8px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .rail-meta a { color: var(--slate); text-decoration: none; font-weight: 500; }
+    .rail-meta a:hover { text-decoration: underline; }
+
+    /* Main article */
+    .main { min-width: 0; }
+
+    /* Hero Masthead */
+    .masthead {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 40px 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp 0.55s ease both;
+    }
+    .masthead::after {
+      content: "";
+      position: absolute;
+      top: 0; right: 0;
+      width: 260px; height: 260px;
+      background: radial-gradient(circle at top right, rgba(196, 81, 45, 0.09), transparent 70%);
+      pointer-events: none;
+    }
+    .eyebrow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+    .pill-clay { background: var(--clay-soft); color: var(--clay-deep); }
+    .pill-slate { background: var(--slate-soft); color: var(--slate); }
+    .pill-moss { background: var(--moss-soft); color: var(--moss); }
+    .pill-ochre { background: var(--ochre-soft); color: var(--ochre); }
+
+    .masthead h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 3.1vw, 38px);
+      line-height: 1.22;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--ink);
+    }
+    .masthead-sub {
+      font-size: 16px;
+      color: var(--ink-2);
+      margin: 0 0 22px;
+      max-width: 780px;
+    }
+
+    /* Core thesis callout inside hero */
+    .thesis-box {
+      background: linear-gradient(135deg, #fdf7f2 0%, #f6f9fa 100%);
+      border-left: 4px solid var(--clay);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+    }
+    .thesis-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--clay);
+      margin-bottom: 5px;
+    }
+    .thesis-box p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink);
+      line-height: 1.7;
+    }
+
+    /* KPI Metrics Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--surface-tint);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 15px;
+    }
+    .kpi-val {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--clay-deep);
+      line-height: 1.15;
+    }
+    .kpi-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .meta-bar a { color: var(--slate); font-weight: 600; text-decoration: none; }
+    .meta-bar a:hover { text-decoration: underline; }
+
+    /* Jump / Delta Card */
+    .delta-card {
+      background: var(--surface);
+      border: 1.5px solid #bfe3d2;
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-xs);
+    }
+    .delta-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .delta-head h2 {
+      margin: 0;
+      font-size: 16.5px;
+      color: var(--moss);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .delta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .delta-item {
+      background: var(--moss-soft);
+      border: 1px solid #cce9da;
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .delta-item:hover { transform: translateY(-1px); border-color: var(--moss); }
+    .delta-item.echo { background: var(--surface-tint); border-color: var(--border); }
+    .delta-item strong { display: block; font-size: 13.5px; color: var(--ink); margin-bottom: 3px; }
+    .delta-item span { font-size: 12.5px; color: var(--ink-2); line-height: 1.5; display: block; }
+
+    /* Content Section */
+    section.chapter {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 38px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-xs);
+    }
+    .ch-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ch-kicker {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--clay);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 4px;
+    }
+    section.chapter h2 {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      line-height: 1.28;
+      margin: 0;
+      color: var(--ink);
+    }
+    .ts-link {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--slate);
+      background: var(--slate-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .ts-link:hover { background: #dce9ed; }
+
+    h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 24px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h3 .sub-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--clay);
+      flex-shrink: 0;
+    }
+    p { margin: 0 0 13px; color: var(--ink-2); }
+    ul { margin: 0 0 14px; padding-left: 20px; color: var(--ink-2); }
+    li { margin-bottom: 7px; }
+    strong { color: var(--ink); }
+    code {
+      font-family: var(--font-mono);
+      font-size: 12.8px;
+      background: var(--bg-warm);
+      color: var(--clay-deep);
+      padding: 1.5px 6px;
+      border-radius: 5px;
+    }
+
+    /* Pull Quote */
+    .quote {
+      margin: 18px 0;
+      padding: 16px 22px;
+      background: var(--surface-tint);
+      border-left: 3.5px solid var(--slate);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+    .quote cite {
+      display: block;
+      margin-top: 6px;
+      font-family: var(--font-sans);
+      font-style: normal;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Diagram Frame */
+    .figure {
+      margin: 22px 0;
+      background: #fcfaf7;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px 18px 14px;
+      overflow-x: auto;
+    }
+    .figure-cap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .figure-cap strong {
+      font-size: 13.5px;
+      color: var(--slate);
+    }
+    .figure svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-width: 680px;
+    }
+
+    /* Comparison / Feature Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 16px 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 13px;
+      margin: 16px 0;
+    }
+    .card {
+      background: var(--surface-tint);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+    }
+    .card.clay { background: var(--clay-soft); border-color: #efc7b8; }
+    .card.moss { background: var(--moss-soft); border-color: #bfe3d2; }
+    .card.slate { background: var(--slate-soft); border-color: #c2dae0; }
+    .card.ochre { background: var(--ochre-soft); border-color: #ebd6ad; }
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .card p, .card ul { font-size: 13.8px; margin: 0; line-height: 1.62; }
+    .card ul { padding-left: 17px; }
+    .card li { margin-bottom: 4px; }
+
+    /* Interactive Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 14px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { background: var(--bg-warm); }
+    .tab-btn.active {
+      background: var(--slate);
+      color: #fff;
+      border-color: var(--slate);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.8px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 13px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-warm);
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 13px;
+    }
+    td { color: var(--ink-2); }
+    tr:hover td { background: #fcfaf6; }
+
+    /* Timeline / Chapter Index */
+    .ts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .ts-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 13px;
+      background: var(--surface-tint);
+      transition: all 0.15s;
+    }
+    .ts-item:hover { border-color: var(--clay); background: var(--clay-soft); color: var(--ink); }
+    .ts-time {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--clay);
+      min-width: 54px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 1020px) {
+      .shell { grid-template-columns: 1fr; padding: 18px 16px 64px; }
+      .rail { position: static; max-height: none; }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      .masthead, section.chapter { padding: 22px 20px; }
+      .delta-grid, .grid-2, .ts-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress"></div>
+
+  <div class="shell">
+    <!-- Left Navigation Rail -->
+    <aside class="rail">
+      <a class="rail-back" href="../index.html">← 返回 AI 软件工程活体系总图</a>
+      <div class="rail-kicker">核心结构导航</div>
+      <ul class="toc" id="toc">
+        <li><a href="#delta"><span class="toc-n">00</span>30 秒增量跳读卡</a></li>
+        <li><a href="#p1"><span class="toc-n">01</span>平台底座与 Rust 大跃进</a></li>
+        <li><a href="#p2"><span class="toc-n">02</span>影子流量与 80/20 验证法则</a></li>
+        <li><a href="#p3"><span class="toc-n">03</span>Managed Agents 第一性原理重写</a></li>
+        <li><a href="#p4"><span class="toc-n">04</span>Anthropic 内部软件工厂闭环</a></li>
+        <li><a href="#p5"><span class="toc-n">05</span>招聘、职级与晋升的重构</a></li>
+        <li><a href="#p6"><span class="toc-n">06</span>工程师身份危机与新心智模型</a></li>
+        <li><a href="#compare"><span class="toc-n">07</span>横向对照：知识库 6 大流派</a></li>
+        <li><a href="#chapters"><span class="toc-n">08</span>18 章节原片时间戳直达</a></li>
+      </ul>
+
+      <div class="rail-sep"></div>
+      <div class="rail-kicker">访谈档案</div>
+      <div class="rail-meta">
+        <div><strong>受访者</strong>：Katelyn Lesse<br/>Anthropic 平台工程负责人（前 Stripe Capital / Betterment）</div>
+        <div style="margin-top:6px;"><strong>主持人</strong>：Gergely Orosz<br/><em>The Pragmatic Engineer</em></div>
+        <div style="margin-top:6px;"><strong>日期 / 时长</strong>：2026-11-25 · 1:50:45</div>
+        <div style="margin-top:8px;">
+          <a href="https://www.youtube.com/watch?v=9oNvKMd7xJo" target="_blank" rel="noopener">▶ YouTube 原片</a> ·
+          <a href="./source/transcript.txt">逐字稿</a> ·
+          <a href="/my-blog/notes/interactive/software-engineering/katelyn-lesse-anthropic/README.html">README</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Masthead -->
+      <header class="masthead">
+        <div class="eyebrow-row">
+          <span class="pill pill-clay">前沿大厂生产平台实录</span>
+          <span class="pill pill-slate">The Pragmatic Engineer · 2026-11-25</span>
+          <span class="pill pill-moss">完整深度展开（非摘要）</span>
+        </div>
+        <h1>Anthropic 如何在 2026 年构建软件：Katelyn Lesse 深度访谈全景解析</h1>
+        <p class="masthead-sub">
+          Anthropic 平台工程负责人（掌管承载 <strong>100% Claude Token</strong> 的核心 Messages API 与 Claude Code / Desktop 基础设施）首次系统拆解：如何在无 Rust 专家的情况下 5–6 个月重写核心 API、如何用验证体系取代逐行 Code Review、如何运转内部软件工厂，以及全面取消传统算法面试后的组织重构。
+        </p>
+
+        <div class="thesis-box">
+          <div class="thesis-label">全篇核心主轴 · Core Structural Shift</div>
+          <p>
+            当代码实现成本趋近于零，软件工程的重心发生了结构性上移：<strong>不再是“手写并逐行审查代码”，而是把问题归约成「可验证（Verifiable）」、敢于按「第一性原理」推倒重写、把机械维护交给「环境常驻 Agent（Ambient Agents）」</strong>；而人类工程师的杠杆全部集中到<strong>跨团队对齐、系统归属权（Team Ownership）、底层安全与基建护栏，以及持续抬高问题野心上限</strong>。
+          </p>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi">
+            <div class="kpi-val">5–6 个月</div>
+            <div class="kpi-lbl">核心 Python 单体 API 全量重写为 Rust（无 Rust 专家起步）</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">~80% PR</div>
+            <div class="kpi-lbl">Agent 提交的迁移 PR 工程师未逐行深读，靠影子流量兜底</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">~1/3 CPU</div>
+            <div class="kpi-lbl">Managed Agents 推倒重做 V2 后，平均 CPU 消耗骤降至原方案三分之一</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">0 算法题</div>
+            <div class="kpi-lbl">产品与平台团队全面淘汰传统手写代码面试，转向 Agent 协作评估</div>
+          </div>
+        </div>
+
+        <div class="meta-bar">
+          <span>📺 原片：<a href="https://www.youtube.com/watch?v=9oNvKMd7xJo" target="_blank" rel="noopener">How Anthropic builds software in 2026 (1:50:45)</a></span>
+          <span>📄 原始逐字稿：<a href="./source/transcript.txt">source/transcript.txt（24,862 词）</a></span>
+          <span>🧭 归属位置：<a href="../index.html">software-engineering / ⑥ 前沿大厂生产平台流派</a></span>
+        </div>
+      </header>
+
+      <!-- 00: Delta Jump Card -->
+      <section id="delta" class="delta-card">
+        <div class="delta-head">
+          <h2>🟢 30 秒增量跳读卡（相对本知识库已有 7 份材料）</h2>
+          <span class="pill pill-moss">补齐「前沿大厂生产级平台」视角</span>
+        </div>
+        <div class="delta-grid">
+          <a class="delta-item" href="#p1">
+            <strong>🟢 纯新增 · 生产级核心 API「Python → Rust」全量迁移</strong>
+            <span>CPU 紧缺（超级碗流量爆发）倒逼重写；对比 Stripe 放弃 Java 的历史；75% 模型写 + 25% 反向学；跨团队双写与静态分析卡口。</span>
+          </a>
+          <a class="delta-item" href="#p2">
+            <strong>🟢 纯新增 · 零窥探隐私约束下的「影子流量」验证工程</strong>
+            <span>不能看用户 Prompt/Completion 如何做 100% 等价比对？推理前状态对齐 + 返回 Token Count 校验 + Python Front Door 兜底回退。</span>
+          </a>
+          <a class="delta-item" href="#p3">
+            <strong>🟢 纯新增 · Managed Agents 从 V1 到 V2 的第一性原理重构</strong>
+            <span>剖析“沙箱里起 Claude Code”的 4 大死穴，拆解 Durable Server + 按需沙箱 + Sidecar Vault 出站注入凭证架构（省 2/3 CPU）。</span>
+          </a>
+          <a class="delta-item" href="#p4">
+            <strong>🟢 纯新增 · Anthropic 内部软件工厂、PM 发生产与权责铁律</strong>
+            <span>Claude 分类器取代强制 Code Review、On-call 降噪拦截、环境 QA Agent、自研版本控制 Scion、PM 直接上线缓存诊断面板但仍由 Two-Pizza 团队兜底。</span>
+          </a>
+          <a class="delta-item" href="#p5">
+            <strong>🟢 纯新增 · 全面淘汰算法面试与「工期代理变量失效」</strong>
+            <span>首家公开淘汰 DSA 面试的大厂；新面试 Rubrics 的客观性难题；全员 MTS 数字职级如何告别“2 年项目=高复杂度”的旧标尺。</span>
+          </a>
+          <a class="delta-item echo" href="#p6">
+            <strong>⚪ 与前文呼应 · 身份危机、Durable Agents 与验证优先</strong>
+            <span>与 Armin（Durable Agents）、Dex（可验证背压）、Steve（人类仍是关键瓶颈）形成跨阵营实证印证，同时给出大厂组织级答案。</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Pillar 1 -->
+      <section id="p1" class="chapter">
+        <div class="ch-header">
+          <div>
+            <span class="ch-kicker">Pillar 01 · Architecture &amp; Language Economics</span>
+            <h2>平台底座与「CPU 紧缺」引爆的 Rust 大跃进</h2>
+          </div>
+          <a class="ts-link" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=424s" target="_blank" rel="noopener">▶ 07:04 – 23:40</a>
+        </div>
+
+        <h3><span class="sub-dot"></span>Claude 平台层：夹在推理芯片与全部应用之间的「心脏」</h3>
+        <p>
+          Katelyn Lesse 负责的 <strong>Claude Platform</strong> 处于 Anthropic 技术栈的正中央：最底层是跑在 GPU、TPU 及各类加速器上的<strong>模型推理层（Inference）</strong>；正上方是平台层，既提供对外开发者 API 套件，又为内部所有应用（Claude Code、Claude Desktop、Web、Mobile）提供身份认证（Auth）、CPU 集群、网络与沙箱基础设施。
+        </p>
+        <p>
+          她强调了一个引以为傲的工程事实：<strong>Claude 对外与对内输出的每一个 Token，全部流经同一个 Messages API</strong>。一次请求进入多区域、多云的 CPU 集群后，依次完成认证鉴权、Tokenization、计费（Billing）与安全护栏（Safeguards），再下发至 GPU 推理并流式返回。与她在 Stripe 经手的支付 API 截然不同的是：
+        </p>
+        <ul>
+          <li><strong>超长连接形态</strong>：单次 API 请求可以保持打开长达<strong>近 1 小时</strong>；</li>
+          <li><strong>无状态往返负载</strong>：由于对话本身无状态，每一轮模型交互都要将整段对话状态通过网络反复传输，对网关与 CPU 造成独特压力。</li>
+        </ul>
+
+        <h3><span class="sub-dot"></span>为何当年选 Python，以及为何「水平扩展神话」突然失效</h3>
+        <p>
+          三年前 Anthropic 还是纯研究机构，刚决定对外提供 API 时只有极少数工程师跨界协助，为方便与研究、推理、基建团队无缝共用原型代码，自然选用了 <strong>Python 单体应用</strong>（最初甚至只跑在单个 GCP 区域）。
+        </p>
+        <p>
+          但随着调用量指数级飙升——尤其是今年初 Anthropic 投放了<strong>超级碗（Super Bowl）广告</strong>，大批观众下载手机 App 体验，而所有 App 流量依然直击 Messages API——平台遭遇了前所未有的 <strong>CPU 紧缺（CPU Crunch）</strong>。过去工程师的共识是“垂直扩展有上限，但水平扩展只要肯花钱就近乎无限”；这是 Katelyn 职业生涯中第一次切身感受到：<strong>向云厂商要更多 CPU，变成了一场极其艰难的谈判。</strong>
+        </p>
+        <p>
+          团队先穷尽了常规优化（跨区域部署与流量路由——但跨区网络带宽很快又成瓶颈、局部效率调优），最终一位工程师提出：必须采取彻底行动，用 <strong>Rust</strong> 重写核心热路径。
+        </p>
+
+        <h3><span class="sub-dot"></span>语言选型的经济学反转：从「开发者体验妥协」到「模型可验证红利」</h3>
+        <p>
+          访谈中穿插了三条极具对比价值的真实历史线，清晰勾勒出 AI 如何改写了工程团队的语言选型公式：
+        </p>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title">Betterment（Pre-AI）<span class="pill pill-ochre">Java → Ruby</span></div>
+            <p>为建面向用户的 Rails 应用层，全员投入海量工时啃 Michael Hartl 教程做集中培训，靠高昂的前期学习投资换取长期开发效率。</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Stripe V2 API（Pre-AI）<span class="pill pill-clay">Java 写一半被迫放弃</span></div>
+            <p>为追求高性能曾尝试用 Java 写 V2 新服务，写到一半被迫叫停退回 Ruby——因为人力在不熟悉语言上的重写成本高达<strong>数年</strong>，性能收益抵不过工期。</p>
+          </div>
+          <div class="card moss">
+            <div class="card-title">Anthropic 2026<span class="pill pill-moss">Python → Go → Rust</span></div>
+            <p>去年先选 Go 折中性能与手写体验；今年模型足够强，团队<strong>几乎没有资深 Rust 专家</strong>也敢直奔性能天花板 Rust——语法与 Borrow Checker 交给模型啃。</p>
+          </div>
+        </div>
+
+        <div class="quote">
+          “在非确定性（AI 生成）的世界里，只要你能把东西变成可验证的，你就处于极佳的位置。Rust 严苛的编译期检查对人类手写是痛苦的慢循环，但当 Agent 在后台自己迭代编译时，它反而成了免费的可靠性保障——编译通过就消灭了一整类内存安全 Bug。”
+          <cite>— Katelyn Lesse · 关于 Rust 与 Agent 的天然契合（22:59）</cite>
+        </div>
+
+        <p>
+          关于“工程师到底还需不需要懂 Rust”，Katelyn 给出了极为坦诚的 <strong>75 / 25 体感比例</strong>：大约 <strong>75%</strong> 的情况下，具体语法细节交给模型写就好，不必深究；剩下的 <strong>25%</strong> 源于工程师的职业本能——想看懂系统在干什么，而 Claude 既帮你写代码，也随时充当私教反向教你理解它写的代码，团队上手 Rust 的速度远超预期。
+        </p>
+
+        <h3><span class="sub-dot"></span>5–6 个月交付的真正难点：不是写 Rust，而是「边飞边换引擎」</h3>
+        <p>
+          核心迁移小组只有几个人，耗时 <strong>5–6 个月</strong>完成。但最棘手的从来不是翻译代码，而是<strong>业务没有停下来等你</strong>：其他产品团队仍在 Python 单体上不断上线新功能。
+        </p>
+        <p>
+          项目推进到中后期，曾出现过一次典型事故：某个 Beta 功能在 Python 侧悄然转正（GA），Rust 迁移团队并不知情，结果影子流量比对突然爆发大量差异与报错。自此团队立下硬约束——<strong>通过 Lint 与静态分析强制卡口</strong>：当迁移接近尾声时，任何团队开发新特性都不能只写 Python，必须同步完成 Rust 实现；同时加速冲刺彻底关停 Python，把“双写痛苦窗口期”压到最短。
+        </p>
+      </section>
+
+      <!-- Pillar 2 -->
+      <section id="p2" class="chapter">
+        <div class="ch-header">
+          <div>
+            <span class="ch-kicker">Pillar 02 · Verification Engineering</span>
+            <h2>大跃进式影子流量验证与「80/20 信任法则」</h2>
+          </div>
+          <a class="ts-link" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=1420s" target="_blank" rel="noopener">▶ 23:40 – 31:11</a>
+        </div>
+
+        <p>
+          最初团队打算采用传统“绞杀者模式”一块块切分重写，但进度非常缓慢。一位新加入的高级工程师提出了一个大胆方案——<strong>“大跃进式（Great Leap Style）”</strong>：直接 Fork 整套核心逻辑全量用 Rust 复刻，在入口保留一个极薄的 <strong>Python Front Door</strong>，把真实流量同时送进 Python 与 Rust 跑<strong>影子流量（Shadow Traffic）</strong>，日复一日压缩两者输出差异直至趋近 0%。
+        </p>
+
+        <!-- SVG Diagram 1: Rust Rewrite & Privacy-Preserving Shadow Traffic -->
+        <div class="figure">
+          <div class="figure-cap">
+            <strong>图 1 · Anthropic 核心 API「Python → Rust」隐私安全影子验证与回退架构</strong>
+            <span>核心约束：严禁查看用户原始 Prompt / Completion 数据</span>
+          </div>
+          <svg viewBox="0 0 920 340" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans', 'PingFang SC', sans-serif">
+            <defs>
+              <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0 1 L10 5 L0 9 Z" fill="#766e66"/>
+              </marker>
+              <marker id="arr-clay" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0 1 L10 5 L0 9 Z" fill="#c4512d"/>
+              </marker>
+              <marker id="arr-moss" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0 1 L10 5 L0 9 Z" fill="#22664a"/>
+              </marker>
+            </defs>
+
+            <!-- Incoming Traffic -->
+            <rect x="14" y="102" width="136" height="104" rx="10" fill="#ffffff" stroke="#d3c9bc" stroke-width="1.5"/>
+            <text x="82" y="128" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1a1816">100% Claude 流量</text>
+            <text x="82" y="149" text-anchor="middle" font-size="11" fill="#3d3833">外部 Messages API</text>
+            <text x="82" y="167" text-anchor="middle" font-size="11" fill="#3d3833">Claude Code / Desktop</text>
+            <text x="82" y="185" text-anchor="middle" font-size="11" fill="#c4512d" font-weight="600">Mobile (超级碗峰值)</text>
+
+            <line x1="150" y1="154" x2="184" y2="154" stroke="#766e66" stroke-width="1.6" marker-end="url(#arr1)"/>
+
+            <!-- Thin Python Front Door -->
+            <rect x="190" y="88" width="128" height="132" rx="10" fill="#fcf5e6" stroke="#a86c16" stroke-width="1.6"/>
+            <text x="254" y="114" text-anchor="middle" font-size="12.5" font-weight="700" fill="#85530d">极薄入口层</text>
+            <text x="254" y="133" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1a1816">Python Front Door</text>
+            <line x1="204" y1="145" x2="304" y2="145" stroke="#e6d3ad" stroke-width="1"/>
+            <text x="254" y="164" text-anchor="middle" font-size="10.5" fill="#3d3833">① 镜像双发流量</text>
+            <text x="254" y="181" text-anchor="middle" font-size="10.5" fill="#3d3833">② 灰度切流后兜底</text>
+            <text x="254" y="198" text-anchor="middle" font-size="10.5" fill="#a86c16" font-weight="600">Rust 报错自动回退</text>
+
+            <!-- Split Arrows -->
+            <path d="M318 124 L362 84" fill="none" stroke="#766e66" stroke-width="1.6" marker-end="url(#arr1)"/>
+            <path d="M318 184 L362 224" fill="none" stroke="#c4512d" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arr-clay)"/>
+            <text x="320" y="218" font-size="10" fill="#c4512d" font-weight="600">Shadow</text>
+
+            <!-- Legacy Python Box -->
+            <rect x="368" y="34" width="214" height="92" rx="10" fill="#f3ede3" stroke="#9e9387" stroke-width="1.5"/>
+            <text x="475" y="58" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3d3833">旧系统 · Python 单体（基准真值）</text>
+            <text x="475" y="79" text-anchor="middle" font-size="11" fill="#5a524b">Auth · Tokenization · Billing · Safeguards</text>
+            <text x="475" y="99" text-anchor="middle" font-size="10.5" fill="#766e66">单线程 · 遭遇 CPU Crunch 瓶颈</text>
+
+            <!-- New Rust Box -->
+            <rect x="368" y="182" width="214" height="92" rx="10" fill="#fdf0eb" stroke="#c4512d" stroke-width="1.8"/>
+            <text x="475" y="206" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9c3b1d">新系统 · Rust 重写（Agent 主力生成）</text>
+            <text x="475" y="227" text-anchor="middle" font-size="11" fill="#3d3833">Auth · Tokenization · Billing · Safeguards</text>
+            <text x="475" y="247" text-anchor="middle" font-size="10.5" fill="#c4512d" font-weight="600">80% PR 免逐行深读 · 20% 人工深潜排错</text>
+
+            <!-- Privacy Diff Gate -->
+            <path d="M582 80 L632 134" fill="none" stroke="#766e66" stroke-width="1.6" marker-end="url(#arr1)"/>
+            <path d="M582 228 L632 174" fill="none" stroke="#c4512d" stroke-width="1.8" marker-end="url(#arr-clay)"/>
+
+            <rect x="638" y="80" width="142" height="148" rx="10" fill="#ebf7f1" stroke="#22664a" stroke-width="1.8"/>
+            <text x="709" y="104" text-anchor="middle" font-size="12.5" font-weight="700" fill="#22664a">隐私安全比对闸门</text>
+            <text x="709" y="122" text-anchor="middle" font-size="10" fill="#c4512d" font-weight="700">🚫 不可查看原始 Prompt</text>
+            <line x1="652" y1="132" x2="766" y2="132" stroke="#bfe3d2" stroke-width="1"/>
+            <text x="709" y="151" text-anchor="middle" font-size="10.8" fill="#1a1816" font-weight="600">① 推理前边界比对</text>
+            <text x="709" y="167" text-anchor="middle" font-size="10" fill="#3d3833">验证送往 GPU 前的请求状态</text>
+            <text x="709" y="189" text-anchor="middle" font-size="10.8" fill="#1a1816" font-weight="600">② 返回 Token 计数</text>
+            <text x="709" y="205" text-anchor="middle" font-size="10" fill="#3d3833">校验出站 Token Count 一致</text>
+
+            <!-- Inference Layer -->
+            <line x1="780" y1="154" x2="808" y2="154" stroke="#22664a" stroke-width="1.6" marker-end="url(#arr-moss)"/>
+            <rect x="814" y="104" width="92" height="100" rx="10" fill="#edf4f6" stroke="#264653" stroke-width="1.5"/>
+            <text x="860" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#264653">推理加速层</text>
+            <text x="860" y="158" text-anchor="middle" font-size="10.5" fill="#3d3833">GPU / TPU</text>
+            <text x="860" y="176" text-anchor="middle" font-size="10.5" fill="#3d3833">多芯片集群</text>
+
+            <!-- Feedback loop at bottom -->
+            <path d="M709 228 L709 306 L475 306 L475 280" fill="none" stroke="#22664a" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-moss)"/>
+            <rect x="492" y="292" width="206" height="24" rx="12" fill="#ffffff" stroke="#bfe3d2" stroke-width="1.2"/>
+            <text x="595" y="308" text-anchor="middle" font-size="10.5" font-weight="600" fill="#22664a">日级追踪差异率 → 压低至趋近 0%</text>
+
+            <!-- Lint note top -->
+            <rect x="368" y="4" width="214" height="22" rx="6" fill="#fcf5e6" stroke="#ebd6ad" stroke-width="1"/>
+            <text x="475" y="19" text-anchor="middle" font-size="10" font-weight="600" fill="#a86c16">后期加 Lint/静态分析：强制新特性双写</text>
+          </svg>
+        </div>
+
+        <div class="grid-2">
+          <div class="card moss">
+            <div class="card-title">关键工程巧思：零明文隐私下的等价验证</div>
+            <p>因为 Anthropic <strong>绝不查看用户 Prompt 与模型回复内容</strong>，出了差异根本无法拿明文 Debug。团队把验证切在两个合法且高信噪比的切面上：<strong>① 请求下发推理层前的全部预处理逻辑</strong>（恰好是 Auth/Billing/Tokenization/Safeguards 核心肉）；<strong>② 响应返回时的 Token 计数一致性</strong>。</p>
+          </div>
+          <div class="card clay">
+            <div class="card-title">80 / 20 阅读法则：验证替代逐行 Code Review</div>
+            <p>团队约 <strong>80% 由 Agent 打开的 PR 没有被工程师逐行深读</strong>；只有遇到疑难差异或需要精准对齐的 <strong>20%</strong> 才钻入代码细节。安全底气来自双保险：<strong>编译期检查 + 影子流量差异逼近 0% + 上线初期 Python Front Door 报错自动回退</strong>。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pillar 3 -->
+      <section id="p3" class="chapter">
+        <div class="ch-header">
+          <div>
+            <span class="ch-kicker">Pillar 03 · Greenfield Architecture</span>
+            <h2>构建 Claude Managed Agents：敢于推倒重来的「第一性原理重构」</h2>
+          </div>
+          <a class="ts-link" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=2675s" target="_blank" rel="noopener">▶ 44:35 – 53:59</a>
+        </div>
+
+        <p>
+          如果说 Rust 迁移是存量重构，<strong>Claude Managed Agents</strong> 则是 Anthropic 平台层最具野心的从零新建项目（历时同样约 <strong>5–6 个月</strong>，早于 Rust 迁移启动，选用 <strong>Go</strong> 语言）。目标是提供一套更高阶的云端 Agent API，同时服务外部开发者与内部 Claude Code Web/Mobile（让用户发起长时云端会话后可以直接离开）。
+        </p>
+        <p>
+          团队最初用最直觉的 V1 方案上线了早期 Beta（请求进来 → 起沙箱 → 在沙箱里启动 Claude Code），但很快撞上了四面墙。在传统手写时代，写到一半推倒重来几乎不可想象；但在 AI 极大压缩实现成本的 2026 年，团队做出了一个关键决定：<strong>彻底扔掉 V1，从第一性原理重新设计并重写 V2！</strong>
+        </p>
+
+        <!-- SVG Diagram 2: Managed Agents V1 vs V2 -->
+        <div class="figure">
+          <div class="figure-cap">
+            <strong>图 2 · Claude Managed Agents 架构演进：V1 朴素沙箱 vs. V2 第一性原理架构</strong>
+            <span>一次果断的推倒重写，同时解决可靠性、延迟、安全与 2/3 CPU 成本</span>
+          </div>
+          <svg viewBox="0 0 920 350" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans', 'PingFang SC', sans-serif">
+            <!-- Left: V1 -->
+            <rect x="14" y="14" width="424" height="322" rx="12" fill="#fff8f6" stroke="#efc7b8" stroke-width="1.6"/>
+            <text x="34" y="42" font-size="14" font-weight="700" fill="#9c3b1d">V1 早期 Beta · 朴素方案（已废弃推倒）</text>
+            <text x="34" y="61" font-size="11.5" fill="#766e66">每个会话直接拉起完整 Sandbox 并在内部启动 Claude Code</text>
+
+            <!-- V1 Flow -->
+            <rect x="36" y="82" width="104" height="44" rx="8" fill="#ffffff" stroke="#d3c9bc"/>
+            <text x="88" y="108" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1a1816">API 请求进入</text>
+            <line x1="140" y1="104" x2="174" y2="104" stroke="#c4512d" stroke-width="1.6" marker-end="url(#arr-clay)"/>
+
+            <!-- Monolithic Sandbox -->
+            <rect x="180" y="76" width="236" height="120" rx="10" fill="#fdf0eb" stroke="#c4512d" stroke-width="1.5" stroke-dasharray="5,3"/>
+            <text x="298" y="97" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9c3b1d">常驻 Sandbox（1+ CPU / 会话）</text>
+            <rect x="196" y="108" width="204" height="34" rx="6" fill="#ffffff" stroke="#efc7b8"/>
+            <text x="298" y="129" text-anchor="middle" font-size="11" font-weight="600" fill="#1a1816">Claude Code Harness（强绑定沙箱）</text>
+            <rect x="196" y="150" width="204" height="34" rx="6" fill="#fce4dc" stroke="#c4512d"/>
+            <text x="298" y="171" text-anchor="middle" font-size="10.8" font-weight="600" fill="#9c3b1d">⚠ 外部工具凭证直接暴露在沙箱内</text>
+
+            <!-- V1 4 Pain points -->
+            <rect x="34" y="212" width="186" height="50" rx="7" fill="#ffffff" stroke="#efc7b8"/>
+            <text x="46" y="232" font-size="11.5" font-weight="700" fill="#9c3b1d">✗ 1. 可靠性脆弱</text>
+            <text x="46" y="249" font-size="10.5" fill="#5a524b">Sandbox 宕机 → Agent 随之死亡</text>
+
+            <rect x="232" y="212" width="186" height="50" rx="7" fill="#ffffff" stroke="#efc7b8"/>
+            <text x="244" y="232" font-size="11.5" font-weight="700" fill="#9c3b1d">✗ 2. 首 Token 延迟高</text>
+            <text x="244" y="249" font-size="10.5" fill="#5a524b">需等沙箱启动 + Claude Code 启动</text>
+
+            <rect x="34" y="272" width="186" height="50" rx="7" fill="#ffffff" stroke="#efc7b8"/>
+            <text x="46" y="292" font-size="11.5" font-weight="700" fill="#9c3b1d">✗ 3. 安全边界失守</text>
+            <text x="46" y="309" font-size="10.5" fill="#5a524b">模型与外部密钥同处一个沙箱</text>
+
+            <rect x="232" y="272" width="186" height="50" rx="7" fill="#ffffff" stroke="#efc7b8"/>
+            <text x="244" y="292" font-size="11.5" font-weight="700" fill="#9c3b1d">✗ 4. CPU 极度浪费</text>
+            <text x="244" y="309" font-size="10.5" fill="#5a524b">哪怕等待推理也独占常驻沙箱</text>
+
+            <!-- Divider Arrow -->
+            <text x="460" y="176" text-anchor="middle" font-size="22" font-weight="700" fill="#22664a">→</text>
+
+            <!-- Right: V2 -->
+            <rect x="482" y="14" width="424" height="322" rx="12" fill="#f4fbf7" stroke="#8fd0b2" stroke-width="1.8"/>
+            <text x="502" y="42" font-size="14" font-weight="700" fill="#22664a">V2 生产架构 · 第一性原理解耦重写</text>
+            <text x="502" y="61" font-size="11.5" fill="#3d3833">Harness、会话状态、算力沙箱、凭证安全四层彻底分离</text>
+
+            <!-- Durable Server -->
+            <rect x="502" y="78" width="212" height="56" rx="8" fill="#ffffff" stroke="#22664a" stroke-width="1.6"/>
+            <text x="608" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#22664a">Durable Server（持久化控制面）</text>
+            <text x="608" y="119" text-anchor="middle" font-size="10.5" fill="#3d3833">直连 Messages API · 几乎零额外延迟</text>
+
+            <!-- Separate Session Storage -->
+            <rect x="734" y="78" width="152" height="56" rx="8" fill="#edf4f6" stroke="#264653" stroke-width="1.4"/>
+            <text x="810" y="101" text-anchor="middle" font-size="11.5" font-weight="700" fill="#264653">独立 Session Storage</text>
+            <text x="810" y="119" text-anchor="middle" font-size="10.2" fill="#3d3833">状态持久化 · 崩溃无损</text>
+
+            <line x1="714" y1="106" x2="730" y2="106" stroke="#264653" stroke-width="1.5"/>
+
+            <!-- Ephemeral Sandbox -->
+            <line x1="566" y1="134" x2="566" y2="158" stroke="#22664a" stroke-width="1.5" marker-end="url(#arr-moss)"/>
+            <rect x="502" y="164" width="174" height="54" rx="8" fill="#ffffff" stroke="#22664a" stroke-width="1.4"/>
+            <text x="589" y="186" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1a1816">按需临时 Sandbox</text>
+            <text x="589" y="204" text-anchor="middle" font-size="10.2" fill="#22664a" font-weight="600">仅执行工具时拉起 · 无凭证</text>
+
+            <!-- Sidecar Proxy + Vault -->
+            <line x1="676" y1="191" x2="704" y2="191" stroke="#264653" stroke-width="1.5" marker-end="url(#arr1)"/>
+            <rect x="710" y="164" width="176" height="54" rx="8" fill="#fcf5e6" stroke="#a86c16" stroke-width="1.5"/>
+            <text x="798" y="185" text-anchor="middle" font-size="11.5" font-weight="700" fill="#85530d">Sidecar Proxy + Vault</text>
+            <text x="798" y="203" text-anchor="middle" font-size="10.2" fill="#3d3833">出站 Egress 时 JIT 注入凭证</text>
+
+            <!-- V2 4 Wins -->
+            <rect x="502" y="232" width="384" height="88" rx="9" fill="#ffffff" stroke="#bfe3d2" stroke-width="1.4"/>
+            <text x="518" y="254" font-size="11.5" font-weight="700" fill="#22664a">✓ V2 核心收益（端到端 5–6 个月上线）：</text>
+            <text x="518" y="274" font-size="11" fill="#1a1816">• 可靠性：沙箱挂掉不影响 Durable Harness；状态独立安全</text>
+            <text x="518" y="292" font-size="11" fill="#1a1816">• 延迟 &amp; 安全：首 Token 贴平 Messages API；凭证永不进入沙箱</text>
+            <text x="518" y="310" font-size="11" font-weight="700" fill="#22664a">• 算力效率：平均 CPU 消耗直接降至 V1 方案的 ~1/3</text>
+          </svg>
+        </div>
+
+        <p>
+          <strong>什么变了，什么没变？</strong> Katelyn 总结：<strong>实现阶段被极致压缩</strong>，让团队更快抵达验证与高标准打磨阶段；但<strong>丝毫没变的是跨层对齐（Alignment）</strong>——平台团队上接应用、下接模型推理、侧接安全团队，明确目标、定义清晰的 API 抽象、让所有上下游达成共识，依然占据了大量人类精力。
+        </p>
+      </section>
+
+      <!-- Pillar 4 -->
+      <section id="p4" class="chapter">
+        <div class="ch-header">
+          <div>
+            <span class="ch-kicker">Pillar 04 · Anthropic's Software Factory</span>
+            <h2>Anthropic 内部软件工厂：团队运作、环境常驻 Agent 与权责边界</h2>
+          </div>
+          <a class="ts-link" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=1871s" target="_blank" rel="noopener">▶ 31:11–44:35 &amp; 53:59–1:24:13</a>
+        </div>
+
+        <p>
+          Anthropic 内部其实<strong>并不常用“Software Factory”这个词</strong>，但 Katelyn 笑着承认：“我们干的百分之百就是这件事。”其本质是把一次变更从构思、编写、验证、评审、部署到线上运维的整条链路，尽可能交由<strong>环境常驻 Agent（Ambient / Persistent Agents）</strong>接管。
+        </p>
+
+        <!-- SVG Diagram 3: Anthropic Software Factory -->
+        <div class="figure">
+          <div class="figure-cap">
+            <strong>图 3 · Anthropic 内部软件工厂闭环与三层工具加速底座</strong>
+            <span>从“人机问答”跃迁为“分类器自动放行 + 后台自愈 + 影子值班”</span>
+          </div>
+          <svg viewBox="0 0 920 386" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans', 'PingFang SC', sans-serif">
+            <!-- Top Layer: Workflow Pipeline -->
+            <text x="20" y="24" font-size="12" font-weight="700" fill="#264653">A. 端到端变更与运维闭环（Human-in-the-loop → Human-out-of-the-loop 持续右移）</text>
+
+            <!-- Step 1 -->
+            <rect x="18" y="38" width="154" height="106" rx="9" fill="#ffffff" stroke="#d3c9bc" stroke-width="1.4"/>
+            <text x="95" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1816">① 意图与编排</text>
+            <text x="95" y="80" text-anchor="middle" font-size="10.5" fill="#3d3833">Claude Code 本地构思</text>
+            <text x="95" y="97" text-anchor="middle" font-size="10.5" fill="#3d3833">Slack「单一 Claude」协作</text>
+            <text x="95" y="114" text-anchor="middle" font-size="10.5" fill="#766e66">Agent 自主拆分多子任务</text>
+            <text x="95" y="131" text-anchor="middle" font-size="10.2" fill="#c4512d" font-weight="600">工作单元从 PR 升维至项目</text>
+
+            <line x1="172" y1="91" x2="196" y2="91" stroke="#766e66" stroke-width="1.5" marker-end="url(#arr1)"/>
+
+            <!-- Step 2: Classifier -->
+            <rect x="202" y="38" width="186" height="106" rx="9" fill="#fdf0eb" stroke="#c4512d" stroke-width="1.8"/>
+            <text x="295" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#9c3b1d">② Claude 风险分类器</text>
+            <text x="295" y="79" text-anchor="middle" font-size="10.5" fill="#3d3833">取代「一刀切强制人工 Review」</text>
+            <rect x="214" y="89" width="76" height="44" rx="6" fill="#ebf7f1" stroke="#22664a"/>
+            <text x="252" y="107" text-anchor="middle" font-size="10" font-weight="700" fill="#22664a">机械变更</text>
+            <text x="252" y="123" text-anchor="middle" font-size="9.5" fill="#3d3833">如 SDK 升级</text>
+            <rect x="298" y="89" width="78" height="44" rx="6" fill="#fcf5e6" stroke="#a86c16"/>
+            <text x="337" y="107" text-anchor="middle" font-size="10" font-weight="700" fill="#85530d">高风险/敏感</text>
+            <text x="337" y="123" text-anchor="middle" font-size="9.5" fill="#3d3833">路由指定人审</text>
+
+            <line x1="388" y1="91" x2="412" y2="91" stroke="#22664a" stroke-width="1.5" marker-end="url(#arr-moss)"/>
+
+            <!-- Step 3: CI & Merge -->
+            <rect x="418" y="38" width="152" height="106" rx="9" fill="#ebf7f1" stroke="#22664a" stroke-width="1.5"/>
+            <text x="494" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#22664a">③ CI 自愈与合并</text>
+            <text x="494" y="81" text-anchor="middle" font-size="10.5" fill="#3d3833">低风险免人审直合部署</text>
+            <text x="494" y="99" text-anchor="middle" font-size="10.5" fill="#3d3833">CI 变红 / Flaky Test</text>
+            <text x="494" y="117" text-anchor="middle" font-size="10.5" fill="#22664a" font-weight="600">常驻 Agent 自动修绿</text>
+            <text x="494" y="133" text-anchor="middle" font-size="10" fill="#766e66">全程无需人类介入</text>
+
+            <line x1="570" y1="91" x2="594" y2="91" stroke="#766e66" stroke-width="1.5" marker-end="url(#arr1)"/>
+
+            <!-- Step 4: Ambient QA -->
+            <rect x="600" y="38" width="144" height="106" rx="9" fill="#edf4f6" stroke="#264653" stroke-width="1.5"/>
+            <text x="672" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#264653">④ 环境 QA Agent</text>
+            <text x="672" y="81" text-anchor="middle" font-size="10.5" fill="#3d3833">读人类写的预期规范</text>
+            <text x="672" y="99" text-anchor="middle" font-size="10.5" fill="#3d3833">7×24 持续压测轰炸</text>
+            <text x="672" y="117" text-anchor="middle" font-size="10.5" fill="#264653" font-weight="600">发现异常直接提 PR</text>
+
+            <line x1="744" y1="91" x2="768" y2="91" stroke="#766e66" stroke-width="1.5" marker-end="url(#arr1)"/>
+
+            <!-- Step 5: On-call -->
+            <rect x="774" y="38" width="130" height="106" rx="9" fill="#f7eff7" stroke="#6d3b6e" stroke-width="1.5"/>
+            <text x="839" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#6d3b6e">⑤ On-call 拦截</text>
+            <text x="839" y="80" text-anchor="middle" font-size="10.5" fill="#3d3833">首道闸门：噪音过滤</text>
+            <text x="839" y="98" text-anchor="middle" font-size="10.5" fill="#3d3833">真故障升级 + 预诊断</text>
+            <text x="839" y="116" text-anchor="middle" font-size="10.5" fill="#6d3b6e" font-weight="600">人醒来时方案已备好</text>
+
+            <!-- Middle Layer: Ownership & Context -->
+            <rect x="18" y="164" width="886" height="62" rx="9" fill="#fcf5e6" stroke="#ebd6ad" stroke-width="1.4"/>
+            <text x="36" y="188" font-size="12" font-weight="700" fill="#85530d">B. 不可动摇的治理锚点：Two-Pizza 团队归属权 + 全量 MCP 上下文互联</text>
+            <text x="36" y="210" font-size="11.2" fill="#3d3833">• 无论变更来自本组工程师、外组、PM（如缓存诊断面板）还是无人值守 Agent，最终被 Page 兜底的永远是拥有该系统的 5–10 人小团队。</text>
+
+            <!-- Bottom Layer: 3-Tier Tooling Stack -->
+            <text x="20" y="252" font-size="12" font-weight="700" fill="#264653">C. 三层「元工作（Meta-work）」工具加速体系（反直觉趋势：投入造工具的人类工时反而变多了）</text>
+
+            <rect x="18" y="264" width="286" height="106" rx="9" fill="#ffffff" stroke="#c2dae0" stroke-width="1.5"/>
+            <text x="34" y="288" font-size="12.5" font-weight="700" fill="#264653">Layer 1 · 中央 Developer Acceleration</text>
+            <text x="34" y="309" font-size="11" fill="#3d3833">归属中央 Infra 组织，服务全公司</text>
+            <text x="34" y="328" font-size="11" fill="#1a1816" font-weight="600">代表作：自研版本控制系统 Scion</text>
+            <text x="34" y="347" font-size="10.5" fill="#766e66">应对 Agent 时代暴涨的代码变更吞吐负载</text>
+
+            <rect x="318" y="264" width="286" height="106" rx="9" fill="#ffffff" stroke="#bfe3d2" stroke-width="1.5"/>
+            <text x="334" y="288" font-size="12.5" font-weight="700" fill="#22664a">Layer 2 · Platform Acceleration</text>
+            <text x="334" y="309" font-size="11" fill="#3d3833">平台内部专属团队，在中央底座上定制</text>
+            <text x="334" y="328" font-size="11" fill="#1a1816" font-weight="600">代表作：Ambient QA / 自动修 CI Agent</text>
+            <text x="334" y="347" font-size="10.5" fill="#766e66">紧贴平台业务痛点，持续减少人工回路</text>
+
+            <rect x="618" y="264" width="286" height="106" rx="9" fill="#ffffff" stroke="#efc7b8" stroke-width="1.5"/>
+            <text x="634" y="288" font-size="12.5" font-weight="700" fill="#9c3b1d">Layer 3 · 全体工程师自发造轮子</text>
+            <text x="634" y="309" font-size="11" fill="#3d3833">遇瓶颈即动手，高度鼓励基层实验</text>
+            <text x="634" y="328" font-size="11" fill="#1a1816" font-weight="600">案例：单 Slack 频道多 Agent 攻坚形态</text>
+            <text x="634" y="347" font-size="10.5" fill="#766e66">后演化为常驻代码库漏洞扫描与自动修复</text>
+          </svg>
+        </div>
+
+        <h3><span class="sub-dot"></span>四个值得细品的组织与工程细节</h3>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">1. Onboarding 革命：代码库 + MCP 就是活文档</div>
+            <p>早期系统演进太快根本没有完善文档，但现在新人入职不再拉老员工画白板或翻过期 PPT，而是<strong>直接问接入了全套内部 MCP（代码库、可观测性、Postmortem）的 Claude</strong>。想要可点击的交互式架构应用、散文导读还是播客风格，全部按个人偏好即时从最新代码生成。</p>
+          </div>
+          <div class="card">
+            <div class="card-title">2. 为什么是「单一 Claude」而非满屏人格化 Agent？</div>
+            <p>外界常以为 Anthropic 的 Slack 里满是各具名字和人格的 Agent，但 Katelyn 澄清：他们奉行<strong>“单一 Claude”心智模型</strong>（类似对外 Claude Tag 的内部定制版），按 DM/频道赋予不同权限。Claude 非常“话痨（chatty）”，主动汇报进展、提示跨组关联，但目标是尽量减少人类当“Slack 点头机器”。</p>
+          </div>
+          <div class="card">
+            <div class="card-title">3. PM 直接向生产发代码，靠什么不乱套？</div>
+            <p>真实案例：一位技术型 PM 直接在 Slack 里和 Claude 迭代，在 Developer Console 上线了 <strong>Prompt Caching 诊断仪表盘</strong>（工程师做 Review 把关）。核心边界未变：<strong>核心 API 底层仍由工程师把持，且无论谁或哪个 Agent 改出故障，最终被 Page 的永远是拥有该系统的 Two-Pizza 团队</strong>。</p>
+          </div>
+          <div class="card">
+            <div class="card-title">4. 团队依然是 Two-Pizza（5–10 人），但更资深</div>
+            <p>保持 5–10 人不是为了分摊编码人头，而是为了<strong>维持系统理解力、On-call 轮值弹性（请假/休假兜底）与跨团队接口</strong>。只是团队结构明显向资深倾斜——不再是 Tech Lead 画图 + 一堆初中级写代码，而是人人做架构、做跨组协调、编排 Claude。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pillar 5 -->
+      <section id="p5" class="chapter">
+        <div class="ch-header">
+          <div>
+            <span class="ch-kicker">Pillar 05 · Hiring, Levels &amp; Performance</span>
+            <h2>招聘、职级与晋升的重构：告别手写算法题，回归真实影响力</h2>
+          </div>
+          <a class="ts-link" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=5053s" target="_blank" rel="noopener">▶ 1:24:13 – 1:33:21</a>
+        </div>
+
+        <h3><span class="sub-dot"></span>全面淘汰传统算法编码面试（Phasing Out Coding Interviews）</h3>
+        <p>
+          继同事 Felix Riesberg 提及之后，Katelyn 正式确认：<strong>Anthropic 已在几乎所有产品与平台团队全面淘汰传统手写代码/算法面试</strong>（Gergely 评价这是行业里程碑——Anthropic 是首家公开确认此举的大型科技公司）。
+        </p>
+        <ul>
+          <li><strong>为何不得不改</strong>：越来越多候选人在系统设计、过往大型项目深挖等环节表现惊艳，唯独挂在手写代码题上——原因很简单，<strong>他们日常早已不再手写代码</strong>。面试官开始频繁说“算了，这轮挂了没关系”，说明该环节已彻底丧失筛选信号。</li>
+          <li><strong>为何不是直接删掉，而是并行试水</strong>：团队正在测试多类 <strong>Agent 驱动面试</strong>——审查 Agent 写的代码、审查 Agent 做的系统设计、使用 Coding Agent 现场构建系统。真正难的不是出题，而是构建<strong>可信赖、低偏见、易于全员培训和统一打分（Rubric）的评估体系</strong>。</li>
+          <li><strong>Gergely 的延伸洞察</strong>：传统 DSA 面试虽不完美，但胜在“题库漏了也不怕、新手面试官也好上手、0/1 客观度高”。放弃它之后，工程面试将不可避免地变得像 EM / PM 面试一样<strong>更具主观性</strong>。</li>
+        </ul>
+
+        <h3><span class="sub-dot"></span>职级与晋升：「工期代理变量」彻底失效</h3>
+        <p>
+          Anthropic 依然保留职级、晋升和绩效评估（没有工程师/高级/主任等外部头衔差异，全员统称 <strong>Member of Technical Staff, MTS</strong>，内部按数字职级区分），并坚持<strong>实时反馈 + 高度透明的同行评审</strong>（被评人可直接看到同事反馈，避免绩效面谈出现意外）。但两件事发生了深刻变化：
+        </p>
+        <div class="grid-2">
+          <div class="card ochre">
+            <div class="card-title">旧代理指标失效</div>
+            <p>过去评估高职级很依赖<strong>“项目工期 ≈ 复杂度”</strong>的经验代理（例如“带队干完 2 年大迁移”）。如今 Rust 重写 5–6 个月就结束了，工期长短与代码行数都无法再衡量难度；且团队整体向资深倾斜，像过去 Staff+ 那样高度非标、千人千面。</p>
+          </div>
+          <div class="card moss">
+            <div class="card-title">新评估锚点回归</div>
+            <p>一切回归<strong>最终影响力（Impact）</strong>：一方面看硬核系统与业务结果（省下多少 CPU、延迟降多少、避免多少线上故障）；另一方面看定性的<strong>跨团队协调与推进能力</strong>（如协调全平台同步双写并安全切流）。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pillar 6 -->
+      <section id="p6" class="chapter">
+        <div class="ch-header">
+          <div>
+            <span class="ch-kicker">Pillar 06 · Identity Crisis &amp; Future Horizon</span>
+            <h2>软件工程师的身份危机与出路：抬高野心，筑牢护栏</h2>
+          </div>
+          <a class="ts-link" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=5601s" target="_blank" rel="noopener">▶ 1:33:21 – 1:50:45</a>
+        </div>
+
+        <p>
+          访谈最后近 20 分钟直击当下所有程序员内心最深的焦虑。Katelyn 与 Gergely 共同拆解了这场身份危机的根源：
+        </p>
+
+        <div class="quote">
+          “正在经历剧烈痛苦的人，往往把自我认同绑定在‘我敲击键盘、写出代码、把事做成’上。但如果你获得的快乐来自‘攻克宏大的未解难题’，现在反而有无穷无尽的乐子——因为企业雇工程师从来不是为了欣赏代码本身（除非你专门做语言和框架），代码永远只是达成目标的手段。”
+          <cite>— Katelyn Lesse &amp; Gergely Orosz（39:16 &amp; 1:33:59）</cite>
+        </div>
+
+        <p>
+          Gergely 还引用了 Tarik 的一句精准观察：<strong>“当下正在发生一件极其荒诞的事——技术人很悲伤，觉得自己的技能没用了；而非技术人却拼命希望自己更懂技术，好把 Agent 用得更好。”</strong>
+        </p>
+
+        <!-- SVG Diagram 4: Pre-AI vs 2026 Paradigm Shift -->
+        <div class="figure">
+          <div class="figure-cap">
+            <strong>图 4 · 软件工程范式迁移全景图（Pre-AI 经典模式 vs. 2026 Anthropic 生产范式）</strong>
+            <span>六个核心维度的结构性位移</span>
+          </div>
+          <svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans', 'PingFang SC', sans-serif">
+            <!-- Headers -->
+            <rect x="14" y="10" width="150" height="34" rx="7" fill="#f3ede3"/>
+            <text x="89" y="31" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1816">工程维度</text>
+
+            <rect x="174" y="10" width="330" height="34" rx="7" fill="#f3ede3"/>
+            <text x="339" y="31" text-anchor="middle" font-size="12" font-weight="700" fill="#5a524b">Pre-AI 经典工程模式</text>
+
+            <rect x="556" y="10" width="350" height="34" rx="7" fill="#fdf0eb" stroke="#efc7b8"/>
+            <text x="731" y="31" text-anchor="middle" font-size="12" font-weight="700" fill="#9c3b1d">2026 Anthropic 生产范式</text>
+
+            <!-- Rows -->
+            <!-- Row 1 -->
+            <rect x="14" y="54" width="150" height="38" rx="6" fill="#fcfaf6" stroke="#e6dfd5"/>
+            <text x="89" y="77" text-anchor="middle" font-size="11.5" font-weight="700" fill="#264653">语言与架构选型</text>
+            <rect x="174" y="54" width="330" height="38" rx="6" fill="#ffffff" stroke="#e6dfd5"/>
+            <text x="188" y="77" font-size="11" fill="#5a524b">向团队熟悉度妥协（如 Stripe 放弃 Java 退回 Ruby）</text>
+            <text x="530" y="78" text-anchor="middle" font-size="15" fill="#c4512d">→</text>
+            <rect x="556" y="54" width="350" height="38" rx="6" fill="#f4fbf7" stroke="#bfe3d2"/>
+            <text x="570" y="77" font-size="11" fill="#1a1816" font-weight="600">直奔性能与可验证上限（Rust）；敢于推倒 V1 重写 V2</text>
+
+            <!-- Row 2 -->
+            <rect x="14" y="100" width="150" height="38" rx="6" fill="#fcfaf6" stroke="#e6dfd5"/>
+            <text x="89" y="123" text-anchor="middle" font-size="11.5" font-weight="700" fill="#264653">质量保证与审查</text>
+            <rect x="174" y="100" width="330" height="38" rx="6" fill="#ffffff" stroke="#e6dfd5"/>
+            <text x="188" y="123" font-size="11" fill="#5a524b">一刀切强制人工逐行 Code Review + 手写单测</text>
+            <text x="530" y="124" text-anchor="middle" font-size="15" fill="#c4512d">→</text>
+            <rect x="556" y="100" width="350" height="38" rx="6" fill="#f4fbf7" stroke="#bfe3d2"/>
+            <text x="570" y="123" font-size="11" fill="#1a1816" font-weight="600">编译期 + 影子流量验证 + Claude 分类器分层放行</text>
+
+            <!-- Row 3 -->
+            <rect x="14" y="146" width="150" height="38" rx="6" fill="#fcfaf6" stroke="#e6dfd5"/>
+            <text x="89" y="169" text-anchor="middle" font-size="11.5" font-weight="700" fill="#264653">入职与系统认知</text>
+            <rect x="174" y="146" width="330" height="38" rx="6" fill="#ffffff" stroke="#e6dfd5"/>
+            <text x="188" y="169" font-size="11" fill="#5a524b">老员工白板讲解 + 永远过期的 Onboarding PPT</text>
+            <text x="530" y="170" text-anchor="middle" font-size="15" fill="#c4512d">→</text>
+            <rect x="556" y="146" width="350" height="38" rx="6" fill="#f4fbf7" stroke="#bfe3d2"/>
+            <text x="570" y="169" font-size="11" fill="#1a1816" font-weight="600">MCP 全量接通代码/监控，按需生成交互式导览应用</text>
+
+            <!-- Row 4 -->
+            <rect x="14" y="192" width="150" height="38" rx="6" fill="#fcfaf6" stroke="#e6dfd5"/>
+            <text x="89" y="215" text-anchor="middle" font-size="11.5" font-weight="700" fill="#264653">运维与值班</text>
+            <rect x="174" y="192" width="330" height="38" rx="6" fill="#ffffff" stroke="#e6dfd5"/>
+            <text x="188" y="215" font-size="11" fill="#5a524b">人工修红 CI、人工轮值接所有噪音告警、人工排障</text>
+            <text x="530" y="216" text-anchor="middle" font-size="15" fill="#c4512d">→</text>
+            <rect x="556" y="192" width="350" height="38" rx="6" fill="#f4fbf7" stroke="#bfe3d2"/>
+            <text x="570" y="215" font-size="11" fill="#1a1816" font-weight="600">CI 自愈 + 环境 QA + On-call 降噪拦截与预诊断</text>
+
+            <!-- Row 5 -->
+            <rect x="14" y="238" width="150" height="38" rx="6" fill="#fcfaf6" stroke="#e6dfd5"/>
+            <text x="89" y="261" text-anchor="middle" font-size="11.5" font-weight="700" fill="#264653">招聘与绩效标尺</text>
+            <rect x="174" y="238" width="330" height="38" rx="6" fill="#ffffff" stroke="#e6dfd5"/>
+            <text x="188" y="261" font-size="11" fill="#5a524b">DSA 算法面试 + 用“项目工期长短”代理技术复杂度</text>
+            <text x="530" y="262" text-anchor="middle" font-size="15" fill="#c4512d">→</text>
+            <rect x="556" y="238" width="350" height="38" rx="6" fill="#f4fbf7" stroke="#bfe3d2"/>
+            <text x="570" y="261" font-size="11" fill="#1a1816" font-weight="600">Agent 协作面试 + 回归硬核业务结果与跨组协调力</text>
+
+            <!-- Row 6 -->
+            <rect x="14" y="284" width="150" height="38" rx="6" fill="#fcfaf6" stroke="#e6dfd5"/>
+            <text x="89" y="307" text-anchor="middle" font-size="11.5" font-weight="700" fill="#264653">工程师核心定位</text>
+            <rect x="174" y="284" width="330" height="38" rx="6" fill="#ffffff" stroke="#e6dfd5"/>
+            <text x="188" y="307" font-size="11" fill="#5a524b">手写代码实现者（Implementation-centric）</text>
+            <text x="530" y="308" text-anchor="middle" font-size="15" fill="#c4512d">→</text>
+            <rect x="556" y="284" width="350" height="38" rx="6" fill="#fdf0eb" stroke="#c4512d"/>
+            <text x="570" y="307" font-size="11" fill="#9c3b1d" font-weight="700">野心定义者 × 跨团队/Agent 协同网 × 底层安全护栏专家</text>
+          </svg>
+        </div>
+
+        <h3><span class="sub-dot"></span>为什么说“Agent 终将做完一切”是危险的误判？</h3>
+        <p>
+          面对“何必学这些，反正 Agent 迟早会做”的虚无感，Katelyn 给出了三个层次的现实反驳：
+        </p>
+        <ol style="padding-left:20px; color:var(--ink-2);">
+          <li style="margin-bottom:8px;"><strong>从单点任务迈向大规模多 Agent 协作，前置门槛全是硬核工程</strong>：无论是药企用“甘特图式”常驻多 Agent 推进 FDA 新药审批材料，还是法律 AI 公司从“审查一份合同”跃升至“跑完整个尽职调查（Diligence）”，<strong>如果人类专家不先把安全、身份认证（Auth）、权限隔离和基础设施建对，还没等到 Agent 攻克难题，就会先酿成大事故</strong>。</li>
+          <li style="margin-bottom:8px;"><strong>向物理世界延伸的新边疆</strong>：Katelyn 团队中有人正是 <strong>MCP</strong> 的核心作者与维护者；如今另一批伙伴正在探索 <strong>MHS（Model Hardware Standard）</strong>——让 Agent 与实验室仪器、机器人等物理硬件交互。软件之外还有庞大的新基建等待定义。</li>
+          <li style="margin-bottom:8px;"><strong>普通人不必等前沿预算，立刻可以“抬高野心上限”</strong>：哪怕只有个人 Max 订阅（现已附带 API 额度，可直接构建 Managed Agents），或在普通企业里拯救体验糟糕的传统应用（Gergely 现场吐槽体验垫底的英航 App 和报销软件，称赞 Shopify 趁机重写），过去因为“要干好几年”而搁置的改造，现在几个月就能拿下。</li>
+        </ol>
+
+        <div class="card slate" style="margin-top:16px;">
+          <div class="card-title">新软件工程师的三项核心能力 &amp; 延伸书单</div>
+          <p>
+            如同土木工程师建摩天大楼（AI 是非确定性的“新建筑材料”，必须与确定性代码可靠粘合），未来的软件工程核心是：<strong>① 跨团队与跨 Agent 的协同网络（Coordination Web）</strong>；<strong>② 提出高野心想法并从 0 到 1 交付的全局机制感</strong>；<strong>③ 在安全、可靠性等关键领域往深处扎根，预见“拐角之后的复杂风险”</strong>。<br/>
+            📚 <strong>Katelyn 推荐书目：《Project Hail Mary（挽救计划）》</strong>——人类与语言不通的外星智慧从零摸索沟通、联手解决绝境难题的故事，恰如当下人类与 AI 的共舞。
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 7: Cross-Comparison with the Knowledge Base -->
+      <section id="compare" class="chapter">
+        <div class="ch-header">
+          <div>
+            <span class="ch-kicker">Cross-Link · Knowledge Base Context</span>
+            <h2>横向对照：Anthropic 实践在「6 大工程流派」中的坐标</h2>
+          </div>
+          <a class="ts-link" href="../index.html">查看 8 份全景总图 →</a>
+        </div>
+
+        <p>点击下方标签，快速切换查看 Katelyn Lesse 与本知识库中其他核心流派的<strong>共振点</strong>与<strong>关键路线差异</strong>：</p>
+
+        <div class="tabs" id="cmp-tabs">
+          <button class="tab-btn active" data-tab="t1">vs. Dex Horthy（反 Slop 纪律）</button>
+          <button class="tab-btn" data-tab="t2">vs. Armin Ronacher（工坊与 Durable）</button>
+          <button class="tab-btn" data-tab="t3">vs. Steve Yegge（50-Agent 组织）</button>
+          <button class="tab-btn" data-tab="t4">vs. Lauren Tan（极限自动合并）</button>
+        </div>
+
+        <div class="tab-panel active" id="t1">
+          <div class="card">
+            <div class="card-title">共振与深化 · 「可验证性（Verifiability）」是核心护城河</div>
+            <p>Dex 提出“顶层业务专属验证体系绝对买不到”，Katelyn 给出了大厂级的最佳样本：在不能查看用户明文 Prompt 的严苛隐私约束下，Anthropic 依然构造出了“推理前状态比对 + Token Count 校验 + Rust 编译期 + Python 回退门”的专属验证网，借此放行 80% 不深读的 PR。</p>
+          </div>
+        </div>
+        <div class="tab-panel" id="t2">
+          <div class="card">
+            <div class="card-title">高度趋同 · Durable Agents + Rust 重写 + 分类器路由</div>
+            <p>Armin 预言长时任务必将催生“Harness 与沙箱分离的 Durable Agents”以及“廉价分类器路由”，并主张把多余产能投向 Rust 安全高性能重写；Katelyn 在 Anthropic 的真实生产环境里<strong>全部给出了落地实证</strong>（Managed Agents V2 Durable Server、Claude 分类器审 PR、核心 API 重写 Rust）。</p>
+          </div>
+        </div>
+        <div class="tab-panel" id="t3">
+          <div class="card">
+            <div class="card-title">鲜明对照 · 「单一 Claude + 小团队归属」vs.「50 个拟人化动物军团」</div>
+            <p>Steve Yegge 用 50 个按伊索寓言命名的多 Agent 军团探索 12–18 个月后的极客未来（伴随办公室抓马与每两月烧毁重写）；Anthropic 作为承载全球生产流量的大厂，则保持克制的<strong>“单一 Claude”心智模型 + 5–10 人 Two-Pizza 团队兜底</strong>。但双方在一点上惊人一致：<strong>协调、归属与高阶工程判断依然高度依赖人类</strong>。</p>
+          </div>
+        </div>
+        <div class="tab-panel" id="t4">
+          <div class="card">
+            <div class="card-title">同频演进 · 迈过合并键，但大厂走「分类器渐进爬坡」</div>
+            <p>Lauren Tan 在高约束自研基建上用权力分立 + <code>patch-id</code> 实现月合 3,000+ PR；Anthropic 同样迈过了“免人审自动合并”红线（如 SDK 版本升级），但通过 <strong>Claude 风险分类器</strong>严格区分“机械变更”与“高风险核心变更”，采取渐进式爬坡策略，高风险区仍牢牢保留人工审查。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 8: 18 Chapters Timestamp Index -->
+      <section id="chapters" class="chapter">
+        <div class="ch-header">
+          <div>
+            <span class="ch-kicker">Appendix · Full Episode Index</span>
+            <h2>原片 18 章节时间戳直达（1:50:45 完整索引）</h2>
+          </div>
+          <a class="ts-link" href="./source/transcript.txt">查看完整英文逐字稿 →</a>
+        </div>
+        <p style="margin-bottom:10px;">点击任意章节可直接跳转至 YouTube 原片对应秒数（已过滤片中赞助商口播）：</p>
+        <div class="ts-grid">
+          <a class="ts-item" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=0s" target="_blank" rel="noopener"><span class="ts-time">00:00</span>Intro · 核心亮点预告</a>
+          <a class="ts-item" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=189s" target="_blank" rel="noopener"><span class="ts-time">03:09</span>Betterment 与 Stripe 工程经历</a>
+          <a class="ts-item" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=424s" target="_blank" rel="noopener"><span class="ts-time">07:04</span>Claude API 架构与长连接特征</a>
+          <a class="ts-item" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=621s" target="_blank" rel="noopener"><span class="ts-time">10:21</span>核心 API 从 Python 到 Rust 重写</a>
+          <a class="ts-item" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=1420s" target="_blank" rel="noopener"><span class="ts-time">23:40</span>影子流量验证与 80/20 审查法则</a>
+          <a class="ts-item" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=1871s" target="_blank" rel="noopener"><span class="ts-time">31:11</span>用 Claude + MCP 重塑新人入职</a>
+          <a class="ts-item" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=2675s" target="_blank" rel="noopener"><span class="ts-time">44:35</span>Claude Managed Agents 推倒重写</a>
+          <a class="ts-item" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=3239s" target="_blank" rel="noopener"><span class="ts-time">53:59</span>Two-Pizza 团队与 Slack 单一 Claude</a>
+          <a class="ts-item" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=3523s" target="_blank" rel="noopener"><span class="ts-time">58:43</span>脱离人类回路的常驻 Agent 闭环</a>
+          <a class="ts-item" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=3887s" target="_blank" rel="noopener"><span class="ts-time">1:04:47</span>Claude 分类器取代强制人工 Review</a>
+          <a class="ts-item" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=4001s" target="_blank" rel="noopener"><span class="ts-time">1:06:41</span>On-call 影子值班与噪音过滤</a>
+          <a class="ts-item" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=4171s" target="_blank" rel="noopener"><span class="ts-time">1:09:31</span>PM 直接发生产代码与团队兜底</a>
+          <a class="ts-item" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=4585s" target="_blank" rel="noopener"><span class="ts-time">1:16:25</span>Anthropic 软件工厂与三层加速体系</a>
+          <a class="ts-item" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=5053s" target="_blank" rel="noopener"><span class="ts-time">1:24:13</span>全面淘汰传统算法编码面试</a>
+          <a class="ts-item" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=5304s" target="_blank" rel="noopener"><span class="ts-time">1:28:24</span>职级、晋升、工期失效与透明反馈</a>
+          <a class="ts-item" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=5601s" target="_blank" rel="noopener"><span class="ts-time">1:33:21</span>软件工程师身份危机与抬高野心</a>
+          <a class="ts-item" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=6443s" target="_blank" rel="noopener"><span class="ts-time">1:47:23</span>书单推荐：《Project Hail Mary》</a>
+          <a class="ts-item" href="https://www.youtube.com/watch?v=9oNvKMd7xJo&t=6492s" target="_blank" rel="noopener"><span class="ts-time">1:48:12</span>Gergely 总结与行业外溢判断</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Scroll progress bar
+    const progress = document.getElementById('progress');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      progress.style.width = Math.min(100, Math.max(0, pct)) + '%';
+    }, { passive: true });
+
+    // Active TOC highlight
+    const sections = document.querySelectorAll('section[id]');
+    const tocLinks = document.querySelectorAll('#toc a');
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(s => io.observe(s));
+
+    // Comparison tabs
+    document.querySelectorAll('#cmp-tabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#cmp-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#compare .tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>

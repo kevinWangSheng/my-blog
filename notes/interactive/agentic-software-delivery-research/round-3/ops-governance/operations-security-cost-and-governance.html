@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round 3 node study — event-driven operations, security, cost, and governance</title>
+<style>
+:root{color-scheme:light dark}body{margin:0;background:#faf9f6;color:#1c1b19;font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",system-ui,sans-serif}main{max-width:820px;margin:0 auto;padding:40px 20px 80px}a{color:#c2410c}h1,h2,h3{line-height:1.3}h2{margin-top:2.2em;padding-bottom:.3em;border-bottom:1px solid #e7e5e4}pre{background:#f5f5f4;padding:12px 14px;border-radius:8px;overflow:auto;font-size:13px}code{font-size:.9em}table{border-collapse:collapse;display:block;overflow-x:auto;font-size:14px}th,td{border:1px solid #e7e5e4;padding:6px 10px;vertical-align:top}blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid #d6d3d1;color:#57534e}img{max-width:100%}.back{font:13px ui-monospace,monospace;color:#78716c;text-decoration:none}@media (prefers-color-scheme:dark){body{background:#1a1918;color:#e7e5e4}a{color:#fb923c}pre{background:#292524}th,td,h2{border-color:#44403c}blockquote{border-color:#57534e;color:#a8a29e}}
+</style>
+</head>
+<body><main>
+<a class="back" href="/my-blog/notes/">← 返回技术笔记库</a>
+<h1 id="round-3-node-study--event-driven-operations-security-cost-and-governance">Round 3 node study — event-driven operations, security, cost, and governance</h1>
+<p><strong>Research cut:</strong> 2026-10-05. <strong>Inputs:</strong> Round 1 field map and Round 2 workflow/control-plane synthesis only. <strong>Purpose:</strong> record observed mechanisms and boundaries; this note does not recommend a future environment.</p>
+<h2 id="reading-convention">Reading convention</h2>
+<p>Evidence labels follow the project rules: <strong>F</strong> direct fact/capability, <strong>C</strong> case observation, <strong>X</strong> repeated cross-case pattern, <strong>R</strong> reasoned inference, <strong>H</strong> hypothesis, <strong>U</strong> unknown. Deployment state is <strong>D0</strong> concept/position, <strong>D1</strong> demo/prototype, <strong>D2</strong> pilot/internal trial, <strong>D3</strong> sustained production practice, and <strong>D4</strong> independently corroborated production evidence. Vendor documentation proves a capability or control exists; it does not prove that the control was effective in every deployment.</p>
+<h2 id="the-four-planes-and-their-hand-offs">The four planes and their hand-offs</h2>
+<p>The Round 2 material identifies a control-plane object (session, ticket, dependency graph, event, or staged changeset) and an action boundary (suggestion, edit, PR, merge, release, or production change). Operations adds a useful four-plane view. This is an analytical decomposition, not a claim that vendors use these names.</p>
+<table>
+<thead>
+<tr>
+<th>Plane</th>
+<th>Typical trigger/object</th>
+<th>Observed actions</th>
+<th>Boundary/evidence question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Trigger plane</strong></td>
+<td>Alert, webhook, support ticket, schedule, issue/PR event, deployment signal</td>
+<td>Starts an investigation, maintenance run, or new coding session; routes it to an agent</td>
+<td>Was the event authenticated, deduplicated, and scoped? AWS DevOps Agent documents alerts/webhooks/tickets as starts (F, D2–D3 capability/case); duplicate-alert behavior and missed-event rates are U.</td>
+</tr>
+<tr>
+<td><strong>Control plane</strong></td>
+<td>Run/session, incident, ticket state, policy, approval, budget, dependency graph</td>
+<td>Assigns identity, tools, environment, retry/checkpoint policy, escalation and stop conditions</td>
+<td>Is the authoritative state durable and auditable across systems? OpenAI Agents SDK documents externalized state, snapshots and rehydration (F, D1–D2 capability); sustained recovery rates are U.</td>
+</tr>
+<tr>
+<td><strong>Execution plane</strong></td>
+<td>Isolated VM/container/sandbox, repository/workspace, observability and ticketing tools</td>
+<td>Agent investigates, edits, runs tests/queries, proposes a fix, or executes a bounded remediation</td>
+<td>Are credentials, network and data scopes isolated from generated code? GitHub and OpenAI document restrictions/sandboxing (F, D2–D3); escape and exfiltration incidence is U.</td>
+</tr>
+<tr>
+<td><strong>Release plane</strong></td>
+<td>Draft PR, deployment, staged rollout, feature flag, rollback/kill switch</td>
+<td>Human/policy approval, merge, deploy, canary, rollback, recovery, or escalation</td>
+<td>Does an agent action have authority to change durable production state? Public cases retain repository protections and human gates; prevalence of autonomous production release is U.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>R:</strong> A failure can cross planes: a trigger may be correct while execution is unsafe, or an execution fix may be correct while release authority is mis-scoped. Therefore “the agent succeeded” cannot be assessed from model output alone; the event, control, execution, and release records must correlate. (R, based on X across Round 2 control-surface cases.)</p>
+<h2 id="event-driven-operations-and-incident-handling">Event-driven operations and incident handling</h2>
+<h3 id="observed-workflow">Observed workflow</h3>
+<p>AWS DevOps Agent’s production-operations documentation describes a loop from detection through investigation, recovery, and prevention. It integrates CloudWatch, Datadog, Dynatrace, Grafana, New Relic, Splunk, ServiceNow, PagerDuty, Slack and webhooks; it correlates metrics, logs, traces, code changes, and deployment history through a topology map (F, D2–D3 capability/case). The documented sequence is: alert/ticket trigger → agent investigation and blast-radius assessment → operator review/remediation → post-incident systemic recommendations. <a href="https://docs.aws.amazon.com/devops-agent/latest/userguide/working-with-devops-agent-production-operations-index.html">AWS DevOps Agent — Production operations</a>, accessed 2026-10-05.</p>
+<p>OpenAI’s AI-native engineering guide describes agents parsing logs, surfacing anomalous metrics, identifying suspect changes, and proposing hotfixes, while engineers retain critical decisions for novel incidents, sensitive production changes, or low-confidence cases (F/C, D2–D3 for the described practice). <a href="https://cdn.openai.com/business-guides-and-resources/building-an-ai-native-engineering-team.pdf">Building an AI-native engineering team, “Deploy &#x26; maintain”</a>, accessed 2026-10-05.</p>
+<p>AWS’s agentic-AI guidance treats distributed traces, tool calls, inter-agent handoffs, anomaly detection, runbooks, and escalation as operations concerns. It recommends coordination metrics (message rate, execution frequency, latency and error rate per agent pair) and a response runbook for coordination anomalies (F, D1–D2 guidance). <a href="https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec06-bp04.html">Agentic AI Lens — Monitor and detect coordination anomalies</a>, accessed 2026-10-05.</p>
+<h3 id="boundary-and-failure-modes">Boundary and failure modes</h3>
+<ul>
+<li><strong>F/C:</strong> Agents can be triggered by events and can investigate across telemetry and deployment history; the sources do not show that they should be allowed to alter production automatically.</li>
+<li><strong>X:</strong> Publicly described operations loops put event ingestion and diagnosis before a human/policy-controlled production action. This is a repeated boundary, not a prevalence estimate.</li>
+<li><strong>Failure modes:</strong> duplicate or stale alerts; topology/context drift; an agent confidently correlating the wrong deploy; remediation that fixes a symptom while expanding blast radius; prompt injection through logs/tickets; a retry storm that creates more events; and a run that outlives the incident’s authority window.</li>
+<li><strong>U:</strong> public evidence rarely gives false-positive/negative rates, mean time to detect/resolve by agent involvement, or the denominator of incidents handled autonomously.</li>
+</ul>
+<h2 id="rollback-recovery-and-resumption-are-different-operations">Rollback, recovery, and resumption are different operations</h2>
+<p>The terms are often collapsed in marketing and need to remain separate in this report:</p>
+<ol>
+<li><strong>Rollback</strong> changes the release plane back to a prior known artifact/configuration (for example, reverting a deployment, disabling a flag, or restoring a previous changeset). It may stop new damage but does not restore lost external state.</li>
+<li><strong>Recovery</strong> restores service or data availability after an incident (failover, restore, replay, repair, traffic shift, or a compensating change). Recovery can use a new artifact; it is not synonymous with code rollback.</li>
+<li><strong>Resumption/rehydration</strong> restarts an interrupted agent run from durable state in a fresh execution environment. OpenAI’s Agents SDK explicitly describes externalized state, snapshotting and rehydration after sandbox loss (F, D1–D2 capability). <a href="https://openai.com/index/the-next-evolution-of-the-agents-sdk/">The next evolution of the Agents SDK</a>, Apr. 15, 2026.</li>
+</ol>
+<p><strong>R:</strong> A “retry” or rehydration can preserve the same intent while changing execution identity; it should not be counted as a rollback or as proof the production incident was recovered. Public cases do not provide a shared taxonomy or rates for these outcomes (U).</p>
+<h2 id="cross-repository-and-maintenance-operations">Cross-repository and maintenance operations</h2>
+<p>Sourcegraph Agentic Batch Changes documents repository research, a plan, a one-repository preview, staged rollout, changeset creation, CI/conflict monitoring, and iteration across many repositories. It lists dependency/CVE upgrades, framework migrations, documentation/<code>AGENTS.md</code> refreshes, and monorepo splits as use cases. Canary review and pauses between stages are explicit; merge remains in the code host or supported merge view (F, D1–D2 product capability). <a href="https://sourcegraph.com/docs/agentic-batch-changes">Agentic Batch Changes</a>, accessed 2026-10-05.</p>
+<p>Round 1 also records that Uber reports managed agents handling code review, self-healing CI, visual E2E PR validation, on-call triage, incoming bugs, and maintenance, with human reviews/escalations (C, D3 self-reported). <a href="https://www.uber.com/gb/en/blog/efficient-software-factory/">Running a Software Factory Efficiently at Uber Scale</a>, Aug. 27, 2026.</p>
+<p><strong>X/R:</strong> Safe multi-repository maintenance is repeatedly presented as staged execution plus CI/conflict feedback rather than one all-at-once edit. That controls blast radius; it does not establish that generated changes are semantically correct across repositories. Unknowns include partial rollout recovery, dependency graph drift, ownership conflicts, and the cost of manually validating thousands of changes.</p>
+<h2 id="credentials-identity-network-and-policy">Credentials, identity, network, and policy</h2>
+<p>GitHub’s coding-agent description states that agents push only to branches they created, the requesting developer cannot approve the resulting PR, internet access is allow-listed, and Actions workflows do not run without human approval (F, D2–D3 product control). <a href="https://github.blog/news-insights/product-news/github-copilot-meet-the-new-coding-agent/">Meet the new coding agent</a>, May 19, 2025; <a href="https://github.blog/changelog/2025-07-15-configure-internet-access-for-copilot-coding-agent/">Configure internet access</a>, Jul. 16, 2025.</p>
+<p>GitHub’s agentic security principles add two important boundaries: sensitive data and CI secrets are not automatically passed to the agent, and tokens are revoked after a session; agent actions are attributed to both initiator and agent. It also warns that approvals are not a server-side security boundary and that irreversible changes require a human gate (F, D2–D3 product policy). <a href="https://github.blog/ai-and-ml/github-copilot/how-githubs-agentic-security-principles-make-our-ai-agents-as-secure-as-possible/">Agentic security principles</a>, Nov. 25, 2025.</p>
+<p>OpenAI describes managed configuration, constrained execution, network policies, agent-native logs, and OpenTelemetry events for prompts, tool approvals, tool results, MCP use, and network allow/deny decisions. It uses those logs for security triage and rollout tuning (F/C, D3 internal practice; self-reported). <a href="https://openai.com/index/running-codex-safely/">Running Codex safely at OpenAI</a>, May 8, 2026.</p>
+<p>Google’s agent-governance documentation models agent identity, an agent/tool registry, explicit IAM policies, content-security filters, and semantic policies; default-deny connections are described as a governance control (F, D1–D2 product capability). <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern">Govern your agents</a>, accessed 2026-10-05.</p>
+<p>GitHub’s <code>pull_request_target</code> guidance is a concrete CI failure boundary: checking out and executing untrusted PR code with privileged secrets can create a “pwn request”; the safer <code>pull_request</code> event or explicit policy is recommended, with enforcement scheduled for Nov. 2, 2026 for affected public repositories (F, D3 platform policy). <a href="https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target">Securely using pull_request_target</a>, accessed 2026-10-05.</p>
+<p><strong>X:</strong> Current controls converge on least privilege, separate agent identity, network restrictions, non-default secret access, attribution, and an approval or policy boundary before irreversible state changes. <strong>U:</strong> public material does not establish how reliably these policies survive custom MCP servers, supply-chain changes, nested agents, or operator workarounds.</p>
+<h2 id="cost-observability-and-governance">Cost, observability, and governance</h2>
+<p>AWS guidance says agent observability must correlate end-to-end traces across agents, models, tools and knowledge bases; track latency, success, resource use, tokens and cost by agent/environment/model; and monitor quality, guideline compliance and adoption/business value (F, D1–D2 guidance). <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/govern-architect-agentic-ai/cross-cutting-concerns.html">Cross-layer concerns</a>, accessed 2026-10-05. Its platform-operations guidance likewise separates a central observability account and records reasoning-step latency, tool-call success, model error rates and spend attribution (F, D1–D2). <a href="https://docs.aws.amazon.com/es_es/prescriptive-guidance/latest/agent-ops-maturity-roadmap-for-enterprise-ai/platform-operations.html">Platform operations</a>, accessed 2026-10-05.</p>
+<p>OpenAI’s tracing documentation describes session/turn/step traces with inputs, outputs, duration and status, and exportable traces (F, D1–D2 capability). <a href="https://developers.openai.com/api/docs/guides/agents-api/tracing">Agents API tracing</a>, accessed 2026-10-05. These traces are execution evidence; they do not by themselves prove accepted product outcomes, quality, or a safe autonomy level.</p>
+<p>Google Cloud’s 2025 security/governance report claims organizations with formal governance are more likely to adopt agentic AI, while its 2026 infrastructure report identifies security, governance and operations as major scaling challenges (C, D2 survey/self-reported). These are signals about adoption concerns, not causal evidence. <a href="https://cloud.google.com/resources/content/csa-the-state-of-ai-security-and-governance">CSA State of AI Security &#x26; Governance 2025</a>, 2025; <a href="https://cloud.google.com/blog/topics/ai-infrastructure/state-of-ai-infrastructure-report-agent-governance-and-security">State of AI infrastructure</a>, Aug. 24, 2026.</p>
+<p><strong>R:</strong> Cost needs to be joined to accepted outcomes and human attention, not reported as token spend alone. A cheap run that creates a manual incident or rollback can be economically worse; a costly run that prevents a high-blast-radius failure may be justified. No public cross-case denominator currently supports a common cost-per-accepted-change or cost-per-recovered-incident metric (U).</p>
+<h2 id="governance-boundaries-and-failure-modes-cross-node">Governance boundaries and failure modes (cross-node)</h2>
+<ol>
+<li><strong>Authorization confusion:</strong> a “suggestion” UI may be bypassed through an API; GitHub explicitly states approvals are convenience, not a security control (F).</li>
+<li><strong>Identity confusion:</strong> a human initiator, agent identity, service account, and deployment actor can be conflated unless each event is attributed (F/X).</li>
+<li><strong>Prompt/log injection:</strong> incident tickets, repository files, CI output and telemetry are untrusted inputs to an agent; current public controls describe filters and scoped access but not complete prevention (F/U).</li>
+<li><strong>Policy drift:</strong> allow-lists, branch protections, network rules, model versions, and MCP tools change faster than runbooks; stale policy can make an apparently safe workflow unsafe (R/U).</li>
+<li><strong>Audit gaps:</strong> traces may exist without retention, cross-system correlation, immutable evidence, or an operator who reviews them (F/U).</li>
+<li><strong>Autonomous remediation loops:</strong> a remediation agent can repeatedly trigger deploy/alert/repair cycles; bounded retries, budgets, circuit breakers, and a human escalation path are not consistently disclosed (H/U).</li>
+<li><strong>Recovery ambiguity:</strong> rehydrating an agent run, rolling back code, and recovering service/data are different actions; public case reports frequently use “recovery” without enough detail to classify it (R/U).</li>
+</ol>
+<h2 id="what-this-node-establishes-and-does-not-establish">What this node establishes and does not establish</h2>
+<p><strong>Established (F/X):</strong> event-driven agent operations are being integrated with observability, ticketing and communication systems; durable run state and isolated execution are explicit runtime capabilities; security controls cluster around identity, least privilege, network/secret restrictions, attribution and gates before irreversible actions; cost/quality/trace telemetry is treated as cross-cutting rather than a post-hoc dashboard.</p>
+<p><strong>Observed but self-reported (C, mostly D2–D3):</strong> OpenAI and Uber describe internal agent-first development and operations; AWS, GitHub, Google and OpenAI document product capabilities and controls. These sources show mechanisms and stated boundaries, not independent evidence that autonomous remediation or release is broadly reliable.</p>
+<p><strong>Unknown (U):</strong> population prevalence; incident rates; rollback versus recovery success; false-positive/negative rates; secret-exfiltration or policy-bypass rates; cost per accepted outcome; maintenance correctness across repositories; and how often humans actually inspect agent traces.</p>
+<h2 id="implications-for-the-next-round-not-design-recommendations">Implications for the next round (not design recommendations)</h2>
+<p>The next synthesis should compare these operations/security mechanisms against the six Round 1 workflow families plus the runtime substrate and record, for each case: trigger identity, durable control object, execution scope, production authority, rollback/recovery semantics, telemetry retention, cost denominator, and escalation owner. It should preserve the difference between a documented capability (D1/D2), a self-reported internal practice (D3), and independent operational evidence (D4).</p>
+</main></body>
+</html>

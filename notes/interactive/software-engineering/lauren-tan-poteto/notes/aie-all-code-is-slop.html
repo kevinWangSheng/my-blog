@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lauren Tan (`@poteto`) — *All Code Is Slop (Except Mine)* 调研笔记</title>
+<style>
+:root{color-scheme:light dark}body{margin:0;background:#faf9f6;color:#1c1b19;font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",system-ui,sans-serif}main{max-width:820px;margin:0 auto;padding:40px 20px 80px}a{color:#c2410c}h1,h2,h3{line-height:1.3}h2{margin-top:2.2em;padding-bottom:.3em;border-bottom:1px solid #e7e5e4}pre{background:#f5f5f4;padding:12px 14px;border-radius:8px;overflow:auto;font-size:13px}code{font-size:.9em}table{border-collapse:collapse;display:block;overflow-x:auto;font-size:14px}th,td{border:1px solid #e7e5e4;padding:6px 10px;vertical-align:top}blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid #d6d3d1;color:#57534e}img{max-width:100%}.back{font:13px ui-monospace,monospace;color:#78716c;text-decoration:none}@media (prefers-color-scheme:dark){body{background:#1a1918;color:#e7e5e4}a{color:#fb923c}pre{background:#292524}th,td,h2{border-color:#44403c}blockquote{border-color:#57534e;color:#a8a29e}}
+</style>
+</head>
+<body><main>
+<a class="back" href="/my-blog/notes/">← 返回技术笔记库</a>
+<h1 id="lauren-tan-poteto--all-code-is-slop-except-mine-调研笔记">Lauren Tan (<code>@poteto</code>) — <em>All Code Is Slop (Except Mine)</em> 调研笔记</h1>
+<blockquote>
+<p><strong>来源背景</strong>：AI Engineer CODE 2026（San Francisco）主题演讲（Keynote）及相关社区技术拆解<br>
+<strong>演讲时间</strong>：2026 年 11 月 11 日（已通过多篇参会笔记与 AI Engineer 官方页面交叉核验）<br>
+<strong>演讲者</strong>：Lauren Tan（网名 <code>@poteto</code> / Potato）——SpaceX / xAI（公开记录亦记作 SpaceXSI / SpaceXAI）Grok Bot 团队 Principal Engineer；曾任 Meta React Compiler 核心团队成员、Netflix 工程师，开源 Agent 工作流插件 <code>pstack</code> 作者。</p>
+</blockquote>
+<hr>
+<h2 id="1-演讲概览与核心数据已核验">1. 演讲概览与核心数据（已核验）</h2>
+<p>在自治编程 Agent 能够以极高速度产出代码的背景下，Lauren Tan 在 <em>All Code Is Slop (Except Mine)</em> 中分享了其团队将 Agent 工程化落地到生产环境的真实数据与方法论：</p>
+<table>
+<thead>
+<tr>
+<th align="left">指标维度</th>
+<th align="left">公开披露数值</th>
+<th align="left">说明与语境</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><strong>个人月度 PR 增长</strong></td>
+<td align="left">68 PRs（3 月）→ <strong>3,000+ PRs/月</strong>（10 月）</td>
+<td align="left">随环境约束与自动化验证闭环成熟后的吞吐跃迁</td>
+</tr>
+<tr>
+<td align="left"><strong>人均 PR 节奏变化</strong></td>
+<td align="left">~3 PRs / 工程师 → <strong>~300 PRs / 工程师</strong></td>
+<td align="left">团队整体从手工编码节奏转向高自治 Agent 节奏</td>
+</tr>
+<tr>
+<td align="left"><strong>团队月度总 PR 量</strong></td>
+<td align="left"><strong>~11,000 PRs / 月</strong></td>
+<td align="left">包含在严格护栏下自动合并的生产 PR（含夜间自动合并）</td>
+</tr>
+<tr>
+<td align="left"><strong>生产回滚率（Revert Rate）</strong></td>
+<td align="left"><strong>~0.5%</strong>（&#x3C; 1%）</td>
+<td align="left">在千级/万级 PR 吞吐下维持的稳定性基准</td>
+</tr>
+<tr>
+<td align="left"><strong>验证 Token 占比</strong></td>
+<td align="left"><strong>~70%</strong></td>
+<td align="left">日常 Token 消耗中约七成用于运行时与自动化验证，而非纯代码生成</td>
+</tr>
+<tr>
+<td align="left"><strong>代码注释清理比例</strong></td>
+<td align="left">禁止约 <strong>~99%</strong> 的代码注释</td>
+<td align="left">防止注释成为 Agent 绕过逻辑或强行合理化错误实现的“逃生舱”</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="2-核心论点为什么all-code-is-slop-except-mine">2. 核心论点：为什么“All Code Is Slop (Except Mine)”？</h2>
+<h3 id="21-从写代码转向构建高信任环境">2.1 从“写代码”转向“构建高信任环境”</h3>
+<p>演讲标题带有挑衅性，直指 AI 编程时代的现实矛盾：<strong>当 Agent 具备生成海量代码的能力时，如果不对环境施加刚性约束，它只会以同样惊人的速度批量制造“Slop”</strong>（表面看似合理、实则充满隐蔽缺陷、临时补丁与反模式的低质量代码）。</p>
+<p>Lauren Tan 指出，工程瓶颈已经从“代码编写”彻底转移到**“信任与验证”<strong>，以及</strong>“意图定义与环境设计”<strong>。在 Agent 主导产出的团队中，人类工程师的核心职责不再是逐行手写代码，而是</strong>设计和维护一个高信任度的工程环境（curating a trustworthy environment）**，让 Agent 在结构约束下“默认只能做正确的事”。</p>
+<h3 id="22-为什么偏爱米其林厨房与软件花园而非天真的软件工厂">2.2 为什么偏爱“米其林厨房”与“软件花园”，而非天真的“软件工厂”？</h3>
+<ul>
+<li><strong>对天真“软件工厂（Software Factory）”的批判</strong><br>
+行业常把规模化 AI 编程类比为“软件工厂”，但这种隐喻容易误导团队追求无脑流水线式的暴力扩产。Lauren 强调：<strong>自动化一个糟糕的内循环，只会更快地生产更多 slop</strong>（<em>automating a sloppy loop only produces more slop faster</em>）。</li>
+<li><strong>米其林厨房（Michelin Kitchen）隐喻</strong><br>
+她更倾向于将高标准的 Agent 工程团队比作<strong>米其林星级厨房</strong>：
+<ul>
+<li>人类工程师不再是自己切每根菜、炒每道菜的普通厨工（line cook），而是<strong>主厨（head chef）</strong>；</li>
+<li>各类 Coding Agents 和 Sub-agents 是<strong>后厨团队（kitchen staff）</strong>；</li>
+<li>最终出品质量不取决于主厨是否亲手炒每一盘菜，而取决于主厨提前建立的<strong>备菜体系（prep）、专用工具、标准化操作规程（skills / playbooks）以及严格的出菜品控（quality control）</strong>。</li>
+</ul>
+</li>
+<li><strong>软件花园（Software Garden）隐喻</strong><br>
+当 Agent 每天向仓库持续灌入数百上千个变更时，代码库不再是静态的文档集合，而是一个<strong>有机生长的生态系统</strong>：
+<ul>
+<li><strong>Code is Memory（代码即记忆）</strong>：代码库本身就是 Agent 最大的上下文输入和范式模板；</li>
+<li><strong>杂草效应</strong>：一旦仓库里残留了临时 workaround、废弃写法或糟糕抽象，后续 Agent 会将其误认为“团队既定风格”并像杂草（weeds）一样疯狂复制；</li>
+<li><strong>刚性骨架</strong>：架构边界、类型系统和静态分析就像花园里的混凝土结构与支架，决定代码如何健康生长。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="3-trust-first-then-parallelism先建立信任再谈并行">3. Trust First, Then Parallelism（先建立信任，再谈并行）</h2>
+<p>许多开发者尝试通过同时打开几十上百个 Agent 窗口来强行拉升产出，结果却淹没在无穷无尽的 slop 修复与人工排障中。Lauren Tan 对此提出明确原则：</p>
+<blockquote>
+<p><strong>吞吐量是信任度的函数，而非并行度的函数（Throughput is a function of trust, not parallelism）。</strong></p>
+</blockquote>
+<ul>
+<li><strong>反模式</strong>：如果连 <strong>1 个</strong> Agent 的产出都无法信任，把并行度拉到 <strong>100 个</strong>只会把人工审查和调试成本放大 100 倍。</li>
+<li><strong>正确演进路径（The Trust Curve）</strong>：
+<ol>
+<li>先重度打磨单个 Agent 的<strong>本地内循环（inner loop）</strong>——补齐 API 约束、静态检查、运行时自检与验证工具；</li>
+<li>直到单个 Agent 能够在无人干预下稳定交付高质量、可自证正确的代码；</li>
+<li>再逐步放开<strong>并行云端 Agent</strong> 与高自动化合入流程。</li>
+</ol>
+</li>
+</ul>
+<hr>
+<h2 id="4-倒置信任金字塔the-inverse-trust-pyramid--poteto-pyramid">4. 倒置信任金字塔（The Inverse Trust Pyramid / “Poteto Pyramid”）</h2>
+<p>面对 Agent 反复犯错，工程师最本能的反应是在 <code>AGENTS.md</code>、<code>CLAUDE.md</code> 或系统提示词里不断追加自然语言警告。Lauren Tan 认为这种“散文补丁（prose band-aids）”极其脆弱——Agent 在上下文压力下极易忽略、遗忘甚至强行合理化绕过文本规则，而人工逐行 Code Review 在千级 PR 规模下更会直接崩盘。</p>
+<p>她提出了<strong>倒置信任金字塔（Inverse Trust Pyramid，社区亦称 Poteto Pyramid）</strong>，将信任重心从“软约束”彻底下沉到“硬约束”：</p>
+<pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>+-----------------------------------------------------------------------+</span></span>
+<span class="line"><span>|  [最宽层] 代码库设计与静态分析                                           |</span></span>
+<span class="line"><span>|  Codebase Design, APIs, Types, Compilers, Lint &#x26; Dependency Rules     |</span></span>
+<span class="line"><span>|  → 从结构上限制 Agent “物理上被允许写出什么代码”，零人工介入拦截           |</span></span>
+<span class="line"><span>+-----------------------------------------------------------------------+</span></span>
+<span class="line"><span>        \                                                       /</span></span>
+<span class="line"><span>         +-----------------------------------------------------+</span></span>
+<span class="line"><span>         |  [中间层] 自动化可执行验证与形式化验证                  |</span></span>
+<span class="line"><span>         |  Executable Verification Skills, CDP, Feature Maps, |</span></span>
+<span class="line"><span>         |  State Charts, TLA+ &#x26; Lean                          |</span></span>
+<span class="line"><span>         |  → 让 Agent 产出实证材料（截图/录屏/状态转移/数学证明）  |</span></span>
+<span class="line"><span>         +-----------------------------------------------------+</span></span>
+<span class="line"><span>                  \                                   /</span></span>
+<span class="line"><span>                   +---------------------------------+</span></span>
+<span class="line"><span>                   |  [最窄层] 散文规则与人工评审       |</span></span>
+<span class="line"><span>                   |  Prose AGENTS.md &#x26; Human Review |</span></span>
+<span class="line"><span>                   |  → 仅留给无法程序化的高阶判断      |</span></span>
+<span class="line"><span>                   +---------------------------------+</span></span></code></pre>
+<h3 id="各层核心机制解析">各层核心机制解析</h3>
+<ol>
+<li><strong>顶层/最宽层：代码库设计与静态分析（Deterministic Constraints）</strong>
+<ul>
+<li>包括清晰的 API 设计、严格的目录与模块边界、强类型系统、编译器检查、自定义 Lint 规则和依赖图分析。</li>
+<li>目标不是“劝告 Agent 别犯错”，而是<strong>让错误写法无法通过编译或 CI</strong>。</li>
+</ul>
+</li>
+<li><strong>中间层：可执行验证技能、运行时与形式化验证（Verification）</strong>
+<ul>
+<li><strong>Chrome DevTools Protocol (CDP)</strong>：赋予 Agent 真实操控浏览器与运行中客户端的能力，而非靠“看代码觉得没问题”。</li>
+<li><strong>Feature Maps（功能地图）</strong>：以用户视角构建的应用空间/功能词典，为人类和 Agent 提供共享词汇表（说明如何触达每个功能、该断言哪些状态或快照），防止 Agent 改错 UI 区域（如误改错误的侧边栏或控件）。</li>
+<li><strong>Verification Skills &#x26; CLI Drivers</strong>：将可复用的命令行驱动封装进 Agent Skills，用确定性命令操作应用并自动导出验证产物（截图、录屏、日志），既提升可靠性又节省 Token。</li>
+<li><strong>State Charts（状态图）</strong>：通过 <code>pstack</code> 等工具对面向用户的状态机与状态转移建模可视化，让人类审查者能够直接对照状态图与录屏/截图验收。</li>
+<li><strong>形式化验证（Formal Verification）</strong>：对高风险并发或核心算法引入 TLA+ 与 Lean（详见第 5 节）。</li>
+</ul>
+</li>
+<li><strong>底层/最窄层：散文提示与人工评审（Prose &#x26; Human Review）</strong>
+<ul>
+<li><code>AGENTS.md</code> 等文本规则只作为最后兜底，保持精简。</li>
+<li>人类评审的重点从“代码考古（line-by-line code archaeology）”转变为<strong>审查验证产物</strong>（videos, screenshots, logs, state transitions）以及做高阶架构/产品决策。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="5-corrections-as-code将纠错代码化与真实工程案例">5. Corrections as Code（将纠错代码化）与真实工程案例</h2>
+<p><strong>核心原则</strong>：如果一个 Agent 犯了错，而人类只在聊天窗口或 PR 评论里口头纠正它，那么下一个 Agent 必然重犯。<strong>每一次重复出现的纠错，都必须沉淀为仓库里不可绕过的确定性代码检查</strong>（API 改造、Lint 规则、边界分析或自动化测试）。</p>
+<p>以下为演讲及配套拆解中披露的真实案例（主要来自 SpaceX / xAI 的 Electron 桌面客户端 <strong>Grok Bot</strong> 及其内部框架 <strong>Dune</strong>）：</p>
+<ol>
+<li>
+<p><strong>在产品代码中彻底禁止 React <code>useEffect</code></strong></p>
+<ul>
+<li><strong>背景</strong>：团队构建了类似“Electron 版 Next.js”的内部客户端框架 <strong>Dune</strong>，用于固化桌面端工程最佳实践。</li>
+<li><strong>问题</strong>：React 的 <code>useEffect</code> 语义微妙、异步状态管理复杂，Coding Agents 极易误用，频繁导致状态同步 Bug、死循环或用临时 <code>setTimeout</code> 打补丁的糟糕代码。</li>
+<li><strong>落地做法</strong>：通过静态规则在普通产品代码中<strong>全面禁止 <code>useEffect</code></strong>，仅允许在高度受控的 Dune 底层框架 API 内部封装使用。从根源上消除了 Agent 滥用该原语的可能。</li>
+</ul>
+</li>
+<li>
+<p><strong>Electron Main / Renderer 进程边界强制 Lint 与依赖图分析</strong></p>
+<ul>
+<li><strong>背景</strong>：Electron 应用严格区分主进程（main process）与渲染进程（renderer process）。</li>
+<li><strong>落地做法</strong>：引入严格的**依赖图分析器（dependency-graph analyzers）**与自定义 Lint 规则。一旦 Agent 在 renderer 代码中尝试非法导入 main-process 模块，CI 会立即报错失败，在人工介入前自动打回。</li>
+</ul>
+</li>
+<li>
+<p><strong>禁止/清理约 ~99% 的代码注释（99% Comment Ban）</strong></p>
+<ul>
+<li><strong>原因</strong>：首先，代码注释极易随高频变更而过时，且 Agent 往往直接忽略；更关键的是，团队发现 Agent 经常把自然语言注释当作**“逃生舱（escape hatches）”**——用来为不合理的 workaround 或有缺陷的逻辑强行辩护。</li>
+<li><strong>落地做法</strong>：通过策略与检查砍掉约 99% 的注释，迫使意图通过清晰的代码结构、类型与可执行测试表达，而非靠注释“解释为什么这里写得烂”。</li>
+</ul>
+</li>
+<li>
+<p><strong>形式化验证（Formal Verification）：TLA+ 与 Lean</strong></p>
+<ul>
+<li><strong>TLA+</strong>：用于对高度并发的复杂系统行为与关键用户流（例如跨设备/多平台的<strong>通知系统 notifications</strong>）进行模型检验（model-checking），确保不变量在所有可能的状态路径下都成立。</li>
+<li><strong>Lean</strong>：使用定理证明器对底层关键算法进行数学级正确性证明——例如验证自定义 UI **虚拟化库（virtualizer）**的算法属性，从数学上消除列表滚动时的闪烁与抖动（flicker / jitter），捕捉传统单元测试难以覆盖的边界逻辑错误。</li>
+</ul>
+</li>
+<li>
+<p><strong><code>pstack</code> 工作流工具包</strong></p>
+<ul>
+<li>Lauren Tan 开源了基于 Cursor 生态的 Agent 插件/工具包 <code>pstack</code>（含 <code>poteto-mode</code> playbooks、调研技能与 statechart skill），将上述结构化开发与验证闭环转化为可复用的工程工作流。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="6-codebase-gardening代码库园艺">6. Codebase Gardening（代码库园艺）</h2>
+<h3 id="61-什么是-codebase-gardening">6.1 什么是 Codebase Gardening？</h3>
+<p>在 Agent 高频提交的环境中，<strong>Codebase Gardening</strong> 指持续修剪过时代码、清除临时 workaround、重构退化抽象、清理坏样本以及维护架构边界的日常工程实践。</p>
+<h3 id="62-为什么它决定-agent-产出的长期上限">6.2 为什么它决定 Agent 产出的长期上限？</h3>
+<ul>
+<li><strong>防止反模式指数级放大</strong>：由于 Agent 高度依赖代码库现有内容进行模式匹配（Code is Memory），哪怕仓库里只留下少量糟糕实现，Agent 都会将其视为合法先例，在后续数百个 PR 中不断复制放大。</li>
+<li><strong>让每一次清理都产生复利</strong>：清理掉一处坏模式并补上一条自定义 Lint 规则，改变的不只是当前这一行代码，而是改变了<strong>未来所有 Agent 从代码库中学习到的分布</strong>。</li>
+</ul>
+<h3 id="63-关于gardening-pr-占比的核查备注">6.3 关于“Gardening PR 占比”的核查备注</h3>
+<blockquote>
+<p><strong>核查说明</strong>：在目前已检索到的公开演讲总结与社区技术笔记中，明确记录了 Lauren Tan 的月度 PR 规模（个人 68 → 3,000+/月，团队 11,000/月）、~0.5% 回滚率以及 ~70% Token 用于验证任务，但<strong>未找到公开资料明确披露“Codebase Gardening PR 占总 PR 数的精确百分比”</strong>。公开材料一致强调的是：随着代码编写被 Agent 接管，人工与自动化精力重心已大幅向环境维护、护栏建设与验证倾斜，使代码库园艺成为日常高频核心工作。</p>
+</blockquote>
+<hr>
+<h2 id="7-参考来源已核验">7. 参考来源（已核验）</h2>
+<blockquote>
+<p>注：以下来源均为本次调研中检索核验的公开页面域名与出处（搜索工具返回为 Google Grounding 重定向链接，故此处如实标注来源站点与标题/语境，不臆造未核验的直链路径）。</p>
+</blockquote>
+<ol>
+<li><strong>AI Engineer 官方演讲页面与议程摘要（<code>ai.engineer</code>）</strong>
+<ul>
+<li>演讲：<em>All Code Is Slop (Except Mine)</em> — Lauren Tan（SpaceXSI / Grok Bot），AI Engineer CODE 2026（San Francisco）。</li>
+<li>核验内容：Code is Memory、Inverse Trust Pyramid（Poteto Pyramid）、反对 <code>AGENTS.md</code> 散文补丁、月度 PR 增长曲线（68 → 3,000+ / 11,000）、Feature Maps、CDP 与 Verification Skills、TLA+ &#x26; Lean、<code>pstack</code>。</li>
+</ul>
+</li>
+<li><strong>AI Engineer YouTube 频道录像（<code>youtube.com</code>）</strong>
+<ul>
+<li>视频标题：<em>All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI</em>（AI Engineer 官方频道）。</li>
+<li>核验内容：Michelin Kitchen 隐喻、Trust First Then Parallelism、从写代码向环境策划与品控转型。</li>
+</ul>
+</li>
+<li><strong>Sean Weldon 技术拆解笔记（<code>sean-weldon.com</code>）</strong>
+<ul>
+<li>核验内容：SpaceX/xAI Grok Bot 客户端架构、内部 Electron 框架 <strong>Dune</strong>、在产品代码中全面禁止 <code>useEffect</code>、Electron Main/Renderer 依赖图与 Lint 边界检查、Software Garden 与环境变量管理。</li>
+</ul>
+</li>
+<li><strong>Pradeep Gowda 技术博客笔记（<code>btbytes.com</code>，<em>here you go</em>）</strong>
+<ul>
+<li>核验内容：演讲日期（2026 年 11 月 11 日，San Francisco）、团队月度 ~11,000 PRs、~0.5% 回滚率、~99% 注释禁令、TLA+ 与 Lean 形式化验证、倒置信任金字塔三层结构。</li>
+</ul>
+</li>
+<li><strong>Newsfilter / 社区综合摘要（<code>newsfilter.io</code>、<code>redreamality.com</code>、<code>zexingguo.com</code>、<code>biggo.com</code>）</strong>
+<ul>
+<li>核验内容：~3 PRs → ~300 PRs/工程师跃迁、~70% 日常 Token 用于验证、“Throughput is a function of trust, not parallelism”、Michelin Kitchen 与 Software Garden 对比、TLA+（notifications）与 Lean（virtualizer）具体应用场景。</li>
+</ul>
+</li>
+</ol>
+</main></body>
+</html>
