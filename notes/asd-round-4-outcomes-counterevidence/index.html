@@ -1,0 +1,321 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="Round 4：现有证据在生产率、质量、review 负担、成本、可靠性、安全、自主性和维护上能与不能证明什么。"><link rel="canonical" href="https://kevinwangsheng.github.io/my-blog/notes/asd-round-4-outcomes-counterevidence/"><link rel="icon" type="image/svg+xml" href="/my-blog/favicon.svg"><link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/my-blog/rss.xml"><meta property="og:title" content="Round 4 — Outcomes, counterevidence, and generalization limits — piggy"><meta property="og:description" content="Round 4：现有证据在生产率、质量、review 负担、成本、可靠性、安全、自主性和维护上能与不能证明什么。"><meta property="og:type" content="article"><meta property="og:url" content="https://kevinwangsheng.github.io/my-blog/notes/asd-round-4-outcomes-counterevidence/"><meta property="og:site_name" content="piggy"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><title>Round 4 — Outcomes, counterevidence, and generalization limits — piggy</title><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/my-blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.D1flA_eR.js"></script><!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions --><script>
+      (function () {
+        function applySavedTheme(doc) {
+          try {
+            const target = doc || document;
+            const saved = localStorage.getItem('toybox-theme');
+            if (saved === 'dark') {
+              target.documentElement.classList.add('dark');
+            } else {
+              target.documentElement.classList.remove('dark');
+            }
+          } catch (e) {}
+        }
+
+        applySavedTheme(document);
+
+        if (!window.__toyboxThemeSyncBound) {
+          window.__toyboxThemeSyncBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              applySavedTheme(ev.newDocument);
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applySavedTheme(document);
+          });
+        }
+      })();
+    </script><link rel="stylesheet" href="/my-blog/_astro/BaseLayout.Cr28M55P.css"></head><body class="min-h-screen flex flex-col selection:bg-[#FF4826]/20 selection:text-[#FF4826] reading-mode"><header class="sticky top-0 z-40 w-full backdrop-blur-md transition-colors duration-300 bg-[var(--bg-canvas)]/88 border-b border-[var(--border-subtle)]"><div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4"><!-- Brand Mark --><a href="/my-blog/" class="group inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none" aria-label="回到首页"><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--accent-red)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] flex items-center justify-center text-white font-display font-extrabold text-xs sm:text-sm transition-transform duration-150 group-hover:-rotate-6 group-hover:scale-105">GG</span><div class="flex flex-col leading-none"><span class="font-display font-bold text-sm sm:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">piggy</span><span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider hidden sm:block">AGENT INFRA · WORKBENCH</span></div></a><!-- Minimal Primary Navigation --><nav aria-label="主导航" class="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 rounded-2xl bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] min-w-0"><a href="/my-blog/" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Home</a><a href="/my-blog/notes" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 bg-[var(--text-primary)] text-[var(--bg-surface)]" aria-current="page">Notes</a><a href="/my-blog/playground" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Playground</a></nav><!-- Compact Theme Toggle (Pure vanilla JS — CSS Grid overlap locks exact width across themes) --><button id="nav-theme-toggle" type="button" class="toy-btn shrink-0 px-2 sm:px-2.5 justify-center py-1.5 text-xs font-mono" aria-label="切换明暗主题" title="切换明暗工作台"><span class="inline-grid items-center justify-items-center"><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap dark:invisible"><svg class="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><span class="hidden md:inline">DAY</span></span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap invisible dark:visible"><svg class="w-3.5 h-3.5 shrink-0 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span class="hidden md:inline text-[#00E5FF]">GEEK</span></span></span></button></div></header><script>
+  (function () {
+    function bindNavThemeToggle() {
+      const btn = document.getElementById('nav-theme-toggle');
+      if (!btn || btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try {
+          localStorage.setItem('toybox-theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('toybox:theme-change', { detail: { isDark: nextDark } }));
+      });
+    }
+
+    bindNavThemeToggle();
+    if (!window.__toyboxNavThemeBound) {
+      window.__toyboxNavThemeBound = true;
+      document.addEventListener('astro:page-load', bindNavThemeToggle);
+    }
+  })();
+</script><main class="flex-1 w-full"><article class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"><!-- Back link --><div class="mb-8"><a href="/my-blog/notes/agentic-software-delivery" class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><span>←</span><span>返回《Agentic Software Delivery：当前实践、流程家族与控制边界》</span></a></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"><!-- Main Article Column --><div class="lg:col-span-8 max-w-[68ch] w-full min-w-0"><header class="mb-8 pb-8 border-b border-[var(--border-subtle)] space-y-4"><div class="flex flex-wrap items-center gap-2.5 text-xs font-mono"><span class="px-2.5 py-0.5 rounded-md font-semibold bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]">长文</span><span class="text-[var(--text-muted)]">2026-10-05</span><span class="text-[var(--text-muted)]">·</span><span class="text-[var(--text-muted)]">阅读约 10 分钟</span></div><h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-[1.2] text-[var(--text-primary)]">Round 4 — Outcomes, counterevidence, and generalization limits</h1><p class="text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">Round 4：现有证据在生产率、质量、review 负担、成本、可靠性、安全、自主性和维护上能与不能证明什么。</p><div class="flex flex-wrap gap-1.5 pt-1"><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#agents</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#software-factory</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#research</span></div></header><!-- Collapsible Mobile TOC (visible below lg) --><details class="lg:hidden mb-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] group"><summary class="px-4 py-3 cursor-pointer select-none list-none flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]"><span>ON THIS PAGE // 目录 (18)</span><span class="transition-transform duration-200 group-open:rotate-180" aria-hidden="true">▾</span></summary><nav aria-label="文章目录" class="px-4 pb-4 pt-2 border-t border-[var(--border-subtle)] space-y-2 text-sm max-h-72 overflow-y-auto"><a href="#how-to-read-the-claims" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">How to read the claims</a><a href="#evidence-ledger" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Evidence ledger</a><a href="#outcome-by-outcome-synthesis" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Outcome-by-outcome synthesis</a><a href="#productivity-and-throughput" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Productivity and throughput</a><a href="#quality-and-correctness" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Quality and correctness</a><a href="#review-burden-and-human-time" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Review burden and human time</a><a href="#cost-and-economics" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Cost and economics</a><a href="#reliability-recovery-and-long-running-operation" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Reliability, recovery, and long-running operation</a><a href="#security-and-governance" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Security and governance</a><a href="#autonomy-and-release-authority" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Autonomy and release authority</a><a href="#maintenance-and-long-term-coherence" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Maintenance and long-term coherence</a><a href="#what-recurs-versus-what-depends-on-context" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">What recurs versus what depends on context</a><a href="#recurrent-patterns-cross-case-not-superiority-claims" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Recurrent patterns (cross-case, not superiority claims)</a><a href="#context-dependent-patterns" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Context-dependent patterns</a><a href="#claims-that-must-not-be-generalized-from-the-current-evidence" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Claims that must not be generalized from the current evidence</a><a href="#evidence-gaps-that-define-the-next-collection-target" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Evidence gaps that define the next collection target</a><a href="#bottom-line-for-the-research-record" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Bottom line for the research record</a><a href="#source-register" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Source register</a></nav></details><!-- Static Markdown Body with Shiki Dual-Theme Highlighting --><div class="prose-article"><p><strong>Status</strong>: first cross-case synthesis complete; research cut 2026-10-05.<br>
+<strong>Inputs</strong>: <a href="/my-blog/notes/asd-r1-synthesis">Round 1 synthesis</a>, <a href="/my-blog/notes/asd-r2-synthesis">Round 2 synthesis</a>, and <a href="/my-blog/notes/asd-round-3-synthesis">Round 3 synthesis</a> plus their evidence notes.<br>
+<strong>Purpose</strong>: compare what the available evidence does and does not establish about productivity, quality, review burden, cost, reliability, security, autonomy, and maintenance. This note records outcomes and evidence limits; it does not recommend a future environment.</p>
+<h2 id="how-to-read-the-claims">How to read the claims</h2>
+<p>The project evidence labels are retained: <strong>F</strong> direct fact, <strong>C</strong> named case observation, <strong>X</strong> repeated cross-case pattern, <strong>R</strong> reasoned inference, <strong>H</strong> testable hypothesis, and <strong>U</strong> unknown or insufficient evidence. Deployment state is <strong>D0</strong> concept, <strong>D1</strong> demo/prototype, <strong>D2</strong> pilot/internal trial, <strong>D3</strong> sustained production practice, and <strong>D4</strong> independently corroborated production evidence.</p>
+<p>An outcome claim is only comparable when its unit, denominator, exposure period, task mix, version/context, and comparator are known. A count of merged PRs, generated lines, tokens, or agent runs is an operational-volume measure; it is not by itself a productivity, quality, or safety outcome.</p>
+<h2 id="evidence-ledger">Evidence ledger</h2>
+<table>
+<thead>
+<tr>
+<th>Source and population</th>
+<th>Reported result</th>
+<th>Denominator/comparator</th>
+<th>Evidence interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>METR randomized study, 16 experienced open-source developers, 246 tasks (tools used Feb–Jun 2025; published Jul 2025)</td>
+<td>AI-enabled condition was 19% slower on the study tasks, despite developers expecting a speedup</td>
+<td>Randomized task-level comparison; specific repositories, participants, and tool vintage</td>
+<td><strong>F; independent controlled evidence for this study only, not a deployment state.</strong> Strong causal counterevidence against universal speedup. It does not estimate 2026 factories or other populations. <a href="https://metr.org/Early_2025_AI_Experienced_OS_Devs_Study-paper.pdf">paper</a></td>
+</tr>
+<tr>
+<td>METR 2026 follow-up design update and survey</td>
+<td>Early-2026 estimates are affected by developers/tasks selecting out of AI-disallowed conditions; later self-reports show larger value uplift but are hard to calibrate</td>
+<td>Selection effects, self-report and task substitution make magnitude uncertain</td>
+<td><strong>F/C, current measurement caveat.</strong> This supersedes any simple use of the 2025 slowdown as a current overall estimate. <a href="https://metr.org/blog/2026-02-24-uplift-update/">update</a> <a href="https://metr.org/blog/2026-05-11-ai-usage-survey/">survey</a></td>
+</tr>
+<tr>
+<td>DORA Research 2025, nearly 5,000 technology professionals plus 100+ hours qualitative data</td>
+<td>AI adoption associated with throughput and product-performance gains but lower delivery stability; platform and organizational conditions mediate results</td>
+<td>Observational survey; no random assignment to a particular agent workflow and no universal treatment effect</td>
+<td><strong>F/C; independent observational survey evidence, not a deployment state.</strong> Supports a system-level tradeoff signal, not causal proof for a workflow. <a href="https://dora.dev/research/2025/dora-report/">DORA</a></td>
+</tr>
+<tr>
+<td>OpenAI harness engineering internal case</td>
+<td>Roughly 1,500 merged PRs and ~1M generated lines over five months; “one-tenth the time” estimate</td>
+<td>No task-level baseline, rejected/attempted PR denominator, defect denominator, review minutes, or independent control</td>
+<td><strong>C, D2–D3 self-report.</strong> Demonstrates scale and a mechanism; efficacy, quality, cost, and long-term coherence remain unproven. <a href="https://openai.com/index/harness-engineering/">case</a></td>
+</tr>
+<tr>
+<td>Sourcegraph Agentic Batch Changes beta</td>
+<td>Nearly 1,000 beta changesets merged; classic product customers merged hundreds of thousands</td>
+<td>Beta attempts, closed/rejected changesets, repository count, escaped defects, reviewer time and cost not disclosed</td>
+<td><strong>C, D2.</strong> Evidence of use and staged mechanics, not a success rate or safety estimate. <a href="https://sourcegraph.com/blog/introducing-agentic-batch-changes">case</a></td>
+</tr>
+<tr>
+<td>GitLab governance survey/article, >1,500 developers and technology leaders</td>
+<td>73% concerned about long-term maintainability; 86% agree unguided AI can compound technical debt</td>
+<td>Survey population and wording reported; no link to a specific workflow or causal mechanism</td>
+<td><strong>F/C, observational counterevidence.</strong> Measures concern and perceived risk, not observed defect or maintenance rates. <a href="https://about.gitlab.com/blog/govern-agentic-ai-mcps-code-assistants/">article</a></td>
+</tr>
+</tbody>
+</table>
+<p>Within the reviewed public materials and the 2026-10-05 cutoff, no case supplies a complete denominator for <strong>agent-authored changes attempted → accepted → released → escaped defect → rollback</strong>, while also reporting human active minutes and cost. That absence is itself a cross-case evidence finding (<strong>X/U</strong>), not evidence that those rates are favorable.</p>
+<h2 id="outcome-by-outcome-synthesis">Outcome-by-outcome synthesis</h2>
+<h3 id="productivity-and-throughput">Productivity and throughput</h3>
+<p><strong>Supported</strong>: Agent systems can increase execution volume or shorten parts of a task path in particular contexts. OpenAI reports high merged-PR volume in an agent-first repository; Sourcegraph reports beta changeset volume; GitHub, Jules, and similar products document asynchronous issue-to-PR and CI-repair mechanisms (<strong>F/C, D1–D3</strong>). Across cases, automation is most consistently placed in execution, routine validation, PR preparation, event routing, and maintenance (<strong>X</strong>, Rounds 2–3).</p>
+<p><strong>Counterevidence</strong>: METR’s randomized result is a measured slowdown for experienced developers on mature-repository tasks. DORA’s observational relationship combines higher throughput with lower delivery stability. These findings rule out the claim that adding an agent or increasing autonomy automatically improves delivery speed (<strong>F</strong> within scope; <strong>R</strong> against universalization).</p>
+<p><strong>What cannot be generalized</strong>: Public reports do not support a common percentage improvement. “One-tenth the time,” merged-PR counts, and changeset counts use incompatible units and omit exposure and rejection denominators. Current evidence supports the narrower statement that throughput effects are task-, repository-, tool-, and workflow-dependent (<strong>X/R; U on pooled effect size</strong>).</p>
+<h3 id="quality-and-correctness">Quality and correctness</h3>
+<p><strong>Supported</strong>: Current workflows add executable tests, linters, code scanning, visual/E2E checks, baseline runs, canaries, trace graders, and repository rules. These mechanisms produce inspectable signals and can catch some classes of regression (<strong>F/X</strong>). Protected branches and deployment environments can require checks, approvals, and environment predicates (<strong>F</strong>).</p>
+<p><strong>Counterevidence and limits</strong>: A green check can be skipped, attached to the wrong commit, flaky, too weak, or generated by the same agent that authored the change. Self-review may share model, context, and blind spots. Public cases do not report review precision/recall, escaped defects, independent-oracle disagreement, or post-release defect rates (<strong>F/R/U</strong>). DORA’s stability tradeoff and GitLab’s maintainability concerns are system-level counter-signals; they do not identify which gate failed.</p>
+<p><strong>Generalization boundary</strong>: It is defensible to say that verification/evidence capture is a recurring mechanism and a cross-cutting property (<strong>X</strong>). It is not defensible to say that a specific test stack, agent reviewer, or “self-healing” loop guarantees correctness (<strong>U/H</strong>).</p>
+<h3 id="review-burden-and-human-time">Review burden and human time</h3>
+<p><strong>Supported</strong>: Agents can prepare PRs, respond to review comments, repair CI, run checks, and route events. Human or policy gates remain visible around requirements and risk acceptance, protected-branch merge, release authority, and incident command (<strong>F/X</strong>, Rounds 2–3).</p>
+<p><strong>Unknown</strong>: No reviewed case reports active reviewer minutes, queue age, number of review iterations, intervention rate, exception rate, or whether automation shifted work upstream into specification, context curation, and policy maintenance. More PRs can increase review load even when coding time falls. Therefore “agent reduces human work” is currently <strong>U/H</strong>, not a cross-case fact.</p>
+<h3 id="cost-and-economics">Cost and economics</h3>
+<p><strong>Supported</strong>: Current platform guidance exposes token, model, tool, latency, environment, and trace-cost telemetry; products expose budgets, retries, and run state (<strong>F</strong>). Cost is therefore measurable as a mechanism.</p>
+<p><strong>Unknown</strong>: No public cross-case denominator combines model/tool spend, sandbox/CI cost, reviewer time, retries, rework, incidents, and accepted outcomes. Token cost alone cannot establish economic benefit: a cheap run that creates a manual incident can cost more than a costly run that prevents one (<strong>R/U</strong>). The report cannot infer cost per accepted change or cost per recovered incident from available evidence.</p>
+<h3 id="reliability-recovery-and-long-running-operation">Reliability, recovery, and long-running operation</h3>
+<p><strong>Supported</strong>: Durable task/run state, snapshots, resumable execution, dedicated workspaces, retries, staged canaries, and event-driven diagnosis are documented or reported in current systems (<strong>F/C, D1–D3</strong>). The repeated pattern is to automate diagnosis, validation, routing, and bounded maintenance while retaining production-facing decisions behind policy or human gates (<strong>X</strong>).</p>
+<p><strong>Counterevidence and limits</strong>: Resumption/rehydration, retry, rollback, and service recovery are different operations. A resumed run can duplicate an external side effect; a deployment history does not prove a successful rollback. Public material gives no denominator for duplicate actions, stale checkpoints, failed recoveries, time to restore, or autonomous incident resolution (<strong>R/U</strong>).</p>
+<p><strong>Generalization boundary</strong>: The evidence supports capability and boundary claims, not an end-to-end reliability rate. “Long-running” describes runtime support; it does not prove durable business-state correctness or safe production mutation.</p>
+<h3 id="security-and-governance">Security and governance</h3>
+<p><strong>Supported</strong>: Repeated current controls include separate agent identity, least privilege, allow-listed network access, non-default secret exposure, token revocation, attribution, protected branches, environment reviewers, and side-effect guardrails (<strong>X/F</strong>). Event, control, execution, and release planes are analytically distinct; a sandbox does not itself establish least privilege (<strong>R</strong>).</p>
+<p><strong>Counterevidence and limits</strong>: Public material rarely reports policy-bypass, secret-exfiltration, sandbox-escape, prompt-injection, over-broad credential, or approval-workaround rates. Logs, tickets, repository files, CI output, and MCP tools are untrusted inputs; documented filters and policies are capabilities, not measured prevention rates (<strong>F/U</strong>). Governance surveys show concern, not incident prevalence.</p>
+<h3 id="autonomy-and-release-authority">Autonomy and release authority</h3>
+<p><strong>Supported</strong>: The action boundary can be described as suggestion → edit → PR → merge → release → production change. Current disclosed cases repeatedly automate the left and middle portions and retain requirements/risk acceptance, protected-branch authority, release, rollback, and incident command as human or policy-controlled transitions (<strong>X/R</strong>).</p>
+<p><strong>Unknown</strong>: Within the reviewed public materials and the 2026-10-05 cutoff, we found no independent D4 evidence for broad autonomous production merge/release with artifact-bound checks, agent identity, health-window evidence, rollback records, and incident denominators. Auto-merge capability in a platform is not evidence that agents commonly use it safely; a prompt-level pause is not equivalent to a server-enforced gate (<strong>F/R/U</strong>).</p>
+<h3 id="maintenance-and-long-term-coherence">Maintenance and long-term coherence</h3>
+<p><strong>Supported</strong>: OpenAI’s harness case describes repository rules, structural tests, CI, and feedback becoming part of the development environment; Uber describes code review, CI repair, visual validation, alerts, bugs, and maintenance agents (<strong>C, D2–D3</strong>). Multi-repository systems such as Agentic Batch Changes expose research, canary, staged rollout, conflict/CI iteration, and changeset tracking (<strong>F/C, D2</strong>).</p>
+<p><strong>Counterevidence and limits</strong>: OpenAI explicitly leaves long-term architectural coherence unresolved. GitLab’s survey records maintainability concern. Public cases do not report architectural drift, dependency health, test brittleness, documentation debt, partial-rollout repair debt, or maintenance cost over a sufficiently long exposure period (<strong>C/U</strong>). Current evidence cannot establish that more generated changes preserve coherence over years.</p>
+<h2 id="what-recurs-versus-what-depends-on-context">What recurs versus what depends on context</h2>
+<h3 id="recurrent-patterns-cross-case-not-superiority-claims">Recurrent patterns (cross-case, not superiority claims)</h3>
+<ol>
+<li>A durable control object—session, ticket, dependency graph, event, staged changeset, or external run state—organizes work and handoff (<strong>X</strong>).</li>
+<li>Verification and evidence capture sit across the workflow rather than only at a final test node (<strong>X</strong>).</li>
+<li>Isolation appears repeatedly, but its guarantees differ across worktree, VM, container, sandbox, network, secret, and identity boundaries (<strong>X/R</strong>).</li>
+<li>Automation is strongest in execution, routine validation, PR preparation, event routing, staged rollout mechanics, and maintenance (<strong>X</strong>).</li>
+<li>Human/policy boundaries cluster around requirements and acceptance, risk, merge/release authority, irreversible production actions, rollback, and incident command (<strong>X</strong>).</li>
+<li>Public evidence is dominated by vendor/host case reports and capability documentation; independent outcome replication is sparse (<strong>X/U</strong>).</li>
+</ol>
+<h3 id="context-dependent-patterns">Context-dependent patterns</h3>
+<ul>
+<li>Interactive versus asynchronous work changes clarification cost, context freshness, and review timing.</li>
+<li>New, well-tested repositories differ materially from mature or heterogeneous repositories; METR’s result is an explicit reminder that repository/task mix matters.</li>
+<li>A staged multi-repository canary limits blast radius but does not establish semantic correctness across all repositories.</li>
+<li>Rich repository rules and structural tests may improve observability in an agent-first codebase, but the long-term maintenance cost and transferability are unknown.</li>
+<li>Event-driven operations can shorten diagnosis paths while adding alert noise, stale-context, prompt-injection, retry-loop, and authorization risks.</li>
+<li>Autonomous boundaries are risk-class dependent; the same mechanism can be acceptable for a draft PR and unacceptable for an irreversible production mutation.</li>
+</ul>
+<h2 id="claims-that-must-not-be-generalized-from-the-current-evidence">Claims that must not be generalized from the current evidence</h2>
+<p>The following statements are <strong>not established</strong>:</p>
+<ul>
+<li>“Agents make software developers faster” without task/population/version qualifiers.</li>
+<li>“More agents or more parallelism improves quality.”</li>
+<li>“Agent review is independent of the coding agent or catches human-missed defects.”</li>
+<li>“Passing CI means the product behavior is correct.”</li>
+<li>“A sandbox means least privilege or safe credentials.”</li>
+<li>“A PR update, merge, deployment, retry, recovery, and rollback are the same success event.”</li>
+<li>“Autonomous merge/release is common, safe, or independently validated.”</li>
+<li>“Generated code preserves architectural coherence or lowers technical debt over long horizons.”</li>
+<li>“A vendor case-study metric transfers to another repository, risk class, organization, or model era.”</li>
+<li>“Token spend, lines changed, utilization, or merged-PR count is cost-effective productivity.”</li>
+</ul>
+<h2 id="evidence-gaps-that-define-the-next-collection-target">Evidence gaps that define the next collection target</h2>
+<p>The next evidence pass should seek records with exact identifiers and denominators, rather than more capability descriptions:</p>
+<ol>
+<li>Attempts → accepted → merged → released → escaped-defect → rollback counts for agent-authored changes.</li>
+<li>Human active minutes, review iterations, queue age, intervention and escalation rates.</li>
+<li>Independent review defect labels, false-positive/false-negative rates, and disagreement with authoring agents.</li>
+<li>Exact commit/artifact/configuration binding across CI, deployment, health windows, and rollback/postmortem records.</li>
+<li>Longitudinal architectural, dependency, test, documentation, and maintenance indicators.</li>
+<li>Model/tool/rule version changes and how they alter outcome rates across the 90-day and 6-month windows.</li>
+<li>Security and governance incidents: prompt injection, credential scope, policy bypass, duplicate side effects, and audit-correlation failures.</li>
+<li>Cost per accepted outcome, including model, environment, CI, reviewer, rework, and incident costs.</li>
+</ol>
+<p>These are evidence targets, not design requirements for our future environment.</p>
+<h2 id="bottom-line-for-the-research-record">Bottom line for the research record</h2>
+<p>The current evidence supports a <strong>mechanism-and-boundary</strong> conclusion: agentic software delivery systems can execute and coordinate more of the software lifecycle, and current implementations repeatedly add durable control objects, isolated execution, verification signals, and policy gates. It does <strong>not</strong> support a general efficacy or safety conclusion. Productivity, quality, cost, reliability, security, autonomy, and maintenance outcomes remain conditional on task mix, repository maturity, model/tool era, control-plane design, human workload, and measurement quality. The strongest negative or cautionary evidence (METR slowdown, DORA stability tradeoff, maintainability concerns, and unresolved long-term coherence) must remain alongside vendor success cases.</p>
+<h2 id="source-register">Source register</h2>
+<p>The detailed primary-source register is retained in the Round 1–3 notes. Key outcome sources used here:</p>
+<ul>
+<li>METR, <em>Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity</em> (2025-07) — <a href="https://metr.org/Early_2025_AI_Experienced_OS_Devs_Study-paper.pdf">https://metr.org/Early_2025_AI_Experienced_OS_Devs_Study-paper.pdf</a></li>
+<li>DORA, <em>DORA Research 2025</em> — <a href="https://dora.dev/research/2025/dora-report/">https://dora.dev/research/2025/dora-report/</a></li>
+<li>OpenAI, <em>Harness engineering</em> (2026-02-11) — <a href="https://openai.com/index/harness-engineering/">https://openai.com/index/harness-engineering/</a></li>
+<li>Sourcegraph, <em>Introducing Agentic Batch Changes</em> (2026-09-14) — <a href="https://sourcegraph.com/blog/introducing-agentic-batch-changes">https://sourcegraph.com/blog/introducing-agentic-batch-changes</a></li>
+<li>GitLab, <em>How to govern agentic AI, MCPs, and AI code assistants</em> (2026-07-31) — <a href="https://about.gitlab.com/blog/govern-agentic-ai-mcps-code-assistants/">https://about.gitlab.com/blog/govern-agentic-ai-mcps-code-assistants/</a></li>
+<li>GitHub Docs, <em>Status checks</em>, <em>Protected branches</em>, and <em>Deployments and environments</em> — <a href="https://docs.github.com/en/pull-requests/reference/status-checks">https://docs.github.com/en/pull-requests/reference/status-checks</a> ; <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches</a> ; <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments">https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments</a></li>
+</ul></div><!-- Bottom Navigation --><div class="mt-14 pt-8 border-t border-[var(--border-subtle)] flex items-center justify-between text-sm"><a href="/my-blog/notes" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-red)] transition-colors">← 浏览更多笔记</a><a href="/my-blog/" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors">回到首页工作台 →</a></div></div><!-- Sticky Minimal TOC Sidebar (Desktop) --><aside class="hidden lg:block lg:col-span-4 sticky top-24"><div class="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] max-h-[calc(100vh-8rem)] overflow-y-auto"><div class="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-3">ON THIS PAGE // TOC</div><nav aria-label="文章目录" class="space-y-2 text-sm"><a href="#how-to-read-the-claims" data-toc-link="how-to-read-the-claims" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">How to read the claims</a><a href="#evidence-ledger" data-toc-link="evidence-ledger" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Evidence ledger</a><a href="#outcome-by-outcome-synthesis" data-toc-link="outcome-by-outcome-synthesis" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Outcome-by-outcome synthesis</a><a href="#productivity-and-throughput" data-toc-link="productivity-and-throughput" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Productivity and throughput</a><a href="#quality-and-correctness" data-toc-link="quality-and-correctness" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Quality and correctness</a><a href="#review-burden-and-human-time" data-toc-link="review-burden-and-human-time" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Review burden and human time</a><a href="#cost-and-economics" data-toc-link="cost-and-economics" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Cost and economics</a><a href="#reliability-recovery-and-long-running-operation" data-toc-link="reliability-recovery-and-long-running-operation" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Reliability, recovery, and long-running operation</a><a href="#security-and-governance" data-toc-link="security-and-governance" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Security and governance</a><a href="#autonomy-and-release-authority" data-toc-link="autonomy-and-release-authority" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Autonomy and release authority</a><a href="#maintenance-and-long-term-coherence" data-toc-link="maintenance-and-long-term-coherence" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Maintenance and long-term coherence</a><a href="#what-recurs-versus-what-depends-on-context" data-toc-link="what-recurs-versus-what-depends-on-context" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">What recurs versus what depends on context</a><a href="#recurrent-patterns-cross-case-not-superiority-claims" data-toc-link="recurrent-patterns-cross-case-not-superiority-claims" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Recurrent patterns (cross-case, not superiority claims)</a><a href="#context-dependent-patterns" data-toc-link="context-dependent-patterns" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Context-dependent patterns</a><a href="#claims-that-must-not-be-generalized-from-the-current-evidence" data-toc-link="claims-that-must-not-be-generalized-from-the-current-evidence" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Claims that must not be generalized from the current evidence</a><a href="#evidence-gaps-that-define-the-next-collection-target" data-toc-link="evidence-gaps-that-define-the-next-collection-target" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Evidence gaps that define the next collection target</a><a href="#bottom-line-for-the-research-record" data-toc-link="bottom-line-for-the-research-record" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Bottom line for the research record</a><a href="#source-register" data-toc-link="source-register" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Source register</a></nav></div></aside></div></article><button id="reading-pig-widget" type="button" aria-label="阅读进度与回到顶部" title="点击回到顶部" class="fixed bottom-6 right-6 z-30 group w-14 h-14 rounded-full bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[3px_3px_0px_var(--border-strong)] flex items-center justify-center cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5"><!-- Circular Progress Ring --><svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--border-subtle)" stroke-width="3"></circle><circle id="reading-progress-ring" cx="28" cy="28" r="24" fill="none" stroke="var(--accent-red)" stroke-width="3" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle></svg><!-- Minimal 2D GG Bond Avatar --><svg viewBox="0 0 40 40" class="w-8 h-8 relative z-10 transition-transform group-hover:scale-110" fill="none"><circle cx="11" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="29" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="20" cy="21" r="12" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><rect x="9" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="21.5" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="18.5" y="17" width="3" height="1.8" fill="#181715"></rect><ellipse cx="20" cy="24.5" rx="4.5" ry="3.2" fill="#FF8DA1" stroke="#181715" stroke-width="1.5"></ellipse><circle cx="18.4" cy="24.5" r="0.9" fill="#181715"></circle><circle cx="21.6" cy="24.5" r="0.9" fill="#181715"></circle></svg><span id="reading-progress-label" class="pointer-events-none absolute -top-7 right-0 px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono text-[10px] text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity">0%</span></button><script>
+    (function () {
+      function initReadingPage() {
+        if (typeof window.__piggyReadingCleanup === 'function') {
+          window.__piggyReadingCleanup();
+          window.__piggyReadingCleanup = null;
+        }
+
+        var ring = document.getElementById('reading-progress-ring');
+        var label = document.getElementById('reading-progress-label');
+        var widget = document.getElementById('reading-pig-widget');
+        if (!widget) return;
+
+        var circumference = 150.8;
+
+        function updateProgress() {
+          var scrollTop = window.scrollY || document.documentElement.scrollTop;
+          var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          var ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+          if (ring) {
+            ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+          }
+          if (label) {
+            label.textContent = Math.round(ratio * 100) + '%';
+          }
+        }
+
+        function handleScrollTop() {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        widget.addEventListener('click', handleScrollTop);
+        updateProgress();
+
+        // Active TOC highlight
+        var observer = null;
+        var tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+        if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+          var headingEls = tocLinks
+            .map(function (link) {
+              return document.getElementById(link.getAttribute('data-toc-link') || '');
+            })
+            .filter(Boolean);
+
+          observer = new IntersectionObserver(
+            function (entries) {
+              for (var i = 0; i < entries.length; i++) {
+                var entry = entries[i];
+                if (entry.isIntersecting) {
+                  var id = entry.target.id;
+                  tocLinks.forEach(function (link) {
+                    var active = link.getAttribute('data-toc-link') === id;
+                    link.style.color = active ? 'var(--accent-red)' : '';
+                    link.style.fontWeight = active ? '700' : '';
+                  });
+                }
+              }
+            },
+            { rootMargin: '-20% 0px -70% 0px' }
+          );
+
+          headingEls.forEach(function (el) {
+            observer.observe(el);
+          });
+        }
+
+        window.__piggyReadingCleanup = function () {
+          window.removeEventListener('scroll', updateProgress);
+          widget.removeEventListener('click', handleScrollTop);
+          if (observer) {
+            observer.disconnect();
+            observer = null;
+          }
+        };
+      }
+
+      if (!window.__piggyReadingPageBound) {
+        window.__piggyReadingPageBound = true;
+        document.addEventListener('astro:page-load', initReadingPage);
+      }
+      initReadingPage();
+    })();
+  </script></main><footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-[var(--border-subtle)] text-xs font-mono text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3"><div class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-[var(--accent-red)]"></span><span>PIGGY // CRAFTED WITH ASTRO & THREE.JS</span></div><div class="flex items-center gap-4"><a href="/my-blog/notes" class="hover:text-[var(--text-primary)] transition-colors">Notes</a><a href="/my-blog/playground" class="hover:text-[var(--text-primary)] transition-colors">Playground</a><a href="/my-blog/rss.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a><span>© 2026</span></div></footer><!-- Lazy video facade upgrade + progressive prose enhancements (ClientRouter compatible) --><script>
+      (function () {
+        function initVideoEmbeds() {
+          document.querySelectorAll('.video-embed:not([data-ready]) .video-embed__btn').forEach(function (btn) {
+            var box = btn.closest('.video-embed');
+            if (!box) return;
+            box.setAttribute('data-ready', '1');
+            btn.addEventListener('click', function () {
+              var src = box.getAttribute('data-embed-src');
+              if (!src) return;
+              var iframe = document.createElement('iframe');
+              iframe.src = src;
+              iframe.title = box.getAttribute('data-title') || '视频播放器';
+              iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+              iframe.setAttribute('allowfullscreen', '');
+              iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+              box.replaceChildren(iframe);
+            });
+          });
+        }
+
+        function enhanceProseMedia() {
+          document.querySelectorAll('.prose-article img:not([loading])').forEach(function (img) {
+            img.setAttribute('loading', 'lazy');
+            img.setAttribute('decoding', 'async');
+          });
+          document.querySelectorAll('.prose-article > table').forEach(function (table) {
+            if (table.parentElement && table.parentElement.classList.contains('prose-table-wrap')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'prose-table-wrap';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+          });
+        }
+
+        function runEnhancements() {
+          initVideoEmbeds();
+          enhanceProseMedia();
+        }
+
+        if (!window.__piggyVideoEmbedsBound) {
+          window.__piggyVideoEmbedsBound = true;
+          document.addEventListener('astro:page-load', runEnhancements);
+        }
+        runEnhancements();
+      })();
+    </script><!-- Persistent Floating Mini Desktop Companion (omitted on reading pages to keep three.js off article routes) --></body></html>

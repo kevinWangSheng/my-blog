@@ -1,0 +1,362 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="Round 1 研究：从工作接入到实现、验证、集成发布、运维和反馈，归纳当前 agentic software delivery 的六类端到端流程家族与一个运行时基底（截至 2026-10-05）。"><link rel="canonical" href="https://kevinwangsheng.github.io/my-blog/notes/asd-r1-workflow-families/"><link rel="icon" type="image/svg+xml" href="/my-blog/favicon.svg"><link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/my-blog/rss.xml"><meta property="og:title" content="Round 1 — End-to-end workflow families — piggy"><meta property="og:description" content="Round 1 研究：从工作接入到实现、验证、集成发布、运维和反馈，归纳当前 agentic software delivery 的六类端到端流程家族与一个运行时基底（截至 2026-10-05）。"><meta property="og:type" content="article"><meta property="og:url" content="https://kevinwangsheng.github.io/my-blog/notes/asd-r1-workflow-families/"><meta property="og:site_name" content="piggy"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><title>Round 1 — End-to-end workflow families — piggy</title><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/my-blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.D1flA_eR.js"></script><!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions --><script>
+      (function () {
+        function applySavedTheme(doc) {
+          try {
+            const target = doc || document;
+            const saved = localStorage.getItem('toybox-theme');
+            if (saved === 'dark') {
+              target.documentElement.classList.add('dark');
+            } else {
+              target.documentElement.classList.remove('dark');
+            }
+          } catch (e) {}
+        }
+
+        applySavedTheme(document);
+
+        if (!window.__toyboxThemeSyncBound) {
+          window.__toyboxThemeSyncBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              applySavedTheme(ev.newDocument);
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applySavedTheme(document);
+          });
+        }
+      })();
+    </script><link rel="stylesheet" href="/my-blog/_astro/BaseLayout.Cr28M55P.css"></head><body class="min-h-screen flex flex-col selection:bg-[#FF4826]/20 selection:text-[#FF4826] reading-mode"><header class="sticky top-0 z-40 w-full backdrop-blur-md transition-colors duration-300 bg-[var(--bg-canvas)]/88 border-b border-[var(--border-subtle)]"><div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4"><!-- Brand Mark --><a href="/my-blog/" class="group inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none" aria-label="回到首页"><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--accent-red)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] flex items-center justify-center text-white font-display font-extrabold text-xs sm:text-sm transition-transform duration-150 group-hover:-rotate-6 group-hover:scale-105">GG</span><div class="flex flex-col leading-none"><span class="font-display font-bold text-sm sm:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">piggy</span><span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider hidden sm:block">AGENT INFRA · WORKBENCH</span></div></a><!-- Minimal Primary Navigation --><nav aria-label="主导航" class="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 rounded-2xl bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] min-w-0"><a href="/my-blog/" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Home</a><a href="/my-blog/notes" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 bg-[var(--text-primary)] text-[var(--bg-surface)]" aria-current="page">Notes</a><a href="/my-blog/playground" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Playground</a></nav><!-- Compact Theme Toggle (Pure vanilla JS — CSS Grid overlap locks exact width across themes) --><button id="nav-theme-toggle" type="button" class="toy-btn shrink-0 px-2 sm:px-2.5 justify-center py-1.5 text-xs font-mono" aria-label="切换明暗主题" title="切换明暗工作台"><span class="inline-grid items-center justify-items-center"><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap dark:invisible"><svg class="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><span class="hidden md:inline">DAY</span></span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap invisible dark:visible"><svg class="w-3.5 h-3.5 shrink-0 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span class="hidden md:inline text-[#00E5FF]">GEEK</span></span></span></button></div></header><script>
+  (function () {
+    function bindNavThemeToggle() {
+      const btn = document.getElementById('nav-theme-toggle');
+      if (!btn || btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try {
+          localStorage.setItem('toybox-theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('toybox:theme-change', { detail: { isDark: nextDark } }));
+      });
+    }
+
+    bindNavThemeToggle();
+    if (!window.__toyboxNavThemeBound) {
+      window.__toyboxNavThemeBound = true;
+      document.addEventListener('astro:page-load', bindNavThemeToggle);
+    }
+  })();
+</script><main class="flex-1 w-full"><article class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"><!-- Back link --><div class="mb-8"><a href="/my-blog/notes/agentic-software-delivery" class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><span>←</span><span>返回《Agentic Software Delivery：当前实践、流程家族与控制边界》</span></a></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"><!-- Main Article Column --><div class="lg:col-span-8 max-w-[68ch] w-full min-w-0"><header class="mb-8 pb-8 border-b border-[var(--border-subtle)] space-y-4"><div class="flex flex-wrap items-center gap-2.5 text-xs font-mono"><span class="px-2.5 py-0.5 rounded-md font-semibold bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]">长文</span><span class="text-[var(--text-muted)]">2026-10-05</span><span class="text-[var(--text-muted)]">·</span><span class="text-[var(--text-muted)]">阅读约 9 分钟</span></div><h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-[1.2] text-[var(--text-primary)]">Round 1 — End-to-end workflow families</h1><p class="text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">Round 1 研究：从工作接入到实现、验证、集成发布、运维和反馈，归纳当前 agentic software delivery 的六类端到端流程家族与一个运行时基底（截至 2026-10-05）。</p><div class="flex flex-wrap gap-1.5 pt-1"><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#agents</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#software-factory</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#research</span></div></header><!-- Collapsible Mobile TOC (visible below lg) --><details class="lg:hidden mb-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] group"><summary class="px-4 py-3 cursor-pointer select-none list-none flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]"><span>ON THIS PAGE // 目录 (11)</span><span class="transition-transform duration-200 group-open:rotate-180" aria-hidden="true">▾</span></summary><nav aria-label="文章目录" class="px-4 pb-4 pt-2 border-t border-[var(--border-subtle)] space-y-2 text-sm max-h-72 overflow-y-auto"><a href="#a-common-reference-lifecycle" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">A common reference lifecycle</a><a href="#family-a--interactive-task-to-change-loop-human-steers-one-or-a-few-agents" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Family A — Interactive task-to-change loop (human steers one or a few agents)</a><a href="#family-b--asynchronous-issue-to-pr-delegation-human-starts-agent-returns-a-change" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Family B — Asynchronous issue-to-PR delegation (human starts; agent returns a change)</a><a href="#family-c--ticketcontrol-plane-orchestrator-one-persistent-agent-per-open-work-item" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Family C — Ticket/control-plane orchestrator (one persistent agent per open work item)</a><a href="#family-d--agent-first-repositorysoftware-factory-humans-specify-and-govern-agents-generate-and-maintain-the-product" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Family D — Agent-first repository/software factory (humans specify and govern; agents generate and maintain the product)</a><a href="#family-e--event-driven-lifecycle-factory-agents-triggered-by-ci-prs-alerts-and-maintenance-signals" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Family E — Event-driven lifecycle factory (agents triggered by CI, PRs, alerts and maintenance signals)</a><a href="#family-f--staged-codebase-wide-change--migration-factory" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Family F — Staged codebase-wide change / migration factory</a><a href="#enabling-substrate-g--managed-long-running-agent-runtime-not-an-end-to-end-workflow-family" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Enabling substrate G — Managed long-running agent runtime (not an end-to-end workflow family)</a><a href="#cross-family-comparison" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Cross-family comparison</a><a href="#what-is-established-vs-still-uncertain" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">What is established vs still uncertain</a><a href="#scope-note-for-the-next-round" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Scope note for the next round</a></nav></details><!-- Static Markdown Body with Shiki Dual-Theme Highlighting --><div class="prose-article"><p><strong>Research slice</strong>: current (2026-10-05) end-to-end shapes for agentic software delivery, from work intake through implementation, validation, integration/release, operations and feedback. This file describes observed practices; it does not recommend a target environment.</p>
+<p><strong>Evidence convention</strong></p>
+<ul>
+<li><strong>E3 (first-party production/practice report)</strong>: the owning organization describes a workflow used on real software and gives operational detail. Metrics remain self-reported unless independently verified.</li>
+<li><strong>E2 (first-party product/documentation)</strong>: a vendor documents a current capability and intended workflow; this proves the mechanism exists, not broad production outcomes.</li>
+<li><strong>E1 (first-party experiment/prototype)</strong>: a time-bounded experiment or early product path with limited generalization.</li>
+</ul>
+<h2 id="a-common-reference-lifecycle">A common reference lifecycle</h2>
+<p>Across the cases below, the recurring objects are a work item (issue/ticket/request), an execution workspace, a change proposal (usually a PR/MR/changeset), validation signals, a human or policy decision, and post-merge/runtime feedback. The same stages are connected differently by each family:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>work signal → scope/plan → isolated execution → code + tests → checks/review</span></span>
+<span class="line"><span>           → change proposal → merge/release → runtime/user signal → new work</span></span></code></pre>
+<p>This is a comparison scaffold, not a claim that every system implements every stage.</p>
+<h2 id="family-a--interactive-task-to-change-loop-human-steers-one-or-a-few-agents">Family A — Interactive task-to-change loop (human steers one or a few agents)</h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>human issue/goal</span></span>
+<span class="line"><span>  → interactive agent session (inspect repo, plan, edit, run tests)</span></span>
+<span class="line"><span>  → human steering / clarification</span></span>
+<span class="line"><span>  → diff or PR</span></span>
+<span class="line"><span>  → existing CI + human review</span></span>
+<span class="line"><span>  → merge/release by normal team process</span></span></code></pre>
+<p><strong>Boundary.</strong> The human selects work, supplies context, and supervises sessions; the agent performs repository exploration, edits and local validation. The loop is session-centered rather than queue-centered.</p>
+<p><strong>Evidence.</strong> OpenAI’s January 2026 description of the Codex agent loop says the harness orchestrates user, model and tools; it scans files, edits, runs tests and repeats tool calls. OpenAI’s later Symphony report describes the ceiling of this model: engineers typically managed only three to five sessions before context switching became painful. (<a href="https://openai.com/index/unrolling-the-codex-agent-loop/">Unrolling the Codex agent loop</a>, Jan. 23, 2026; <a href="https://openai.com/index/open-source-codex-orchestration-symphony/">Symphony</a>, Apr. 27, 2026.)</p>
+<p><strong>Evidence level</strong>: E3 for the underlying Codex engineering practice; E2/E1 for the generic product description. The source supports the workflow shape and human-attention bottleneck, not a universal throughput claim.</p>
+<p><strong>What this family covers well</strong>: bounded feature/bug tasks, pair-like development, fast feedback when a developer is present.</p>
+<p><strong>Observed limits/open questions</strong>: how much context a human must supply; whether session-local validation catches cross-repository effects; review load as session count grows; how work resumes after a stalled session.</p>
+<h2 id="family-b--asynchronous-issue-to-pr-delegation-human-starts-agent-returns-a-change">Family B — Asynchronous issue-to-PR delegation (human starts; agent returns a change)</h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>issue / TODO / CLI command</span></span>
+<span class="line"><span>  → remote agent task</span></span>
+<span class="line"><span>  → temporary VM or cloud workspace</span></span>
+<span class="line"><span>  → agent plans, edits, tests</span></span>
+<span class="line"><span>  → PR returned to repository</span></span>
+<span class="line"><span>  → human reviews and normal CI/merge process</span></span></code></pre>
+<p><strong>Boundary.</strong> The agent runs asynchronously in an isolated environment. The human chooses or submits the task and reviews the returned PR; the documented flow stops short of autonomous merge/release.</p>
+<p><strong>Evidence — Google Jules.</strong> Google describes Jules as an asynchronous coding agent integrated with existing repositories. It starts a task in a temporary VM, performs work, and sends back a pull request; nothing runs until the user asks it to. The CLI can create sessions from TODO lines or GitHub issues and can run multiple remote sessions. (<a href="https://developers.googleblog.com/en/meet-jules-tools-a-command-line-companion-for-googles-async-coding-agent/">Meet Jules Tools</a>, Oct. 2, 2025.)</p>
+<p><strong>Evidence level</strong>: E2 (first-party product documentation; current mechanism described, but no independent production outcome).</p>
+<p><strong>Evidence — GitHub Copilot coding agent.</strong> GitHub documents a cloud development environment where Copilot can change a PR, run the repository’s tests and linter, and push updates. A PR comment can request fixing failing GitHub Actions, addressing a review comment, or adding a test. The documented integration leaves repository merge policy in place. (<a href="https://github.blog/changelog/2026-03-24-ask-copilot-to-make-changes-to-any-pull-request/">Ask @copilot to make changes to a pull request</a>, Mar. 24, 2026.)</p>
+<p><strong>Evidence level</strong>: E2.</p>
+<p><strong>What this family covers well</strong>: backlog cleanup, tests, dependency bumps, small features and bug fixes where a PR is a natural handoff.</p>
+<p><strong>Observed limits/open questions</strong>: task quality and scoping; what happens when the agent needs clarification while away; whether temporary environments reproduce production dependencies; human review cost when many PRs arrive.</p>
+<h2 id="family-c--ticketcontrol-plane-orchestrator-one-persistent-agent-per-open-work-item">Family C — Ticket/control-plane orchestrator (one persistent agent per open work item)</h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>issue tracker state machine (e.g., Linear)</span></span>
+<span class="line"><span>  → scheduler assigns each open task an agent workspace</span></span>
+<span class="line"><span>  → agent runs continuously; restart on crash/stall</span></span>
+<span class="line"><span>  → plan → task tree/dependencies → one or more PRs or analysis artifacts</span></span>
+<span class="line"><span>  → human reviews results / advances ticket state</span></span>
+<span class="line"><span>  → merge/release handled by repository process</span></span></code></pre>
+<p><strong>Boundary.</strong> The project-management board, rather than a terminal session, is the control plane. Work is decoupled from a single session and from a single PR: an issue can produce multiple PRs or no code change. Humans review outcomes; orchestration handles persistence, retries and assignment.</p>
+<p><strong>Evidence.</strong> OpenAI’s Symphony specification says every open task gets an agent, each Linear issue maps to a dedicated workspace, the orchestrator continuously watches ticket status, restarts crashed/stalled agents, and can have an agent analyze the codebase/Slack/Notion, produce a plan, then generate a dependency-aware task tree. The report states a 500% increase in landed PRs on some teams, which is an organization-reported result. (<a href="https://openai.com/index/open-source-codex-orchestration-symphony/">An open-source spec for Codex orchestration: Symphony</a>, Apr. 27, 2026.)</p>
+<p><strong>Evidence level</strong>: E3 for OpenAI’s internal workflow and E2 for the open-source specification; throughput result is self-reported.</p>
+<p><strong>What this family adds over B</strong>: durable task state, automatic assignment, crash recovery, and a queue-level view of work. It is suitable for long-running and decomposable work.</p>
+<p><strong>Observed limits/open questions</strong>: ticket state becomes a correctness boundary; unclear ownership when an issue spans repos; policy for agent-generated task trees; how human review scales when all open work is continuously active.</p>
+<h2 id="family-d--agent-first-repositorysoftware-factory-humans-specify-and-govern-agents-generate-and-maintain-the-product">Family D — Agent-first repository/software factory (humans specify and govern; agents generate and maintain the product)</h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>human intent / product feedback</span></span>
+<span class="line"><span>  → agent-authored plan, repository scaffolding and code</span></span>
+<span class="line"><span>  → agent-authored tests, CI, docs, observability and tooling</span></span>
+<span class="line"><span>  → mechanical architecture checks + automated tests + runtime use</span></span>
+<span class="line"><span>  → high-throughput PR stream / deployment</span></span>
+<span class="line"><span>  → user bugs and review feedback encoded as rules/docs/tooling</span></span>
+<span class="line"><span>  → next agent tasks</span></span></code></pre>
+<p><strong>Boundary.</strong> The primary human work is specifying intent, designing the harness and feedback loops, and deciding architectural/quality rules. Agents write the application and the surrounding engineering system. Human code authorship can be zero, while human review and governance remain.</p>
+<p><strong>Evidence.</strong> OpenAI reports a five-month internal product experiment beginning with an empty repository in August 2025: all application logic, tests, CI, docs, observability and internal tooling were written by Codex; humans never directly wrote code. The product shipped, deployed, broke and was fixed, had internal users and external alpha testers, and produced roughly 1,500 merged PRs with a small team. Architecture rules were enforced with custom linters and structural tests; user-facing bugs and review comments were fed back into documentation or tooling. (<a href="https://openai.com/index/harness-engineering/">Harness engineering</a>, Feb. 11, 2026.)</p>
+<p><strong>Evidence level</strong>: E3 (detailed first-party internal practice), but metrics and claims are self-reported and the experiment is a new product rather than a legacy system.</p>
+<p><strong>What this family covers well</strong>: greenfield products with strong repository conventions, high-volume small changes, systems where architecture and tests can be made legible to agents.</p>
+<p><strong>Observed limits/open questions</strong>: long-term architectural drift; transfer to legacy/multi-repo systems; the true human time spent on specification and guardrail maintenance; whether “no human-written code” is a useful operational property outside this experiment.</p>
+<h2 id="family-e--event-driven-lifecycle-factory-agents-triggered-by-ci-prs-alerts-and-maintenance-signals">Family E — Event-driven lifecycle factory (agents triggered by CI, PRs, alerts and maintenance signals)</h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>human request OR automated event (PR, failed CI, alert, bug, maintenance)</span></span>
+<span class="line"><span>  → specialized managed agent</span></span>
+<span class="line"><span>  → repository/production context + isolated tools</span></span>
+<span class="line"><span>  → review, remediation, validation or proposed change</span></span>
+<span class="line"><span>  → human review/escalation and repository/paging controls</span></span>
+<span class="line"><span>  → merge/release/incident action through existing systems</span></span>
+<span class="line"><span>  → new events</span></span></code></pre>
+<p><strong>Boundary.</strong> Work is initiated by operational events as well as humans. Agents are specialized by function (review, CI repair, E2E/visual validation, alert triage, debugging, maintenance). The source describes human reviews/escalations, so this is event-driven automation with human control rather than a proven lights-out production pipeline.</p>
+<p><strong>Evidence.</strong> Uber reports that, by August 2026, over 70% of PRs were attributed to local or cloud agents, with 3,600+ skills and 30K+ skill executions/day. It says an increasing share of sessions are initiated by managed agents handling code review, self-healing CI failures, E2E PRs with visual validation, on-call triage, incoming bugs and maintenance, with human reviews/escalations. Uber also notes workload mix and model upgrades continuously change, and reports a 7x rise in weekly active users and 9.4x rise in requests from February to August 2026. (<a href="https://www.uber.com/gb/en/blog/efficient-software-factory/">Running a Software Factory Efficiently at Uber Scale</a>, Aug. 27, 2026.)</p>
+<p><strong>Evidence level</strong>: E3 for Uber’s internal deployment; all scale/usage numbers are self-reported.</p>
+<p><strong>What this family adds</strong>: closes the loop from software delivery into operations and maintenance; allows specialized agents to be invoked by system signals, not only tickets.</p>
+<p><strong>Observed limits/open questions</strong>: event deduplication and cascading loops; authorization for production-facing actions; whether “self-healing” means proposing a PR or directly changing production; incident accountability and auditability; cost and alert-noise controls.</p>
+<h2 id="family-f--staged-codebase-wide-change--migration-factory">Family F — Staged codebase-wide change / migration factory</h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>natural-language change objective</span></span>
+<span class="line"><span>  → codebase-wide research + explicit scope/plan</span></span>
+<span class="line"><span>  → canary change in one repository</span></span>
+<span class="line"><span>  → human diff review and test</span></span>
+<span class="line"><span>  → draft changesets/PRs across repositories in stages</span></span>
+<span class="line"><span>  → CI/merge-conflict monitoring and agent remediation</span></span>
+<span class="line"><span>  → human/repository approval and merge</span></span></code></pre>
+<p><strong>Boundary.</strong> The agent operates over many repositories, but rollout is intentionally staged. Humans approve the plan, inspect a canary, and decide whether to fan out. The documented system does not merge changesets from the conversation.</p>
+<p><strong>Evidence.</strong> Sourcegraph’s current Agentic Batch Changes documentation says the agent researches repositories, proposes a plan, previews one repository, rolls out in controlled stages, opens changesets, watches CI and merge conflicts, and iterates. It supports dependency/CVE upgrades, framework migrations, docs/<code>AGENTS.md</code> refreshes and monorepo splits. The workflow includes canary review and pauses between stages; merge remains on the code host or supported merge view. (<a href="https://sourcegraph.com/docs/agentic-batch-changes">Agentic Batch Changes</a>, accessed Oct. 5, 2026.)</p>
+<p><strong>Evidence level</strong>: E2 (first-party current product documentation).</p>
+<p><strong>What this family covers well</strong>: repetitive or cross-cutting changes where one repository is insufficient and staged evidence reduces blast radius.</p>
+<p><strong>Observed limits/open questions</strong>: completeness of cross-repository discovery; canary representativeness; ownership and review routing; behavior when repositories diverge; credentials and CI-log access; how “all repositories” is defined.</p>
+<h2 id="enabling-substrate-g--managed-long-running-agent-runtime-not-an-end-to-end-workflow-family">Enabling substrate G — Managed long-running agent runtime (not an end-to-end workflow family)</h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>application/task request</span></span>
+<span class="line"><span>  → durable agent session + tools + sandbox</span></span>
+<span class="line"><span>  → checkpoints / snapshots / rehydration</span></span>
+<span class="line"><span>  → optional subagents and parallel sandboxes</span></span>
+<span class="line"><span>  → application-defined review, PR, release and feedback steps</span></span></code></pre>
+<p><strong>Boundary.</strong> This substrate is an infrastructure shape rather than an end-to-end engineering policy. It matters because it changes which workflow families are feasible: agents can run for hours/days, survive sandbox loss, and fan out. The runtime does not itself establish merge or production authority.</p>
+<p><strong>Evidence.</strong> OpenAI’s April 2026 Agents SDK announcement documents a model-native harness, native sandbox execution, separation of harness and compute, externalized state, snapshotting/rehydration, routing subagents to isolated environments, and parallelizing work across containers. The September 2026 Agents API describes managed Codex-harness runs for long-running tasks with saved progress; SDK and Responses API options leave more orchestration in the customer application. (<a href="https://openai.com/index/the-next-evolution-of-the-agents-sdk/">The next evolution of the Agents SDK</a>, Apr. 15, 2026; <a href="https://openai.com/index/introducing-the-agents-api/">Introducing the Agents API</a>, Sep. 10, 2026.)</p>
+<p><strong>Evidence level</strong>: E2. The sources prove runtime capabilities, not that any one runtime yields safe autonomous delivery.</p>
+<h2 id="cross-family-comparison">Cross-family comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Work trigger</th>
+<th>Execution unit</th>
+<th>Main human boundary</th>
+<th>Integration/release posture</th>
+<th>Feedback source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A Interactive</td>
+<td>human prompt/issue</td>
+<td>session</td>
+<td>steer continuously</td>
+<td>normal repo process</td>
+<td>tests, review, user</td>
+</tr>
+<tr>
+<td>B Async delegation</td>
+<td>issue/TODO/PR comment</td>
+<td>remote task + VM</td>
+<td>submit and review PR</td>
+<td>normal repo process</td>
+<td>tests/CI/review</td>
+</tr>
+<tr>
+<td>C Ticket orchestrator</td>
+<td>open ticket state</td>
+<td>durable issue workspace</td>
+<td>review/advance ticket</td>
+<td>repo process; issue may yield many PRs</td>
+<td>ticket state, agent status</td>
+</tr>
+<tr>
+<td>D Agent-first factory</td>
+<td>intent + product feedback</td>
+<td>agent team + repository</td>
+<td>specify/govern rules</td>
+<td>high-throughput PR/deploy loop</td>
+<td>tests, linters, runtime users</td>
+</tr>
+<tr>
+<td>E Event-driven factory</td>
+<td>PR/CI/alert/bug/maintenance event</td>
+<td>specialized managed agent</td>
+<td>review/escalate</td>
+<td>existing repo/paging controls</td>
+<td>operational events</td>
+</tr>
+<tr>
+<td>F Staged batch</td>
+<td>broad change objective</td>
+<td>plan/canary/changeset stages</td>
+<td>approve stages and canary</td>
+<td>draft PRs; human/repo merge</td>
+<td>CI, conflicts, reviewers</td>
+</tr>
+<tr>
+<td>G Runtime substrate</td>
+<td>application task</td>
+<td>durable session/sandbox</td>
+<td>application-defined</td>
+<td>no inherent merge authority</td>
+<td>checkpoints/tool outputs</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-is-established-vs-still-uncertain">What is established vs still uncertain</h2>
+<p><strong>Established by current first-party material</strong>: there is no single end-to-end “agentic SDLC” shape. At least six materially different workflow families are publicly described: interactive session, async task-to-PR, ticket-controlled persistent agents, agent-first repository factory, event-driven lifecycle automation, and staged multi-repository change. Runtime durability/parallelism is an enabling substrate shared by several families.</p>
+<p><strong>Cross-case inference (not a direct source claim)</strong>: the differentiator is less “single vs multi-agent” than the control-plane object and handoff: session, task/ticket, event, or staged changeset. Human work shifts from typing code toward selecting scope, defining constraints, reviewing evidence, and managing exceptions, but the exact boundary varies by family.</p>
+<p><strong>Still uncertain</strong>:</p>
+<ol>
+<li>How many of these families operate continuously in production beyond vendor-authored examples.</li>
+<li>Whether reported throughput is causal, comparable, or mostly due to greenfield repositories and unusually strong harness investment.</li>
+<li>How autonomous merge, release, rollback and production mutation are actually authorized in practice; public descriptions generally stop at human review/escalation.</li>
+<li>Failure rates, defect escape, review burden and total cost by workflow family; public material is sparse and mostly self-reported.</li>
+<li>Whether an organization uses one family globally or composes several (for example, ticket orchestration plus event-driven CI repair plus staged migrations).</li>
+<li>How these patterns transfer to legacy systems, regulated environments, multi-repository dependencies and low-test-coverage codebases.</li>
+</ol>
+<h2 id="scope-note-for-the-next-round">Scope note for the next round</h2>
+<p>Round 2 should test and refine these families with more independent cases, especially non-vendor engineering reports and open-source implementations. It should preserve the control-plane distinction and record each case’s task type, repository maturity, autonomy boundary, release authority, operational feedback, and evidence date before comparing outcomes.</p></div><!-- Bottom Navigation --><div class="mt-14 pt-8 border-t border-[var(--border-subtle)] flex items-center justify-between text-sm"><a href="/my-blog/notes" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-red)] transition-colors">← 浏览更多笔记</a><a href="/my-blog/" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors">回到首页工作台 →</a></div></div><!-- Sticky Minimal TOC Sidebar (Desktop) --><aside class="hidden lg:block lg:col-span-4 sticky top-24"><div class="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] max-h-[calc(100vh-8rem)] overflow-y-auto"><div class="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-3">ON THIS PAGE // TOC</div><nav aria-label="文章目录" class="space-y-2 text-sm"><a href="#a-common-reference-lifecycle" data-toc-link="a-common-reference-lifecycle" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">A common reference lifecycle</a><a href="#family-a--interactive-task-to-change-loop-human-steers-one-or-a-few-agents" data-toc-link="family-a--interactive-task-to-change-loop-human-steers-one-or-a-few-agents" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Family A — Interactive task-to-change loop (human steers one or a few agents)</a><a href="#family-b--asynchronous-issue-to-pr-delegation-human-starts-agent-returns-a-change" data-toc-link="family-b--asynchronous-issue-to-pr-delegation-human-starts-agent-returns-a-change" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Family B — Asynchronous issue-to-PR delegation (human starts; agent returns a change)</a><a href="#family-c--ticketcontrol-plane-orchestrator-one-persistent-agent-per-open-work-item" data-toc-link="family-c--ticketcontrol-plane-orchestrator-one-persistent-agent-per-open-work-item" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Family C — Ticket/control-plane orchestrator (one persistent agent per open work item)</a><a href="#family-d--agent-first-repositorysoftware-factory-humans-specify-and-govern-agents-generate-and-maintain-the-product" data-toc-link="family-d--agent-first-repositorysoftware-factory-humans-specify-and-govern-agents-generate-and-maintain-the-product" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Family D — Agent-first repository/software factory (humans specify and govern; agents generate and maintain the product)</a><a href="#family-e--event-driven-lifecycle-factory-agents-triggered-by-ci-prs-alerts-and-maintenance-signals" data-toc-link="family-e--event-driven-lifecycle-factory-agents-triggered-by-ci-prs-alerts-and-maintenance-signals" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Family E — Event-driven lifecycle factory (agents triggered by CI, PRs, alerts and maintenance signals)</a><a href="#family-f--staged-codebase-wide-change--migration-factory" data-toc-link="family-f--staged-codebase-wide-change--migration-factory" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Family F — Staged codebase-wide change / migration factory</a><a href="#enabling-substrate-g--managed-long-running-agent-runtime-not-an-end-to-end-workflow-family" data-toc-link="enabling-substrate-g--managed-long-running-agent-runtime-not-an-end-to-end-workflow-family" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Enabling substrate G — Managed long-running agent runtime (not an end-to-end workflow family)</a><a href="#cross-family-comparison" data-toc-link="cross-family-comparison" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Cross-family comparison</a><a href="#what-is-established-vs-still-uncertain" data-toc-link="what-is-established-vs-still-uncertain" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">What is established vs still uncertain</a><a href="#scope-note-for-the-next-round" data-toc-link="scope-note-for-the-next-round" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Scope note for the next round</a></nav></div></aside></div></article><button id="reading-pig-widget" type="button" aria-label="阅读进度与回到顶部" title="点击回到顶部" class="fixed bottom-6 right-6 z-30 group w-14 h-14 rounded-full bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[3px_3px_0px_var(--border-strong)] flex items-center justify-center cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5"><!-- Circular Progress Ring --><svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--border-subtle)" stroke-width="3"></circle><circle id="reading-progress-ring" cx="28" cy="28" r="24" fill="none" stroke="var(--accent-red)" stroke-width="3" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle></svg><!-- Minimal 2D GG Bond Avatar --><svg viewBox="0 0 40 40" class="w-8 h-8 relative z-10 transition-transform group-hover:scale-110" fill="none"><circle cx="11" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="29" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="20" cy="21" r="12" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><rect x="9" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="21.5" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="18.5" y="17" width="3" height="1.8" fill="#181715"></rect><ellipse cx="20" cy="24.5" rx="4.5" ry="3.2" fill="#FF8DA1" stroke="#181715" stroke-width="1.5"></ellipse><circle cx="18.4" cy="24.5" r="0.9" fill="#181715"></circle><circle cx="21.6" cy="24.5" r="0.9" fill="#181715"></circle></svg><span id="reading-progress-label" class="pointer-events-none absolute -top-7 right-0 px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono text-[10px] text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity">0%</span></button><script>
+    (function () {
+      function initReadingPage() {
+        if (typeof window.__piggyReadingCleanup === 'function') {
+          window.__piggyReadingCleanup();
+          window.__piggyReadingCleanup = null;
+        }
+
+        var ring = document.getElementById('reading-progress-ring');
+        var label = document.getElementById('reading-progress-label');
+        var widget = document.getElementById('reading-pig-widget');
+        if (!widget) return;
+
+        var circumference = 150.8;
+
+        function updateProgress() {
+          var scrollTop = window.scrollY || document.documentElement.scrollTop;
+          var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          var ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+          if (ring) {
+            ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+          }
+          if (label) {
+            label.textContent = Math.round(ratio * 100) + '%';
+          }
+        }
+
+        function handleScrollTop() {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        widget.addEventListener('click', handleScrollTop);
+        updateProgress();
+
+        // Active TOC highlight
+        var observer = null;
+        var tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+        if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+          var headingEls = tocLinks
+            .map(function (link) {
+              return document.getElementById(link.getAttribute('data-toc-link') || '');
+            })
+            .filter(Boolean);
+
+          observer = new IntersectionObserver(
+            function (entries) {
+              for (var i = 0; i < entries.length; i++) {
+                var entry = entries[i];
+                if (entry.isIntersecting) {
+                  var id = entry.target.id;
+                  tocLinks.forEach(function (link) {
+                    var active = link.getAttribute('data-toc-link') === id;
+                    link.style.color = active ? 'var(--accent-red)' : '';
+                    link.style.fontWeight = active ? '700' : '';
+                  });
+                }
+              }
+            },
+            { rootMargin: '-20% 0px -70% 0px' }
+          );
+
+          headingEls.forEach(function (el) {
+            observer.observe(el);
+          });
+        }
+
+        window.__piggyReadingCleanup = function () {
+          window.removeEventListener('scroll', updateProgress);
+          widget.removeEventListener('click', handleScrollTop);
+          if (observer) {
+            observer.disconnect();
+            observer = null;
+          }
+        };
+      }
+
+      if (!window.__piggyReadingPageBound) {
+        window.__piggyReadingPageBound = true;
+        document.addEventListener('astro:page-load', initReadingPage);
+      }
+      initReadingPage();
+    })();
+  </script></main><footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-[var(--border-subtle)] text-xs font-mono text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3"><div class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-[var(--accent-red)]"></span><span>PIGGY // CRAFTED WITH ASTRO & THREE.JS</span></div><div class="flex items-center gap-4"><a href="/my-blog/notes" class="hover:text-[var(--text-primary)] transition-colors">Notes</a><a href="/my-blog/playground" class="hover:text-[var(--text-primary)] transition-colors">Playground</a><a href="/my-blog/rss.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a><span>© 2026</span></div></footer><!-- Lazy video facade upgrade + progressive prose enhancements (ClientRouter compatible) --><script>
+      (function () {
+        function initVideoEmbeds() {
+          document.querySelectorAll('.video-embed:not([data-ready]) .video-embed__btn').forEach(function (btn) {
+            var box = btn.closest('.video-embed');
+            if (!box) return;
+            box.setAttribute('data-ready', '1');
+            btn.addEventListener('click', function () {
+              var src = box.getAttribute('data-embed-src');
+              if (!src) return;
+              var iframe = document.createElement('iframe');
+              iframe.src = src;
+              iframe.title = box.getAttribute('data-title') || '视频播放器';
+              iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+              iframe.setAttribute('allowfullscreen', '');
+              iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+              box.replaceChildren(iframe);
+            });
+          });
+        }
+
+        function enhanceProseMedia() {
+          document.querySelectorAll('.prose-article img:not([loading])').forEach(function (img) {
+            img.setAttribute('loading', 'lazy');
+            img.setAttribute('decoding', 'async');
+          });
+          document.querySelectorAll('.prose-article > table').forEach(function (table) {
+            if (table.parentElement && table.parentElement.classList.contains('prose-table-wrap')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'prose-table-wrap';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+          });
+        }
+
+        function runEnhancements() {
+          initVideoEmbeds();
+          enhanceProseMedia();
+        }
+
+        if (!window.__piggyVideoEmbedsBound) {
+          window.__piggyVideoEmbedsBound = true;
+          document.addEventListener('astro:page-load', runEnhancements);
+        }
+        runEnhancements();
+      })();
+    </script><!-- Persistent Floating Mini Desktop Companion (omitted on reading pages to keep three.js off article routes) --></body></html>

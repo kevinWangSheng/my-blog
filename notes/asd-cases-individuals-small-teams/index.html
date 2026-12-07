@@ -1,0 +1,288 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="只记录能追溯到作者本人博客、指南或仓库的做法：Simon Willison、Armin Ronacher、Geoffrey Huntley 三个案例及横向比较。"><link rel="canonical" href="https://kevinwangsheng.github.io/my-blog/notes/asd-cases-individuals-small-teams/"><link rel="icon" type="image/svg+xml" href="/my-blog/favicon.svg"><link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/my-blog/rss.xml"><meta property="og:title" content="个人与小团队的 agent 软件开发工作流（截至 2026-10-05） — piggy"><meta property="og:description" content="只记录能追溯到作者本人博客、指南或仓库的做法：Simon Willison、Armin Ronacher、Geoffrey Huntley 三个案例及横向比较。"><meta property="og:type" content="article"><meta property="og:url" content="https://kevinwangsheng.github.io/my-blog/notes/asd-cases-individuals-small-teams/"><meta property="og:site_name" content="piggy"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><title>个人与小团队的 agent 软件开发工作流（截至 2026-10-05） — piggy</title><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/my-blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.D1flA_eR.js"></script><!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions --><script>
+      (function () {
+        function applySavedTheme(doc) {
+          try {
+            const target = doc || document;
+            const saved = localStorage.getItem('toybox-theme');
+            if (saved === 'dark') {
+              target.documentElement.classList.add('dark');
+            } else {
+              target.documentElement.classList.remove('dark');
+            }
+          } catch (e) {}
+        }
+
+        applySavedTheme(document);
+
+        if (!window.__toyboxThemeSyncBound) {
+          window.__toyboxThemeSyncBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              applySavedTheme(ev.newDocument);
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applySavedTheme(document);
+          });
+        }
+      })();
+    </script><link rel="stylesheet" href="/my-blog/_astro/BaseLayout.Cr28M55P.css"></head><body class="min-h-screen flex flex-col selection:bg-[#FF4826]/20 selection:text-[#FF4826] reading-mode"><header class="sticky top-0 z-40 w-full backdrop-blur-md transition-colors duration-300 bg-[var(--bg-canvas)]/88 border-b border-[var(--border-subtle)]"><div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4"><!-- Brand Mark --><a href="/my-blog/" class="group inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none" aria-label="回到首页"><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--accent-red)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] flex items-center justify-center text-white font-display font-extrabold text-xs sm:text-sm transition-transform duration-150 group-hover:-rotate-6 group-hover:scale-105">GG</span><div class="flex flex-col leading-none"><span class="font-display font-bold text-sm sm:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">piggy</span><span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider hidden sm:block">AGENT INFRA · WORKBENCH</span></div></a><!-- Minimal Primary Navigation --><nav aria-label="主导航" class="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 rounded-2xl bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] min-w-0"><a href="/my-blog/" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Home</a><a href="/my-blog/notes" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 bg-[var(--text-primary)] text-[var(--bg-surface)]" aria-current="page">Notes</a><a href="/my-blog/playground" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Playground</a></nav><!-- Compact Theme Toggle (Pure vanilla JS — CSS Grid overlap locks exact width across themes) --><button id="nav-theme-toggle" type="button" class="toy-btn shrink-0 px-2 sm:px-2.5 justify-center py-1.5 text-xs font-mono" aria-label="切换明暗主题" title="切换明暗工作台"><span class="inline-grid items-center justify-items-center"><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap dark:invisible"><svg class="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><span class="hidden md:inline">DAY</span></span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap invisible dark:visible"><svg class="w-3.5 h-3.5 shrink-0 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span class="hidden md:inline text-[#00E5FF]">GEEK</span></span></span></button></div></header><script>
+  (function () {
+    function bindNavThemeToggle() {
+      const btn = document.getElementById('nav-theme-toggle');
+      if (!btn || btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try {
+          localStorage.setItem('toybox-theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('toybox:theme-change', { detail: { isDark: nextDark } }));
+      });
+    }
+
+    bindNavThemeToggle();
+    if (!window.__toyboxNavThemeBound) {
+      window.__toyboxNavThemeBound = true;
+      document.addEventListener('astro:page-load', bindNavThemeToggle);
+    }
+  })();
+</script><main class="flex-1 w-full"><article class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"><!-- Back link --><div class="mb-8"><a href="/my-blog/notes/agentic-software-delivery" class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><span>←</span><span>返回《Agentic Software Delivery：当前实践、流程家族与控制边界》</span></a></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"><!-- Main Article Column --><div class="lg:col-span-8 max-w-[68ch] w-full min-w-0"><header class="mb-8 pb-8 border-b border-[var(--border-subtle)] space-y-4"><div class="flex flex-wrap items-center gap-2.5 text-xs font-mono"><span class="px-2.5 py-0.5 rounded-md font-semibold bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]">长文</span><span class="text-[var(--text-muted)]">2026-10-05</span><span class="text-[var(--text-muted)]">·</span><span class="text-[var(--text-muted)]">阅读约 6 分钟</span></div><h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-[1.2] text-[var(--text-primary)]">个人与小团队的 agent 软件开发工作流（截至 2026-10-05）</h1><p class="text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">只记录能追溯到作者本人博客、指南或仓库的做法：Simon Willison、Armin Ronacher、Geoffrey Huntley 三个案例及横向比较。</p><div class="flex flex-wrap gap-1.5 pt-1"><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#agents</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#software-factory</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#research</span></div></header><!-- Collapsible Mobile TOC (visible below lg) --><details class="lg:hidden mb-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] group"><summary class="px-4 py-3 cursor-pointer select-none list-none flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]"><span>ON THIS PAGE // 目录 (4)</span><span class="transition-transform duration-200 group-open:rotate-180" aria-hidden="true">▾</span></summary><nav aria-label="文章目录" class="px-4 pb-4 pt-2 border-t border-[var(--border-subtle)] space-y-2 text-sm max-h-72 overflow-y-auto"><a href="#案例一simon-willison测试先行自动测试后做真实运行" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">案例一：Simon Willison——测试先行、自动测试后做真实运行</a><a href="#案例二armin-ronacher全权限长任务--简单快速可观测的代码库" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">案例二：Armin Ronacher——全权限长任务 + 简单、快速、可观测的代码库</a><a href="#案例三geoffrey-huntleyralph规格驱动的无状态重复循环" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">案例三：Geoffrey Huntley——Ralph：规格驱动的无状态重复循环</a><a href="#横向比较与证据缺口" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">横向比较与证据缺口</a></nav></details><!-- Static Markdown Body with Shiki Dual-Theme Highlighting --><div class="prose-article"><p>本文只记录能追溯到作者本人博客、指南或仓库的做法。每个案例区分已核实事实、工作流抽象（推断）、未知项；不把二手“教程”当作作者实践。</p>
+<h2 id="案例一simon-willison测试先行自动测试后做真实运行">案例一：Simon Willison——测试先行、自动测试后做真实运行</h2>
+<p><strong>来源与时点</strong>。 Willison 的《Agentic Engineering Patterns》是持续更新的 2026 指南；页面明确列出 Git、subagents、red/green TDD、首次运行测试、agentic manual testing 等章节。2026-03-14 的 Pragmatic Summit 访谈中，他说每次 coding session 先告诉 agent 如何运行测试（Python 通常是 <code>uv run pytest</code>），再要求 red-green TDD。</p>
+<p><strong>逐步流程（事实 + 可复现顺序）</strong>。</p>
+<ol>
+<li>人类给出目标，并先发四词指令“First run the tests”（或 <code>uv run pytest</code>）。Agent 先发现测试入口、数量和失败基线，并阅读相关测试。</li>
+<li>对新行为要求“Use red/green TDD”：先写测试，确认测试确实失败（red），再写最小实现直到通过（green）。</li>
+<li>自动测试通过后，要求 agent 做“manual testing”：库用 <code>python -c</code> 试边界；JSON API 启动开发服务器后用 <code>curl</code> 探索；Web UI 用 Playwright、Rodney 等真实浏览器并查看截图。</li>
+<li>将手工发现的问题回写为永久测试，再次 red/green 修复。</li>
+<li>让 agent 用 Showboat 记录 <code>note</code>、<code>exec</code>（命令及真实输出）、<code>image</code>（截图）形成可审计 Markdown 证据。</li>
+<li>人类查看 diff、截图和 Showboat 文档后决定是否合并/发布；指南强调“测试全绿不等于按预期工作”，人眼验收仍是落地边界。</li>
+</ol>
+<p><strong>角色、工具、合并边界</strong>。 Agent 负责探索、实现、运行测试和浏览器操作；人类负责需求取舍、代码审查、视觉判断与最终 landing。Git 用于记录和回滚；subagent 可把探索、测试、审查拆成新上下文，独立文件可并行，但根 agent 汇总后再改动。合并边界是“自动测试 + 真实手工运行 + 人类检查证据”均通过，而非单纯生成代码。</p>
+<p><strong>核实事实</strong>。 指南明确指出代码必须执行后才能信任；自动测试无法发现服务器启动崩溃或 UI 缺失；Showboat 的 <code>exec</code> 记录实际命令输出，防止只写“看起来成功”。</p>
+<p><strong>推断</strong>。 这是适合个人/小团队的“短提示编码纪律”：把复杂 QA 流程压缩为固定短语和可执行工具，减少上下文切换。</p>
+<p><strong>未知/限制</strong>。 指南没有给出统一的 PR 模板、团队审批人数或测试覆盖率阈值；不同项目的浏览器工具和 CI 仍需自行配置。</p>
+<p>来源：</p>
+<ul>
+<li><a href="https://simonwillison.net/guides/agentic-engineering-patterns/red-green-tdd/">red/green TDD</a> — 测试先写、先确认失败</li>
+<li><a href="https://simonwillison.net/guides/agentic-engineering-patterns/first-run-the-tests/">first run the tests</a> — 先跑测试的理由</li>
+<li><a href="https://simonwillison.net/guides/agentic-engineering-patterns/agentic-manual-testing/">agentic manual testing</a> — curl、Playwright/Rodney、Showboat</li>
+<li><a href="https://simonwillison.net/guides/agentic-engineering-patterns/subagents/">subagents</a> — 探索、并行、专业 subagent</li>
+<li><a href="https://simonwillison.net/2026/mar/14/pragmatic-summit/">Pragmatic Summit interview</a> — 2026 访谈中的个人实践</li>
+</ul>
+<h2 id="案例二armin-ronacher全权限长任务--简单快速可观测的代码库">案例二：Armin Ronacher——全权限长任务 + 简单、快速、可观测的代码库</h2>
+<p><strong>来源与时点</strong>。 Ronacher 的《Agentic Coding Recommendations》发表于 2025-06-12；截至 2026-10-05 其博客仍可访问，且 2026 年文章继续讨论 agent。该文作者自己警告会快速过时，因此这里将其标为历史基线并记录未证实的后续变化。</p>
+<p><strong>逐步流程（作者描述）</strong>。</p>
+<ol>
+<li>选择 Claude Code Sonnet，以 <code>claude --dangerously-skip-permissions</code>（别名 <code>claude-yolo</code>）运行；把开发环境放入 Docker 以隔离风险。作者通常把任务交给 agent 后等待完成，很少中断，IDE 只做最终编辑。</li>
+<li>让 agent 通过普通 shell 工具工作；仅在 CLI 不可靠时加入 MCP（例：Playwright MCP），数据库优先直接用 <code>psql</code>。把常用动作放进 Makefile。</li>
+<li><code>make dev</code> 启动服务时用 pidfile 防止重复启动，同时把服务输出写入日志文件；agent 通过 <code>make tail-log</code> 读取精简日志。调试登录流程时，把邮件链接写入 debug 日志，agent 可自行完成浏览器流程。</li>
+<li>选简单、稳定、易缓存的技术（作者偏好 Go 后端、plain SQL、长而清晰的函数名、避免继承和“聪明”抽象），减少 agent 误解和生态版本漂移。</li>
+<li>设计可并行的 checkout/容器，分割文件系统、数据库、Redis 等共享状态；任务完成后由人类审查和整合。复杂度到阈值时再重构组件库。</li>
+<li>对依赖升级保持保守；若自动化不再被重复使用就删除（其 2025-07-30 复盘明确这条规则）。</li>
+</ol>
+<p><strong>角色、工具、合并边界</strong>。 Agent 是长任务执行者；人类负责选择技术、隔离环境、观察日志、最终编辑和合并。Makefile、pidfile、日志和简单 CLI 是 agent 的“可观察接口”。并行 checkout 解决代码隔离，但作者明确表示共享状态的优雅方案尚未成熟；合并前必须人工处理数据库/缓存等外部状态冲突。</p>
+<p><strong>核实事实</strong>。 原文明确写出全权限命令、Docker 缓解、MCP 只在 CLI 不可靠时使用、日志文件和重复服务保护、Go/plain SQL/避免复杂模式、并行化仍是开放问题。</p>
+<p><strong>推断</strong>。 该实践把优化重点从 prompt 技巧移到“代码库和工具设计”：更快的编译、短日志、稳定依赖直接降低 agent 循环成本。</p>
+<p><strong>未知/变化</strong>。 2025 年的 Sonnet、<code>--dangerously-skip-permissions</code> 和 MCP 判断不能直接视为 2026 推荐；作者没有公布当前模型、权限策略或团队合并制度，需现场重新验证。</p>
+<p>来源：</p>
+<ul>
+<li><a href="https://lucumr.pocoo.org/2025/6/12/agentic-coding/">Agentic Coding Recommendations</a></li>
+<li><a href="https://lucumr.pocoo.org/2025/7/30/things-that-didnt-work/">things that did not work</a> — 重复自动化失败即删除</li>
+<li><a href="https://lucumr.pocoo.org/2026/">2026 archive</a> — 作者仍在更新，但未重述旧流程</li>
+</ul>
+<h2 id="案例三geoffrey-huntleyralph规格驱动的无状态重复循环">案例三：Geoffrey Huntley——Ralph：规格驱动的无状态重复循环</h2>
+<p><strong>来源与时点</strong>。 Huntley 在 2025-07-14 的原始文章《Ralph Wiggum as a “software engineer”》定义方法；其博客首页在 2026 仍维护。Ralph 是技术（不是产品）：<code>while :; do cat PROMPT.md | claude-code ; done</code>。文章同时披露他用该循环长期构建 CURSED 编程语言，并链接 YC 黑客松“一夜交付 6 个仓库”的现场报告（后者是外部团队案例，不能冒充 Huntley 自己的结果）。</p>
+<p><strong>逐步流程（原文 + 其示例）</strong>。</p>
+<ol>
+<li>人类先写规格（<code>specs/</code>）和当前计划（<code>fix_plan.md</code>）；规格中的验收标准是 agent 的长期“路标”。</li>
+<li>启动 shell 循环，每次给 agent 新鲜上下文；agent 读取规格、源码、标准库和计划，完成一个增量。</li>
+<li>要求“实现后运行该单元测试；缺失功能按规格补齐；不要 placeholder”。编译/测试错误会在下一轮作为环境反馈重新看到。</li>
+<li>用多轮循环生成或更新 TODO/fix plan：先让 agent 研究源码与规格、按优先级生成计划，再切换到 build 模式逐项实现。发现错误时调整 prompt、标准库或规格（Huntley 称之为“调音”）。</li>
+<li>人类持续观察规格和 TODO；计划失真或完成后可删除并让下一轮重新生成。最终由人类停止循环、审查代码和测试，再决定交付。</li>
+</ol>
+<p><strong>角色、工具、合并边界</strong>。 人类是规格作者、提示调音者和最终审查者；agent 是重复实现者和测试执行者；shell 是唯一编排器。原始 Ralph 不提供完成判定、PR 合并或并行工作树，停止点由人类判断（后来的产品化实现才加入 completion check、重试和状态持久化）。适合 greenfield；Huntley 的原文声称可替代大量外包，但这是作者观点，不是独立评估。</p>
+<p><strong>核实事实</strong>。 循环本身极简且每轮新上下文；错误不会自动“学习”，而是通过规格、标准库、提示和 TODO 的外部文件反馈。文章明确承认非确定性是 Achilles heel，需要相信 eventual consistency，并警告 placeholder 偏差。</p>
+<p><strong>推断</strong>。 Ralph 与 Simon 的紧密人类反馈不同：它把监督频率降到规格/计划调音和周期性审查，牺牲即时可解释性换取长时间无人值守吞吐。</p>
+<p><strong>未知/后续变化</strong>。 2026 社区实现常加入 PRD/JSON、状态和 completion check，但这些不是原始 Ralph；Huntley 没有给出通用安全边界、成本上限、并行合并协议或生产事故统计。不能把“6 仓库一夜”或 50,000 美元合同 297 美元成本当作已独立验证的生产指标。</p>
+<p>来源：</p>
+<ul>
+<li><a href="https://ghuntley.com/ralph/">Ralph</a> — 原始定义、CURSED、规格/TODO/测试提示</li>
+<li><a href="https://ghuntley.com/">Geoffrey Huntley</a> — 2026 博客首页</li>
+<li><a href="https://github.com/repomirrorhq/repomirror/blob/main/repomirror.md">RepoMirror report</a> — Huntley 文中链接的 YC 现场报告</li>
+</ul>
+<h2 id="横向比较与证据缺口">横向比较与证据缺口</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Willison</th>
+<th>Ronacher</th>
+<th>Huntley Ralph</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>人类介入</td>
+<td>高频：测试、截图、diff、最终 landing</td>
+<td>低频：长任务后最终编辑/审查</td>
+<td>低频：规格与 prompt 调音、周期审查</td>
+</tr>
+<tr>
+<td>主要反馈</td>
+<td>红绿测试 + 真实运行 + Showboat 证据</td>
+<td>快速工具、日志、稳定代码</td>
+<td>编译/测试错误 + specs/fix_plan 外部状态</td>
+</tr>
+<tr>
+<td>并行</td>
+<td>subagent，独立文件可并行</td>
+<td>checkout/容器并行，状态分割困难</td>
+<td>原始方法无并行/合并协议</td>
+</tr>
+<tr>
+<td>合并/停止</td>
+<td>人类确认测试和视觉证据后 landing</td>
+<td>人类最终编辑、处理共享状态后合并</td>
+<td>人类停止循环并审查；无内建完成判定</td>
+</tr>
+<tr>
+<td>适用面</td>
+<td>维护中的个人项目、小团队 PR</td>
+<td>个人/小团队、可隔离开发环境</td>
+<td>主要是 greenfield 长任务</td>
+</tr>
+</tbody>
+</table>
+<p>共同缺口是：没有一个案例提供跨团队的受控实验、长期缺陷率、总成本或安全事件统计；“更快/更便宜”均是个人报告或宣传性案例。截止日期前应把这些流程视为可复核的实践样本，而非普遍生产标准。</p></div><!-- Bottom Navigation --><div class="mt-14 pt-8 border-t border-[var(--border-subtle)] flex items-center justify-between text-sm"><a href="/my-blog/notes" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-red)] transition-colors">← 浏览更多笔记</a><a href="/my-blog/" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors">回到首页工作台 →</a></div></div><!-- Sticky Minimal TOC Sidebar (Desktop) --><aside class="hidden lg:block lg:col-span-4 sticky top-24"><div class="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] max-h-[calc(100vh-8rem)] overflow-y-auto"><div class="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-3">ON THIS PAGE // TOC</div><nav aria-label="文章目录" class="space-y-2 text-sm"><a href="#案例一simon-willison测试先行自动测试后做真实运行" data-toc-link="案例一simon-willison测试先行自动测试后做真实运行" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">案例一：Simon Willison——测试先行、自动测试后做真实运行</a><a href="#案例二armin-ronacher全权限长任务--简单快速可观测的代码库" data-toc-link="案例二armin-ronacher全权限长任务--简单快速可观测的代码库" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">案例二：Armin Ronacher——全权限长任务 + 简单、快速、可观测的代码库</a><a href="#案例三geoffrey-huntleyralph规格驱动的无状态重复循环" data-toc-link="案例三geoffrey-huntleyralph规格驱动的无状态重复循环" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">案例三：Geoffrey Huntley——Ralph：规格驱动的无状态重复循环</a><a href="#横向比较与证据缺口" data-toc-link="横向比较与证据缺口" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">横向比较与证据缺口</a></nav></div></aside></div></article><button id="reading-pig-widget" type="button" aria-label="阅读进度与回到顶部" title="点击回到顶部" class="fixed bottom-6 right-6 z-30 group w-14 h-14 rounded-full bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[3px_3px_0px_var(--border-strong)] flex items-center justify-center cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5"><!-- Circular Progress Ring --><svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--border-subtle)" stroke-width="3"></circle><circle id="reading-progress-ring" cx="28" cy="28" r="24" fill="none" stroke="var(--accent-red)" stroke-width="3" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle></svg><!-- Minimal 2D GG Bond Avatar --><svg viewBox="0 0 40 40" class="w-8 h-8 relative z-10 transition-transform group-hover:scale-110" fill="none"><circle cx="11" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="29" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="20" cy="21" r="12" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><rect x="9" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="21.5" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="18.5" y="17" width="3" height="1.8" fill="#181715"></rect><ellipse cx="20" cy="24.5" rx="4.5" ry="3.2" fill="#FF8DA1" stroke="#181715" stroke-width="1.5"></ellipse><circle cx="18.4" cy="24.5" r="0.9" fill="#181715"></circle><circle cx="21.6" cy="24.5" r="0.9" fill="#181715"></circle></svg><span id="reading-progress-label" class="pointer-events-none absolute -top-7 right-0 px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono text-[10px] text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity">0%</span></button><script>
+    (function () {
+      function initReadingPage() {
+        if (typeof window.__piggyReadingCleanup === 'function') {
+          window.__piggyReadingCleanup();
+          window.__piggyReadingCleanup = null;
+        }
+
+        var ring = document.getElementById('reading-progress-ring');
+        var label = document.getElementById('reading-progress-label');
+        var widget = document.getElementById('reading-pig-widget');
+        if (!widget) return;
+
+        var circumference = 150.8;
+
+        function updateProgress() {
+          var scrollTop = window.scrollY || document.documentElement.scrollTop;
+          var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          var ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+          if (ring) {
+            ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+          }
+          if (label) {
+            label.textContent = Math.round(ratio * 100) + '%';
+          }
+        }
+
+        function handleScrollTop() {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        widget.addEventListener('click', handleScrollTop);
+        updateProgress();
+
+        // Active TOC highlight
+        var observer = null;
+        var tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+        if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+          var headingEls = tocLinks
+            .map(function (link) {
+              return document.getElementById(link.getAttribute('data-toc-link') || '');
+            })
+            .filter(Boolean);
+
+          observer = new IntersectionObserver(
+            function (entries) {
+              for (var i = 0; i < entries.length; i++) {
+                var entry = entries[i];
+                if (entry.isIntersecting) {
+                  var id = entry.target.id;
+                  tocLinks.forEach(function (link) {
+                    var active = link.getAttribute('data-toc-link') === id;
+                    link.style.color = active ? 'var(--accent-red)' : '';
+                    link.style.fontWeight = active ? '700' : '';
+                  });
+                }
+              }
+            },
+            { rootMargin: '-20% 0px -70% 0px' }
+          );
+
+          headingEls.forEach(function (el) {
+            observer.observe(el);
+          });
+        }
+
+        window.__piggyReadingCleanup = function () {
+          window.removeEventListener('scroll', updateProgress);
+          widget.removeEventListener('click', handleScrollTop);
+          if (observer) {
+            observer.disconnect();
+            observer = null;
+          }
+        };
+      }
+
+      if (!window.__piggyReadingPageBound) {
+        window.__piggyReadingPageBound = true;
+        document.addEventListener('astro:page-load', initReadingPage);
+      }
+      initReadingPage();
+    })();
+  </script></main><footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-[var(--border-subtle)] text-xs font-mono text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3"><div class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-[var(--accent-red)]"></span><span>PIGGY // CRAFTED WITH ASTRO & THREE.JS</span></div><div class="flex items-center gap-4"><a href="/my-blog/notes" class="hover:text-[var(--text-primary)] transition-colors">Notes</a><a href="/my-blog/playground" class="hover:text-[var(--text-primary)] transition-colors">Playground</a><a href="/my-blog/rss.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a><span>© 2026</span></div></footer><!-- Lazy video facade upgrade + progressive prose enhancements (ClientRouter compatible) --><script>
+      (function () {
+        function initVideoEmbeds() {
+          document.querySelectorAll('.video-embed:not([data-ready]) .video-embed__btn').forEach(function (btn) {
+            var box = btn.closest('.video-embed');
+            if (!box) return;
+            box.setAttribute('data-ready', '1');
+            btn.addEventListener('click', function () {
+              var src = box.getAttribute('data-embed-src');
+              if (!src) return;
+              var iframe = document.createElement('iframe');
+              iframe.src = src;
+              iframe.title = box.getAttribute('data-title') || '视频播放器';
+              iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+              iframe.setAttribute('allowfullscreen', '');
+              iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+              box.replaceChildren(iframe);
+            });
+          });
+        }
+
+        function enhanceProseMedia() {
+          document.querySelectorAll('.prose-article img:not([loading])').forEach(function (img) {
+            img.setAttribute('loading', 'lazy');
+            img.setAttribute('decoding', 'async');
+          });
+          document.querySelectorAll('.prose-article > table').forEach(function (table) {
+            if (table.parentElement && table.parentElement.classList.contains('prose-table-wrap')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'prose-table-wrap';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+          });
+        }
+
+        function runEnhancements() {
+          initVideoEmbeds();
+          enhanceProseMedia();
+        }
+
+        if (!window.__piggyVideoEmbedsBound) {
+          window.__piggyVideoEmbedsBound = true;
+          document.addEventListener('astro:page-load', runEnhancements);
+        }
+        runEnhancements();
+      })();
+    </script><!-- Persistent Floating Mini Desktop Companion (omitted on reading pages to keep three.js off article routes) --></body></html>

@@ -1,0 +1,349 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="只讨论可复现的技术路线：级联 STT→LLM→TTS 等四条实际架构路线及其证据。"><link rel="canonical" href="https://kevinwangsheng.github.io/my-blog/notes/voice-agent-architecture/"><link rel="icon" type="image/svg+xml" href="/my-blog/favicon.svg"><link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/my-blog/rss.xml"><meta property="og:title" content="Voice agent 技术架构与模型路线（证据版） — piggy"><meta property="og:description" content="只讨论可复现的技术路线：级联 STT→LLM→TTS 等四条实际架构路线及其证据。"><meta property="og:type" content="article"><meta property="og:url" content="https://kevinwangsheng.github.io/my-blog/notes/voice-agent-architecture/"><meta property="og:site_name" content="piggy"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><title>Voice agent 技术架构与模型路线（证据版） — piggy</title><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/my-blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.D1flA_eR.js"></script><!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions --><script>
+      (function () {
+        function applySavedTheme(doc) {
+          try {
+            const target = doc || document;
+            const saved = localStorage.getItem('toybox-theme');
+            if (saved === 'dark') {
+              target.documentElement.classList.add('dark');
+            } else {
+              target.documentElement.classList.remove('dark');
+            }
+          } catch (e) {}
+        }
+
+        applySavedTheme(document);
+
+        if (!window.__toyboxThemeSyncBound) {
+          window.__toyboxThemeSyncBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              applySavedTheme(ev.newDocument);
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applySavedTheme(document);
+          });
+        }
+      })();
+    </script><link rel="stylesheet" href="/my-blog/_astro/BaseLayout.Cr28M55P.css"></head><body class="min-h-screen flex flex-col selection:bg-[#FF4826]/20 selection:text-[#FF4826] reading-mode"><header class="sticky top-0 z-40 w-full backdrop-blur-md transition-colors duration-300 bg-[var(--bg-canvas)]/88 border-b border-[var(--border-subtle)]"><div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4"><!-- Brand Mark --><a href="/my-blog/" class="group inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none" aria-label="回到首页"><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--accent-red)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] flex items-center justify-center text-white font-display font-extrabold text-xs sm:text-sm transition-transform duration-150 group-hover:-rotate-6 group-hover:scale-105">GG</span><div class="flex flex-col leading-none"><span class="font-display font-bold text-sm sm:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">piggy</span><span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider hidden sm:block">AGENT INFRA · WORKBENCH</span></div></a><!-- Minimal Primary Navigation --><nav aria-label="主导航" class="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 rounded-2xl bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] min-w-0"><a href="/my-blog/" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Home</a><a href="/my-blog/notes" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 bg-[var(--text-primary)] text-[var(--bg-surface)]" aria-current="page">Notes</a><a href="/my-blog/playground" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Playground</a></nav><!-- Compact Theme Toggle (Pure vanilla JS — CSS Grid overlap locks exact width across themes) --><button id="nav-theme-toggle" type="button" class="toy-btn shrink-0 px-2 sm:px-2.5 justify-center py-1.5 text-xs font-mono" aria-label="切换明暗主题" title="切换明暗工作台"><span class="inline-grid items-center justify-items-center"><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap dark:invisible"><svg class="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><span class="hidden md:inline">DAY</span></span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap invisible dark:visible"><svg class="w-3.5 h-3.5 shrink-0 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span class="hidden md:inline text-[#00E5FF]">GEEK</span></span></span></button></div></header><script>
+  (function () {
+    function bindNavThemeToggle() {
+      const btn = document.getElementById('nav-theme-toggle');
+      if (!btn || btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try {
+          localStorage.setItem('toybox-theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('toybox:theme-change', { detail: { isDark: nextDark } }));
+      });
+    }
+
+    bindNavThemeToggle();
+    if (!window.__toyboxNavThemeBound) {
+      window.__toyboxNavThemeBound = true;
+      document.addEventListener('astro:page-load', bindNavThemeToggle);
+    }
+  })();
+</script><main class="flex-1 w-full"><article class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"><!-- Back link --><div class="mb-8"><a href="/my-blog/notes/voice-agent-2026" class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><span>←</span><span>返回《Voice agent 深度调研（2026-09）》</span></a></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"><!-- Main Article Column --><div class="lg:col-span-8 max-w-[68ch] w-full min-w-0"><header class="mb-8 pb-8 border-b border-[var(--border-subtle)] space-y-4"><div class="flex flex-wrap items-center gap-2.5 text-xs font-mono"><span class="px-2.5 py-0.5 rounded-md font-semibold bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]">长文</span><span class="text-[var(--text-muted)]">2026-09-27</span><span class="text-[var(--text-muted)]">·</span><span class="text-[var(--text-muted)]">阅读约 13 分钟</span></div><h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-[1.2] text-[var(--text-primary)]">Voice agent 技术架构与模型路线（证据版）</h1><p class="text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">只讨论可复现的技术路线：级联 STT→LLM→TTS 等四条实际架构路线及其证据。</p><div class="flex flex-wrap gap-1.5 pt-1"><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#agents</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#voice</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#research</span></div></header><!-- Collapsible Mobile TOC (visible below lg) --><details class="lg:hidden mb-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] group"><summary class="px-4 py-3 cursor-pointer select-none list-none flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]"><span>ON THIS PAGE // 目录 (21)</span><span class="transition-transform duration-200 group-open:rotate-180" aria-hidden="true">▾</span></summary><nav aria-label="文章目录" class="px-4 pb-4 pt-2 border-t border-[var(--border-subtle)] space-y-2 text-sm max-h-72 overflow-y-auto"><a href="#1-架构地图四条实际路线" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">1. 架构地图：四条实际路线</a><a href="#11-级联cascadedsttllmtts现阶段最容易控制的生产基线" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.1 级联（cascaded）STT→LLM→TTS：现阶段最容易控制的生产基线</a><a href="#12-原生-speech-to-speechs2s一个状态化模型直接收发音频" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.2 原生 speech-to-speech（S2S）：一个状态化模型直接收发音频</a><a href="#13-半级联semi-cascaded与双轨控制" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.3 半级联（semi-cascaded）与双轨控制</a><a href="#14-全双工full-duplex与端到端开放模型" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.4 全双工（full-duplex）与端到端开放模型</a><a href="#15-模型侧的组件差异" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.5 模型侧的组件差异</a><a href="#2-组件级技术与状态机" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">2. 组件级技术与状态机</a><a href="#21-音频传输与前端" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.1 音频传输与前端</a><a href="#22-vadendpointing-与-turn-taking" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.2 VAD、endpointing 与 turn-taking</a><a href="#23-流式-sttllmtts-和投机生成" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.3 流式 STT、LLM、TTS 和投机生成</a><a href="#24-打断barge-in与可回滚播放" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.4 打断（barge-in）与可回滚播放</a><a href="#25-工具记忆rag-与安全控制平面" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.5 工具、记忆、RAG 与安全控制平面</a><a href="#3-延迟成本与可比指标" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">3. 延迟、成本与可比指标</a><a href="#31-延迟预算" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">3.1 延迟预算</a><a href="#32-应同时报告的体验指标" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">3.2 应同时报告的体验指标</a><a href="#33-成本权衡" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">3.3 成本权衡</a><a href="#4-与-coding-agent-的技术差异" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">4. 与 coding agent 的技术差异</a><a href="#5-20262028-技术路线判断" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">5. 2026–2028 技术路线判断</a><a href="#6-关键来源直接-url版本日期与证据等级" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">6. 关键来源（直接 URL、版本/日期与证据等级）</a><a href="#7-过时路线与版本筛选" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">7. 过时路线与版本筛选</a><a href="#8-本稿链接核验记录" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">8. 本稿链接核验记录</a></nav></details><!-- Static Markdown Body with Shiki Dual-Theme Highlighting --><div class="prose-article"><p><strong>调查截止：2026-09-27（America/Los_Angeles</strong>）。本稿只讨论可复现的技术路线，不把营销中的“实时”当作指标。证据等级：</p>
+<ul>
+<li><strong>A（官方/论文/可运行代码</strong>）：厂商文档、论文或版本化开源仓库直接给出接口、架构或测量；</li>
+<li><strong>B（独立基准/工程报告</strong>）：公开代码和方法可复核，但样本或环境有限；</li>
+<li><strong>C（社区经验</strong>）：用于发现问题，不用于证明普遍性能。</li>
+</ul>
+<h2 id="1-架构地图四条实际路线">1. 架构地图：四条实际路线</h2>
+<h3 id="11-级联cascadedsttllmtts现阶段最容易控制的生产基线">1.1 级联（cascaded）STT→LLM→TTS：现阶段最容易控制的生产基线</h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>麦克风/电话</span></span>
+<span class="line"><span>  -> WebRTC/SIP/WebSocket + jitter buffer</span></span>
+<span class="line"><span>  -> AEC/降噪/回声消除/说话人隔离</span></span>
+<span class="line"><span>  -> VAD + turn detector/endpointing</span></span>
+<span class="line"><span>  -> 流式 STT (partial/final transcript)</span></span>
+<span class="line"><span>  -> LLM（流式文本、RAG、函数/工具调用）</span></span>
+<span class="line"><span>  -> 文本分段/规范化/发音词典</span></span>
+<span class="line"><span>  -> 流式 TTS（PCM/Opus/PCMU）</span></span>
+<span class="line"><span>  -> 播放队列、时钟、ducking、barge-in</span></span></code></pre>
+<p>LiveKit Agents 的处理节点是可替换的 <code>stt_node → llm_node → tts_node</code>；STT 不支持原生流式时，框架可用 VAD 包装；LLM 节点同时承载文本与工具调用，TTS 节点消费增量文本（官方文档，抓取 2026-09-27，<strong>A</strong>）： <a href="https://docs.livekit.io/agents/logic/nodes/">https://docs.livekit.io/agents/logic/nodes/</a>。 Pipecat 是同类的开源 Python 编排层，声明支持可组合 pipeline、WebRTC/WebSocket、STT/LLM/TTS 多供应商和多 agent handoff（仓库主分支，抓取 2026-09-27，<strong>A</strong>）： <a href="https://github.com/pipecat-ai/pipecat">https://github.com/pipecat-ai/pipecat</a>。</p>
+<p><strong>为什么级联仍是主流</strong>。 每一层可以独立替换、缓存、审计和微调；企业可把高可靠文本 LLM、策略/审核、RAG 和确定性函数调用放在音频层之外。代价是串联的排队和协议边界：若每个服务都等完整结果，延迟是各段相加；流式传输和并行预取才把等待重叠起来。一个 2026 年公开工程教程以 Deepgram 流式 STT、vLLM/函数调用 LLM、ElevenLabs 流式 TTS 实测 P50 首音 947 ms、最佳 729 ms，并指出“流式+流水线”比单一模型速度更关键；该结果是特定云和 A10G 环境的案例（论文，<strong>B</strong>）：<a href="https://arxiv.org/abs/2603.05413">https://arxiv.org/abs/2603.05413</a>。</p>
+<h3 id="12-原生-speech-to-speechs2s一个状态化模型直接收发音频">1.2 原生 speech-to-speech（S2S）：一个状态化模型直接收发音频</h3>
+<p>OpenAI Realtime GA 的模型直接处理音频、维护会话状态并调用工具；浏览器端通常由服务端签发短时 ephemeral secret，前端通过 WebRTC，服务端可用 WebSocket；会话层处理音频 turn、工具、打断和 handoff（官方文档，当前 GA，<strong>A</strong>）： <a href="https://developers.openai.com/api/docs/guides/realtime">https://developers.openai.com/api/docs/guides/realtime</a>。 Realtime 会话由 Session、Conversation、Responses 和输入音频缓冲组成；WebRTC 由服务端管理已播放音频，打断时自动截断未播放部分；WebSocket 则要求客户端自行清理播放和提交截断事件（官方文档，<strong>A</strong>）： <a href="https://developers.openai.com/api/docs/guides/realtime-conversations">https://developers.openai.com/api/docs/guides/realtime-conversations</a>。</p>
+<p>Google Gemini Live API 也是双向流：输入为 16-bit PCM（原生 16 kHz，可重采样），输出音频为 24 kHz chunk；支持输入/输出转录、函数调用和会话上下文。Live API 的自动 VAD 在检测打断时取消并丢弃未发出的生成，只保留已发送给客户端的部分；待执行函数调用也会被取消（文档标注 Preview，模型页面为 2026 年版本，<strong>A</strong>）： <a href="https://ai.google.dev/gemini-api/docs/live-api/capabilities">https://ai.google.dev/gemini-api/docs/live-api/capabilities</a>。</p>
+<p><strong>优势/边界</strong>。 单一音频模型能学习语气、笑声、重叠语音和跨语言，减少 STT 与 TTS 的两个网络跳点；但模型与音色、文本可审计性、词级修正、厂商锁定绑定更深。工具结果、结构化 JSON、精确术语和受监管内容仍常需要服务端“控制平面”或二次文本 LLM。Realtime GA 的异步函数调用允许会话在工具未返回时继续讲话，但官方明确提示模型可能臆造不存在的函数结果，需由占位响应/服务器控制缓解（OpenAI 开发者说明，2025-09-12，<strong>A</strong>）：<a href="https://developers.openai.com/blog/realtime-api">https://developers.openai.com/blog/realtime-api</a>。</p>
+<h3 id="13-半级联semi-cascaded与双轨控制">1.3 半级联（semi-cascaded）与双轨控制</h3>
+<p>常见做法是使用原生 S2S 负责听/说和快速回应，同时将 transcript/工具意图复制到外部文本 LLM、RAG 或策略服务；或者让级联 STT→文本 LLM→TTS 负责事实和工具，把一个小型音频模型负责 VAD、重叠检测、情绪和打断。该结构保留模块化审计，又能把确认、思考声和音频自然度放在低延迟轨道。LiveKit 明确提供“STT-LLM-TTS pipeline”和“realtime model”两套节点，并允许在 <code>on_user_turn_completed</code> 钩子中做 RAG、改写或取消生成（官方文档，<strong>A</strong>）：<a href="https://docs.livekit.io/agents/logic/nodes/">https://docs.livekit.io/agents/logic/nodes/</a>。</p>
+<h3 id="14-全双工full-duplex与端到端开放模型">1.4 全双工（full-duplex）与端到端开放模型</h3>
+<p>传统半双工把用户 turn 结束后才让模型讲话；全双工允许双方同时发声，要求模型持续编码音频、区分 backchannel（“嗯/对”）和真正抢话、在不确定时先投机生成并可回滚。Kyutai Moshi 是公开的 speech-text foundation model/full-duplex 框架：Mimi 流式 codec 编码用户和助手两条音频流，7B Temporal Transformer 建模时间依赖，Depth Transformer 建模同一帧 codebook；论文给出理论 160 ms、L4 实测约 200 ms 的模型端延迟（代码与论文，2024，<strong>A</strong>）： <a href="https://github.com/kyutai-labs/moshi">https://github.com/kyutai-labs/moshi</a> · <a href="https://arxiv.org/abs/2410.00037">https://arxiv.org/abs/2410.00037</a>。</p>
+<p>Qwen2.5-Omni-7B 是开源权重的 Thinker–Talker 端到端多模态模型，可流式理解文本/图像/音频/视频并同时生成文本与语音；仓库建议用定制 vLLM 运行（技术报告和仓库，2025，<strong>A</strong>）： <a href="https://github.com/QwenLM/Qwen2.5-Omni">https://github.com/QwenLM/Qwen2.5-Omni</a> · <a href="https://arxiv.org/abs/2503.20215">https://arxiv.org/abs/2503.20215</a>。 但是“可流式生成”不等于部署后低首音延迟：同一 2026 工程论文在其环境中测得 Qwen2.5-Omni 原生 S2S 约 13 s 首音，而级联流式链路约 947 ms（<strong>B，不能外推所有硬件/版本</strong>）：<a href="https://arxiv.org/abs/2603.05413">https://arxiv.org/abs/2603.05413</a>。因此当前路线是：研究和边缘设备继续推进端到端/全双工；生产工具型客服通常采用级联或半级联控制平面。</p>
+<h3 id="15-模型侧的组件差异">1.5 模型侧的组件差异</h3>
+<ul>
+<li><strong>级联 STT</strong>：声学前端把 PCM 转为 log-mel/特征，Conformer/Transducer 或 CTC/attention 解码为字词；流式模型保留 encoder cache，并发 interim 与 final。语言模型只看到文本，能直接复用现有文本 LLM、token cache、工具 schema。</li>
+<li><strong>级联 TTS</strong>：文本先经 G2P/韵律或直接 text tokenizer，声学模型（AR/flow/diffusion）生成 mel/codec tokens，再由 vocoder 生成 PCM；流式 TTS 必须支持增量文本和可取消的声码器状态。</li>
+<li><strong>原生 S2S</strong>：把音频压成离散 codec token（通常多 codebook、低帧率），在一个因果/流式 Transformer 中联合建模用户与助手 token；模型可以从声学 token 直接学韵律、笑声、重叠和停顿，但工具 JSON、精确文本和可追踪 token 边界较难。</li>
+<li><strong>半级联</strong>：共享一个音频 encoder，同时输出文本语义 token 和声学 token（或先输出文本、再由小声学头合成）；可让文本路径承担检索/工具，声学路径承担响应速度。其工程难点是两条路径的时间对齐、取消后状态回滚和跨模态上下文压缩。</li>
+</ul>
+<p>这解释了技术路线的分叉：端到端训练目标能直接优化“听懂后说得像人”，级联则能分别优化 WER、事实性和音质；在需要外部工具和审计的 agent 中，通常把端到端模型限制为会话/表达层，把决定性副作用留在文本控制平面。</p>
+<h2 id="2-组件级技术与状态机">2. 组件级技术与状态机</h2>
+<h3 id="21-音频传输与前端">2.1 音频传输与前端</h3>
+<ul>
+<li><strong>Transport</strong>：浏览器低延迟优先 WebRTC（SRTP、jitter buffer、回声处理）；服务器和电话桥接常用 WebSocket/RTP/SIP。OpenAI Realtime 官方同时支持 WebRTC 与 WebSocket；Gemini Live 以双向 WebSocket 事件流为主（<strong>A</strong>）。</li>
+<li><strong>采样与编码</strong>：Gemini Live 输入 raw PCM 16 kHz、输出 24 kHz；OpenAI 示例使用 24 kHz PCM，并可选 PCMU 供 SIP（<strong>A</strong>）。转码、帧长（通常 10–40 ms）和播放缓冲会直接影响首音和打断。</li>
+<li><strong>AEC/NS/AGC/隔离</strong>：回声消除避免 TTS 被 STT 听回；降噪、自动增益和单说话人隔离先于 VAD/STT。LiveKit 的生产建议将 voice isolation/noise suppression 放在 turn detector 前，支持 ai-coustics、Krisp 等插件（<strong>A</strong>）：<a href="https://docs.livekit.io/agents/logic/turns/tuning/">https://docs.livekit.io/agents/logic/turns/tuning/</a>。</li>
+</ul>
+<h3 id="22-vadendpointing-与-turn-taking">2.2 VAD、endpointing 与 turn-taking</h3>
+<p>VAD 只回答“现在有无语音”；endpointing 决定“这句话是否说完”；semantic turn detector 结合词义、停顿和上下文，避免用户思考停顿时被抢答。工程上要分开三个门：</p>
+<ol>
+<li><strong>开始门</strong>：连续语音帧超过阈值；</li>
+<li><strong>结束门</strong>：静音下限、最大等待、语义完成概率；</li>
+<li><strong>打断门</strong>：助手说话时，短促 backchannel 不应取消，持续/带词汇的 floor-taking 才取消。</li>
+</ol>
+<p><strong>可替换的开源底座（组件级</strong>）：Silero VAD 提供 MIT 许可、可在 CPU/ONNX/移动端运行的 VAD（仓库当前 v6.2.x，<strong>A</strong>）：<a href="https://github.com/snakers4/silero-vad">https://github.com/snakers4/silero-vad</a>；<code>faster-whisper</code> 用 CTranslate2 重实现 Whisper，仓库报告同精度最高约 4×速度/更低内存，并链接 Whisper-Streaming 实时封装（主分支，<strong>A</strong>）：<a href="https://github.com/SYSTRAN/faster-whisper">https://github.com/SYSTRAN/faster-whisper</a>；Kokoro-82M 是 Apache 权重的轻量 TTS（82M 参数，主仓库，<strong>A</strong>）：<a href="https://github.com/hexgrad/kokoro">https://github.com/hexgrad/kokoro</a>。这些组件本身不是完整 agent：仍需 transport、turn 状态机、LLM/tool 层和可回滚播放。</p>
+<p>LiveKit 的当前参考配置是 endpointing 最小 0.5 s、最大 3 s；自适应 interruption 默认最少语音 0.5 s；可在 final transcript 确认前预先启动 LLM（<code>preemptive_generation</code>），可选预先启动 TTS 但会浪费被取消的计算（官方文档，抓取 2026-09-27，<strong>A</strong>）：<a href="https://docs.livekit.io/agents/logic/turns/tuning/">https://docs.livekit.io/agents/logic/turns/tuning/</a>。文档还明确建议在噪声或多人环境使用 voice isolation，并为 false interruption 保留恢复窗口。</p>
+<p>Google Live 的语义是“VAD 触发打断即取消未发送生成并清空播放队列”；OpenAI Realtime 提供 <code>server_vad</code>（音量阈值/静音时长）和 <code>semantic_vad</code>（模型估计 turn 完成、较自然但可能更慢），<code>interrupt_response</code>/<code>create_response</code> 可分别关闭自动取消和自动回复（官方 API 参考，<strong>A</strong>）：<a href="https://platform.openai.com/docs/api-reference/realtime">https://platform.openai.com/docs/api-reference/realtime</a>。</p>
+<h3 id="23-流式-sttllmtts-和投机生成">2.3 流式 STT、LLM、TTS 和投机生成</h3>
+<ul>
+<li><strong>STT</strong>：持续发音频，输出 interim/final；只有 final 或稳定前缀才应进入持久上下文。需要词汇偏置（人名、产品名）、语言检测、数字/日期规范化和说话人标记。</li>
+<li><strong>LLM</strong>：文本增量一到句法安全边界就送 TTS；工具调用应采用结构化 schema，桥接短语（“我查一下”）和工具结果分开合成，防止工具延迟冻结整段音频。异步工具要携带 generation/session ID，过期结果不得写回会话。</li>
+<li><strong>TTS</strong>：流式声码器首先输出 PCM；文本分段要避免在缩写、数字或标点中间切开。首包 TTS 延迟（TTFB）与持续实时系数（audio duration / synthesis duration）都要记录。</li>
+<li><strong>投机/预取</strong>：在 final transcript 或 turn detector 尚未确定时先生成候选文本/PCM；若后续 transcript 发生词汇变化，丢弃候选。必须使用 generation ID、取消屏障、播放位置和“已听到范围”确认，防止已取消音频进入历史。2026 Voice-Light 工程实现展示了这一控制思想和审计字段，但其三次单人麦克风会话不能当作普遍基准（<strong>B</strong>）：<a href="https://arxiv.org/abs/2609.20995">https://arxiv.org/abs/2609.20995</a>。</li>
+</ul>
+<h3 id="24-打断barge-in与可回滚播放">2.4 打断（barge-in）与可回滚播放</h3>
+<p>播放队列分为“已发送/已听到”和“尚未播放”两段。真实打断时：停止/duck 当前音频，取消生成和工具（或标记工具结果过期），把助手消息截断到已播放文本，再把新用户音频作为新 turn；短暂噪声或 backchannel 则应在超时后恢复原回复。OpenAI WebRTC/SIP 服务端知道播放进度并自动截断；WebSocket 客户端必须自行汇报播放位置（<strong>A</strong>）：<a href="https://developers.openai.com/api/docs/guides/realtime-conversations">https://developers.openai.com/api/docs/guides/realtime-conversations</a>。Gemini Live 在 <code>server_content.interrupted</code> 事件中通知客户端清空队列（<strong>A</strong>）：<a href="https://ai.google.dev/gemini-api/docs/live-api/capabilities">https://ai.google.dev/gemini-api/docs/live-api/capabilities</a>。</p>
+<h3 id="25-工具记忆rag-与安全控制平面">2.5 工具、记忆、RAG 与安全控制平面</h3>
+<ul>
+<li><strong>工具</strong>：语音只应负责意图和确认；支付、改签、发短信等副作用工具在服务器执行，做 schema 校验、幂等键、权限/人工确认和超时。OpenAI 文档建议把 server-side controls 用于工具和会话控制；Realtime 支持 function calling，但异步结果必须防止模型在未返回前臆造。</li>
+<li><strong>记忆</strong>：短期会话保留最近音频/转录和工具状态；跨会话只写经过用户同意的摘要、偏好和身份，原始声纹/录音单独加密和保留期限。RAG 应在 turn 完成钩子中注入，且不把检索噪声永久写入历史（LiveKit 钩子示例，<strong>A</strong>）。</li>
+<li><strong>安全</strong>：浏览器用 ephemeral token，不暴露主 API key；每个用户使用稳定、不可逆的 safety identifier；语音克隆需授权和水印/披露；转录和工具参数做 PII 脱敏、prompt-injection 检测、审计与速率/费用上限。OpenAI Realtime 入门文档明确要求服务端签发临时密钥，并建议发送哈希用户 ID 作为 <code>OpenAI-Safety-Identifier</code>（<strong>A</strong>）：<a href="https://developers.openai.com/api/docs/guides/realtime">https://developers.openai.com/api/docs/guides/realtime</a>。</li>
+</ul>
+<h2 id="3-延迟成本与可比指标">3. 延迟、成本与可比指标</h2>
+<h3 id="31-延迟预算">3.1 延迟预算</h3>
+<p>用户真正感知的是 <strong>TTFAB/TTFA</strong>：用户停止说话到耳朵听到助手首个可播放音频帧，而不是某个 API 的 TTFB。可把一轮级联延迟近似写为：</p>
+<p><code>TTFAB = endpointing + STT-final + (网络/排队) + LLM-TTFT + TTS-TTFB + 播放缓冲</code>。</p>
+<p>流式时 STT、LLM、TTS 三段可重叠；预先生成可把 endpointing 和 LLM/TTS 部分隐藏，但会增加取消浪费率。LiveKit 的公开指标定义了每组件 <code>ttfb</code>、每轮 <code>end_of_utterance_delay + llm.ttft + tts.ttfb</code>，并建议同时记录会话 token/时长（官方 observability 文档，<strong>A</strong>）：<a href="https://docs.livekit.io/testing/observability/data/">https://docs.livekit.io/testing/observability/data/</a>。独立 OpenBenchmarks 的定义从实际双通道电话录音找“来话结束”和“首个可听到字节”，而不是信任平台时间戳；其仓库、方法和 2026 结果可复核（<strong>B</strong>）：<a href="https://github.com/openbenchmarks-labs/voice-agent-latency">https://github.com/openbenchmarks-labs/voice-agent-latency</a> · <a href="https://openbenchmarks.com/voice-agent-latency">https://openbenchmarks.com/voice-agent-latency</a>。</p>
+<h3 id="32-应同时报告的体验指标">3.2 应同时报告的体验指标</h3>
+<ol>
+<li><strong>TTFAB/TTFA p50/p95/p99</strong>（从真实播放计算）；</li>
+<li><strong>yield latency</strong>（用户抢话到助手停止的时间）、barge-in 成功率、误打断率、backchannel 恢复率；</li>
+<li><strong>turn endpoint 错误</strong>：premature cutoff、过长等待、未响应；</li>
+<li><strong>ASR WER/实体槽位准确率</strong>，多语言/噪声/口音分桶；</li>
+<li><strong>实时系数、音频断裂/丢帧、首包/持续 TTS 速度</strong>；</li>
+<li><strong>任务成功率、工具参数正确率、事实性和安全拒答</strong>；</li>
+<li><strong>单位有效通话成本</strong>：STT 音频分钟、LLM input/output token、TTS 字符/音频 token、电话分钟、GPU 利用率和取消浪费。</li>
+</ol>
+<p>2026 年 Full-Duplex-Bench-v3 将真实人类不流畅语音与多步工具调用结合，分别测工具 Pass@1、打断规避和延迟；其摘要报告 GPT-Realtime 在该版本领先工具成功率/打断规避，而级联基线 turn-take 高但延迟最高。这是特定测试集，不是所有场景排名（论文，<strong>B</strong>）：<a href="https://arxiv.org/abs/2604.04847">https://arxiv.org/abs/2604.04847</a>。<code>τ</code>-Voice 进一步把 response latency、yield latency、打断率和真实噪声/口音纳入统一评测（论文，2026，<strong>B</strong>）：<a href="https://arxiv.org/abs/2603.13686">https://arxiv.org/abs/2603.13686</a>。</p>
+<h3 id="33-成本权衡">3.3 成本权衡</h3>
+<p>级联可为简单意图路由到小模型、对长上下文启用缓存、只在需要时调用昂贵 TTS；但三家供应商的最低消费和网络出站费用会叠加。原生 S2S 减少 API hops，却通常按音频 token/持续会话计费，且上下文每轮增长；异步工具会在等待期间继续消耗音频 token。自托管端到端模型省 API 费但要常驻 GPU、音频 codec 和运维；边缘 MLX/Rust 版本省网络和隐私，受限于设备热功耗与模型大小。任何“每分钟成本”都必须注明音频采样、对话占空比、缓存命中率、并发和取消率。</p>
+<h2 id="4-与-coding-agent-的技术差异">4. 与 coding agent 的技术差异</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Voice agent</th>
+<th>Coding agent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入形态</td>
+<td>连续音频帧、噪声、口音、重叠语音；边界不确定，需 VAD/turn detector</td>
+<td>离散文本/文件/终端输出；边界由消息或命令确定</td>
+</tr>
+<tr>
+<td>输出约束</td>
+<td>已播放声音不可完全撤回，抢话要及时 duck/cancel/截断；韵律和可听懂度同样重要</td>
+<td>文件 patch/命令可在执行前审查，失败可回滚；通常允许秒级甚至分钟级思考</td>
+</tr>
+<tr>
+<td>主状态</td>
+<td>实时 Session、播放时钟、generation ID、短期对话；跨会话记忆需摘要和同意</td>
+<td>仓库/分支/工作树、任务图、测试结果和长时运行进程是持久真相</td>
+</tr>
+<tr>
+<td>工具形态</td>
+<td>日历、CRM、支付、电话转接等副作用 API；需幂等、确认和超时，工具结果不能污染正在播放的音频</td>
+<td>shell、编辑器、编译器、测试、浏览器；沙箱、权限和 diff 审查优先，工具可运行很久</td>
+</tr>
+<tr>
+<td>质量指标</td>
+<td>TTFAB p95、yield/barge-in、WER/槽位、自然度、工具成功率、安全</td>
+<td>patch 正确率、测试通过率、回归/安全、任务完成时间、token 与工具成本</td>
+</tr>
+<tr>
+<td>评估闭环</td>
+<td>真实/模拟音频 + 中断/回声/噪声；必须区分“听见”与“转录正确”</td>
+<td>可复现代码仓库、命令日志、测试和人工 review；文本轨迹可重放</td>
+</tr>
+<tr>
+<td>安全边界</td>
+<td>临时凭证、录音/声纹保留、合成声音授权、实时内容审核</td>
+<td>文件/网络/密钥权限、沙箱、审批、分支隔离和供应链安全</td>
+</tr>
+</tbody>
+</table>
+<p>两者可以共享 LLM、RAG、MCP 和工作流，但 voice 的核心控制器是<strong>音频时间轴和可回滚播放</strong>；coding agent 的核心控制器是<strong>可审查的工作区状态和长时工具循环</strong>。把 coding agent 直接“加一层 TTS”会丢失 endpointing、重叠、回声、音频取消与声学安全；把 voice agent 按代码 agent 的整段响应方式运行又会产生明显死寂。</p>
+<h2 id="5-20262028-技术路线判断">5. 2026–2028 技术路线判断</h2>
+<ol>
+<li><strong>生产主线：流式级联 + 音频控制器</strong>。 在客服、金融、医疗等可审计场景，STT/LLM/TTS 的可替换性、工具 schema 和策略隔离仍比端到端的自然度更重要；继续投入语义 endpointing、投机生成、TTS 可取消和跨供应商观测。</li>
+<li><strong>体验主线：原生 S2S + 服务端控制平面</strong>。 OpenAI Realtime、Gemini Live 等闭源模型把低延迟、情绪和多语言做到 API 层；应用应把授权工具、RAG、记忆、审计放在服务器，不让模型直接拥有副作用权限。</li>
+<li><strong>融合路线：半级联和双轨</strong>。 原生模型负责连续听说，文本模型负责复杂推理/检索/结构化工具；或级联主链配合小型全双工 turn 模型处理重叠和回声。该路线可按任务把快速“嗯/我查一下”与可信最终答案分离。</li>
+<li><strong>开放路线：全双工 codec + 轻量 turn model</strong>。 Moshi、Qwen Omni 证明端到端和流式音频 token 可开源；未来瓶颈会从“能否生成音频”转向 causal turn-taking、工具协议、上下文压缩、单卡吞吐和可校准评测。当前开放 S2S 的首音/工具可靠性仍需逐版本实测，不能据理论延迟宣传替代生产测量。</li>
+<li><strong>边缘与多模态</strong>。 端侧 VAD/AEC/STT/TTS 可保证离线唤醒和隐私；云端 S2S/LLM 做复杂任务。摄像头、屏幕共享和实时翻译会让 voice agent 变成 audio-video agent，但每增加模态都要单独计费、缓存和权限。</li>
+<li><strong>评测与治理成为护城河</strong>。 采用真实电话录音、噪声/口音、自然 backchannel、工具链和 p95/p99 尾延迟；同时公开取消音频是否进入历史、工具是否在打断后继续执行、PII/声纹删除和模型版本。单报平均 TTFB 或干净文本成功率的产品比较会越来越失真。</li>
+</ol>
+<h2 id="6-关键来源直接-url版本日期与证据等级">6. 关键来源（直接 URL、版本/日期与证据等级）</h2>
+<ul>
+<li>OpenAI Realtime 入门/GA 接口（当前文档，2026-09-27 抓取，<strong>A</strong>）：<a href="https://developers.openai.com/api/docs/guides/realtime">https://developers.openai.com/api/docs/guides/realtime</a></li>
+<li>OpenAI Realtime 会话、截断与 WebRTC/WebSocket（当前文档，<strong>A</strong>）：<a href="https://developers.openai.com/api/docs/guides/realtime-conversations">https://developers.openai.com/api/docs/guides/realtime-conversations</a></li>
+<li>OpenAI Realtime API Reference（server/semantic VAD 参数，当前文档，<strong>A</strong>）：<a href="https://platform.openai.com/docs/api-reference/realtime">https://platform.openai.com/docs/api-reference/realtime</a></li>
+<li>OpenAI Realtime 开发者说明（GA、异步函数调用，2025-09-12，<strong>A</strong>）：<a href="https://developers.openai.com/blog/realtime-api">https://developers.openai.com/blog/realtime-api</a></li>
+<li>Google Gemini Live API capabilities（Preview；Gemini 3.8 Live/3.1 Flash Live，2026 文档，<strong>A</strong>）：<a href="https://ai.google.dev/gemini-api/docs/live-api/capabilities">https://ai.google.dev/gemini-api/docs/live-api/capabilities</a></li>
+<li>LiveKit pipeline nodes/hooks（当前文档，<strong>A</strong>）：<a href="https://docs.livekit.io/agents/logic/nodes/">https://docs.livekit.io/agents/logic/nodes/</a></li>
+<li>LiveKit turn-taking tuning（当前文档，含 0.5–3 s endpointing、adaptive interruption、preemptive generation，<strong>A</strong>）：<a href="https://docs.livekit.io/agents/logic/turns/tuning/">https://docs.livekit.io/agents/logic/turns/tuning/</a></li>
+<li>LiveKit observability metrics（当前文档，定义 per-turn latency 与 TTS TTFB，<strong>A</strong>）：<a href="https://docs.livekit.io/testing/observability/data/">https://docs.livekit.io/testing/observability/data/</a></li>
+<li>Pipecat 开源框架仓库（主分支，BSD-2-Clause，当前，<strong>A</strong>）：<a href="https://github.com/pipecat-ai/pipecat">https://github.com/pipecat-ai/pipecat</a></li>
+<li>Kyutai Moshi 仓库/论文（2024；MIT/Apache 代码、CC-BY 权重，<strong>A</strong>）：<a href="https://github.com/kyutai-labs/moshi">https://github.com/kyutai-labs/moshi</a> · <a href="https://arxiv.org/abs/2410.00037">https://arxiv.org/abs/2410.00037</a></li>
+<li>Qwen2.5-Omni 仓库/技术报告（2025，7B Thinker–Talker，<strong>A</strong>）：<a href="https://github.com/QwenLM/Qwen2.5-Omni">https://github.com/QwenLM/Qwen2.5-Omni</a> · <a href="https://arxiv.org/abs/2503.20215">https://arxiv.org/abs/2503.20215</a></li>
+<li>Building Enterprise Realtime Voice Agents from Scratch（2026，级联 947 ms vs Qwen Omni 约 13 s 案例，<strong>B</strong>）：<a href="https://arxiv.org/abs/2603.05413">https://arxiv.org/abs/2603.05413</a></li>
+<li>Voice-Light full-duplex cascaded agent（2026，投机生成/取消控制及受限实测，<strong>B</strong>）：<a href="https://arxiv.org/abs/2609.20995">https://arxiv.org/abs/2609.20995</a></li>
+<li>Full-Duplex-Bench-v3（2026，真实不流畅语音+多步工具，<strong>B</strong>）：<a href="https://arxiv.org/abs/2604.04847">https://arxiv.org/abs/2604.04847</a></li>
+<li>τ-Voice benchmark（2026，response/yield latency 与全双工评估，<strong>B</strong>）：<a href="https://arxiv.org/abs/2603.13686">https://arxiv.org/abs/2603.13686</a></li>
+<li>OpenBenchmarks Voice Agent Latency（2026，双通道电话录音测 TTFAB，代码/数据，<strong>B</strong>）：<a href="https://github.com/openbenchmarks-labs/voice-agent-latency">https://github.com/openbenchmarks-labs/voice-agent-latency</a> · <a href="https://openbenchmarks.com/voice-agent-latency">https://openbenchmarks.com/voice-agent-latency</a></li>
+</ul>
+<h2 id="7-过时路线与版本筛选">7. 过时路线与版本筛选</h2>
+<ul>
+<li>OpenAI 文档已将 Realtime beta 接口标为 2026-05-12 移除，并将 <code>gpt-4o-realtime-preview</code> 系列标为 2026-05-07 下线、迁移到 <code>gpt-realtime-1.5</code>；因此本文引用 GA 文档，不把旧 beta 事件格式或 preview 性能当作当前能力（官方 deprecations，当前页，<strong>A</strong>）：<a href="https://developers.openai.com/api/docs/deprecations">https://developers.openai.com/api/docs/deprecations</a>。</li>
+<li>Gemini Live 文档把 <code>gemini-3.1 Flash Live Preview</code> 标作 legacy preview，推荐迁移到当前 Live 模型；本文只用其 VAD/工具语义作接口证据，并在结论中标注 Preview。</li>
+<li>社区“某模型固定 &#x3C;500 ms”或一次 demo 的端到端数字，如果没有录音、版本、网络、取消率和 p95，就降为 C 级问题线索，不用于路线排名。</li>
+</ul>
+<h2 id="8-本稿链接核验记录">8. 本稿链接核验记录</h2>
+<p>2026-09-27 用 HEAD 请求核对本稿列出的 23 个直接 URL：21 个返回 HTTP 200；OpenAI API Reference 返回 403（官方文档存在访问策略，web 阅读器可读取）；arXiv Moshi 页面偶发 TLS <code>UNEXPECTED_EOF</code>（web 阅读器已成功读取，建议读者浏览器重试）。这些状态码只证明链接可达，不替代对论文/文档内容的版本核对。</p></div><!-- Bottom Navigation --><div class="mt-14 pt-8 border-t border-[var(--border-subtle)] flex items-center justify-between text-sm"><a href="/my-blog/notes" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-red)] transition-colors">← 浏览更多笔记</a><a href="/my-blog/" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors">回到首页工作台 →</a></div></div><!-- Sticky Minimal TOC Sidebar (Desktop) --><aside class="hidden lg:block lg:col-span-4 sticky top-24"><div class="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] max-h-[calc(100vh-8rem)] overflow-y-auto"><div class="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-3">ON THIS PAGE // TOC</div><nav aria-label="文章目录" class="space-y-2 text-sm"><a href="#1-架构地图四条实际路线" data-toc-link="1-架构地图四条实际路线" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">1. 架构地图：四条实际路线</a><a href="#11-级联cascadedsttllmtts现阶段最容易控制的生产基线" data-toc-link="11-级联cascadedsttllmtts现阶段最容易控制的生产基线" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.1 级联（cascaded）STT→LLM→TTS：现阶段最容易控制的生产基线</a><a href="#12-原生-speech-to-speechs2s一个状态化模型直接收发音频" data-toc-link="12-原生-speech-to-speechs2s一个状态化模型直接收发音频" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.2 原生 speech-to-speech（S2S）：一个状态化模型直接收发音频</a><a href="#13-半级联semi-cascaded与双轨控制" data-toc-link="13-半级联semi-cascaded与双轨控制" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.3 半级联（semi-cascaded）与双轨控制</a><a href="#14-全双工full-duplex与端到端开放模型" data-toc-link="14-全双工full-duplex与端到端开放模型" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.4 全双工（full-duplex）与端到端开放模型</a><a href="#15-模型侧的组件差异" data-toc-link="15-模型侧的组件差异" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">1.5 模型侧的组件差异</a><a href="#2-组件级技术与状态机" data-toc-link="2-组件级技术与状态机" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">2. 组件级技术与状态机</a><a href="#21-音频传输与前端" data-toc-link="21-音频传输与前端" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.1 音频传输与前端</a><a href="#22-vadendpointing-与-turn-taking" data-toc-link="22-vadendpointing-与-turn-taking" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.2 VAD、endpointing 与 turn-taking</a><a href="#23-流式-sttllmtts-和投机生成" data-toc-link="23-流式-sttllmtts-和投机生成" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.3 流式 STT、LLM、TTS 和投机生成</a><a href="#24-打断barge-in与可回滚播放" data-toc-link="24-打断barge-in与可回滚播放" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.4 打断（barge-in）与可回滚播放</a><a href="#25-工具记忆rag-与安全控制平面" data-toc-link="25-工具记忆rag-与安全控制平面" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">2.5 工具、记忆、RAG 与安全控制平面</a><a href="#3-延迟成本与可比指标" data-toc-link="3-延迟成本与可比指标" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">3. 延迟、成本与可比指标</a><a href="#31-延迟预算" data-toc-link="31-延迟预算" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">3.1 延迟预算</a><a href="#32-应同时报告的体验指标" data-toc-link="32-应同时报告的体验指标" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">3.2 应同时报告的体验指标</a><a href="#33-成本权衡" data-toc-link="33-成本权衡" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">3.3 成本权衡</a><a href="#4-与-coding-agent-的技术差异" data-toc-link="4-与-coding-agent-的技术差异" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">4. 与 coding agent 的技术差异</a><a href="#5-20262028-技术路线判断" data-toc-link="5-20262028-技术路线判断" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">5. 2026–2028 技术路线判断</a><a href="#6-关键来源直接-url版本日期与证据等级" data-toc-link="6-关键来源直接-url版本日期与证据等级" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">6. 关键来源（直接 URL、版本/日期与证据等级）</a><a href="#7-过时路线与版本筛选" data-toc-link="7-过时路线与版本筛选" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">7. 过时路线与版本筛选</a><a href="#8-本稿链接核验记录" data-toc-link="8-本稿链接核验记录" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">8. 本稿链接核验记录</a></nav></div></aside></div></article><button id="reading-pig-widget" type="button" aria-label="阅读进度与回到顶部" title="点击回到顶部" class="fixed bottom-6 right-6 z-30 group w-14 h-14 rounded-full bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[3px_3px_0px_var(--border-strong)] flex items-center justify-center cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5"><!-- Circular Progress Ring --><svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--border-subtle)" stroke-width="3"></circle><circle id="reading-progress-ring" cx="28" cy="28" r="24" fill="none" stroke="var(--accent-red)" stroke-width="3" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle></svg><!-- Minimal 2D GG Bond Avatar --><svg viewBox="0 0 40 40" class="w-8 h-8 relative z-10 transition-transform group-hover:scale-110" fill="none"><circle cx="11" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="29" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="20" cy="21" r="12" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><rect x="9" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="21.5" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="18.5" y="17" width="3" height="1.8" fill="#181715"></rect><ellipse cx="20" cy="24.5" rx="4.5" ry="3.2" fill="#FF8DA1" stroke="#181715" stroke-width="1.5"></ellipse><circle cx="18.4" cy="24.5" r="0.9" fill="#181715"></circle><circle cx="21.6" cy="24.5" r="0.9" fill="#181715"></circle></svg><span id="reading-progress-label" class="pointer-events-none absolute -top-7 right-0 px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono text-[10px] text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity">0%</span></button><script>
+    (function () {
+      function initReadingPage() {
+        if (typeof window.__piggyReadingCleanup === 'function') {
+          window.__piggyReadingCleanup();
+          window.__piggyReadingCleanup = null;
+        }
+
+        var ring = document.getElementById('reading-progress-ring');
+        var label = document.getElementById('reading-progress-label');
+        var widget = document.getElementById('reading-pig-widget');
+        if (!widget) return;
+
+        var circumference = 150.8;
+
+        function updateProgress() {
+          var scrollTop = window.scrollY || document.documentElement.scrollTop;
+          var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          var ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+          if (ring) {
+            ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+          }
+          if (label) {
+            label.textContent = Math.round(ratio * 100) + '%';
+          }
+        }
+
+        function handleScrollTop() {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        widget.addEventListener('click', handleScrollTop);
+        updateProgress();
+
+        // Active TOC highlight
+        var observer = null;
+        var tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+        if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+          var headingEls = tocLinks
+            .map(function (link) {
+              return document.getElementById(link.getAttribute('data-toc-link') || '');
+            })
+            .filter(Boolean);
+
+          observer = new IntersectionObserver(
+            function (entries) {
+              for (var i = 0; i < entries.length; i++) {
+                var entry = entries[i];
+                if (entry.isIntersecting) {
+                  var id = entry.target.id;
+                  tocLinks.forEach(function (link) {
+                    var active = link.getAttribute('data-toc-link') === id;
+                    link.style.color = active ? 'var(--accent-red)' : '';
+                    link.style.fontWeight = active ? '700' : '';
+                  });
+                }
+              }
+            },
+            { rootMargin: '-20% 0px -70% 0px' }
+          );
+
+          headingEls.forEach(function (el) {
+            observer.observe(el);
+          });
+        }
+
+        window.__piggyReadingCleanup = function () {
+          window.removeEventListener('scroll', updateProgress);
+          widget.removeEventListener('click', handleScrollTop);
+          if (observer) {
+            observer.disconnect();
+            observer = null;
+          }
+        };
+      }
+
+      if (!window.__piggyReadingPageBound) {
+        window.__piggyReadingPageBound = true;
+        document.addEventListener('astro:page-load', initReadingPage);
+      }
+      initReadingPage();
+    })();
+  </script></main><footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-[var(--border-subtle)] text-xs font-mono text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3"><div class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-[var(--accent-red)]"></span><span>PIGGY // CRAFTED WITH ASTRO & THREE.JS</span></div><div class="flex items-center gap-4"><a href="/my-blog/notes" class="hover:text-[var(--text-primary)] transition-colors">Notes</a><a href="/my-blog/playground" class="hover:text-[var(--text-primary)] transition-colors">Playground</a><a href="/my-blog/rss.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a><span>© 2026</span></div></footer><!-- Lazy video facade upgrade + progressive prose enhancements (ClientRouter compatible) --><script>
+      (function () {
+        function initVideoEmbeds() {
+          document.querySelectorAll('.video-embed:not([data-ready]) .video-embed__btn').forEach(function (btn) {
+            var box = btn.closest('.video-embed');
+            if (!box) return;
+            box.setAttribute('data-ready', '1');
+            btn.addEventListener('click', function () {
+              var src = box.getAttribute('data-embed-src');
+              if (!src) return;
+              var iframe = document.createElement('iframe');
+              iframe.src = src;
+              iframe.title = box.getAttribute('data-title') || '视频播放器';
+              iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+              iframe.setAttribute('allowfullscreen', '');
+              iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+              box.replaceChildren(iframe);
+            });
+          });
+        }
+
+        function enhanceProseMedia() {
+          document.querySelectorAll('.prose-article img:not([loading])').forEach(function (img) {
+            img.setAttribute('loading', 'lazy');
+            img.setAttribute('decoding', 'async');
+          });
+          document.querySelectorAll('.prose-article > table').forEach(function (table) {
+            if (table.parentElement && table.parentElement.classList.contains('prose-table-wrap')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'prose-table-wrap';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+          });
+        }
+
+        function runEnhancements() {
+          initVideoEmbeds();
+          enhanceProseMedia();
+        }
+
+        if (!window.__piggyVideoEmbedsBound) {
+          window.__piggyVideoEmbedsBound = true;
+          document.addEventListener('astro:page-load', runEnhancements);
+        }
+        runEnhancements();
+      })();
+    </script><!-- Persistent Floating Mini Desktop Companion (omitted on reading pages to keep three.js off article routes) --></body></html>

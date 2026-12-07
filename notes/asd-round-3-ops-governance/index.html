@@ -1,0 +1,273 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="Round 3 节点研究：事件驱动运维、安全、成本与治理四个平面上观察到的机制与边界，不推荐未来环境。"><link rel="canonical" href="https://kevinwangsheng.github.io/my-blog/notes/asd-round-3-ops-governance/"><link rel="icon" type="image/svg+xml" href="/my-blog/favicon.svg"><link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/my-blog/rss.xml"><meta property="og:title" content="Round 3 node study — event-driven operations, security, cost, and governance — piggy"><meta property="og:description" content="Round 3 节点研究：事件驱动运维、安全、成本与治理四个平面上观察到的机制与边界，不推荐未来环境。"><meta property="og:type" content="article"><meta property="og:url" content="https://kevinwangsheng.github.io/my-blog/notes/asd-round-3-ops-governance/"><meta property="og:site_name" content="piggy"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><title>Round 3 node study — event-driven operations, security, cost, and governance — piggy</title><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/my-blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.D1flA_eR.js"></script><!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions --><script>
+      (function () {
+        function applySavedTheme(doc) {
+          try {
+            const target = doc || document;
+            const saved = localStorage.getItem('toybox-theme');
+            if (saved === 'dark') {
+              target.documentElement.classList.add('dark');
+            } else {
+              target.documentElement.classList.remove('dark');
+            }
+          } catch (e) {}
+        }
+
+        applySavedTheme(document);
+
+        if (!window.__toyboxThemeSyncBound) {
+          window.__toyboxThemeSyncBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              applySavedTheme(ev.newDocument);
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applySavedTheme(document);
+          });
+        }
+      })();
+    </script><link rel="stylesheet" href="/my-blog/_astro/BaseLayout.Cr28M55P.css"></head><body class="min-h-screen flex flex-col selection:bg-[#FF4826]/20 selection:text-[#FF4826] reading-mode"><header class="sticky top-0 z-40 w-full backdrop-blur-md transition-colors duration-300 bg-[var(--bg-canvas)]/88 border-b border-[var(--border-subtle)]"><div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4"><!-- Brand Mark --><a href="/my-blog/" class="group inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none" aria-label="回到首页"><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--accent-red)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] flex items-center justify-center text-white font-display font-extrabold text-xs sm:text-sm transition-transform duration-150 group-hover:-rotate-6 group-hover:scale-105">GG</span><div class="flex flex-col leading-none"><span class="font-display font-bold text-sm sm:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">piggy</span><span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider hidden sm:block">AGENT INFRA · WORKBENCH</span></div></a><!-- Minimal Primary Navigation --><nav aria-label="主导航" class="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 rounded-2xl bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] min-w-0"><a href="/my-blog/" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Home</a><a href="/my-blog/notes" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 bg-[var(--text-primary)] text-[var(--bg-surface)]" aria-current="page">Notes</a><a href="/my-blog/playground" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Playground</a></nav><!-- Compact Theme Toggle (Pure vanilla JS — CSS Grid overlap locks exact width across themes) --><button id="nav-theme-toggle" type="button" class="toy-btn shrink-0 px-2 sm:px-2.5 justify-center py-1.5 text-xs font-mono" aria-label="切换明暗主题" title="切换明暗工作台"><span class="inline-grid items-center justify-items-center"><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap dark:invisible"><svg class="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><span class="hidden md:inline">DAY</span></span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap invisible dark:visible"><svg class="w-3.5 h-3.5 shrink-0 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span class="hidden md:inline text-[#00E5FF]">GEEK</span></span></span></button></div></header><script>
+  (function () {
+    function bindNavThemeToggle() {
+      const btn = document.getElementById('nav-theme-toggle');
+      if (!btn || btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try {
+          localStorage.setItem('toybox-theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('toybox:theme-change', { detail: { isDark: nextDark } }));
+      });
+    }
+
+    bindNavThemeToggle();
+    if (!window.__toyboxNavThemeBound) {
+      window.__toyboxNavThemeBound = true;
+      document.addEventListener('astro:page-load', bindNavThemeToggle);
+    }
+  })();
+</script><main class="flex-1 w-full"><article class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"><!-- Back link --><div class="mb-8"><a href="/my-blog/notes/agentic-software-delivery" class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><span>←</span><span>返回《Agentic Software Delivery：当前实践、流程家族与控制边界》</span></a></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"><!-- Main Article Column --><div class="lg:col-span-8 max-w-[68ch] w-full min-w-0"><header class="mb-8 pb-8 border-b border-[var(--border-subtle)] space-y-4"><div class="flex flex-wrap items-center gap-2.5 text-xs font-mono"><span class="px-2.5 py-0.5 rounded-md font-semibold bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]">长文</span><span class="text-[var(--text-muted)]">2026-10-05</span><span class="text-[var(--text-muted)]">·</span><span class="text-[var(--text-muted)]">阅读约 9 分钟</span></div><h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-[1.2] text-[var(--text-primary)]">Round 3 node study — event-driven operations, security, cost, and governance</h1><p class="text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">Round 3 节点研究：事件驱动运维、安全、成本与治理四个平面上观察到的机制与边界，不推荐未来环境。</p><div class="flex flex-wrap gap-1.5 pt-1"><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#agents</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#software-factory</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#research</span></div></header><!-- Collapsible Mobile TOC (visible below lg) --><details class="lg:hidden mb-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] group"><summary class="px-4 py-3 cursor-pointer select-none list-none flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]"><span>ON THIS PAGE // 目录 (12)</span><span class="transition-transform duration-200 group-open:rotate-180" aria-hidden="true">▾</span></summary><nav aria-label="文章目录" class="px-4 pb-4 pt-2 border-t border-[var(--border-subtle)] space-y-2 text-sm max-h-72 overflow-y-auto"><a href="#reading-convention" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Reading convention</a><a href="#the-four-planes-and-their-hand-offs" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">The four planes and their hand-offs</a><a href="#event-driven-operations-and-incident-handling" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Event-driven operations and incident handling</a><a href="#observed-workflow" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Observed workflow</a><a href="#boundary-and-failure-modes" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Boundary and failure modes</a><a href="#rollback-recovery-and-resumption-are-different-operations" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Rollback, recovery, and resumption are different operations</a><a href="#cross-repository-and-maintenance-operations" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Cross-repository and maintenance operations</a><a href="#credentials-identity-network-and-policy" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Credentials, identity, network, and policy</a><a href="#cost-observability-and-governance" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Cost, observability, and governance</a><a href="#governance-boundaries-and-failure-modes-cross-node" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Governance boundaries and failure modes (cross-node)</a><a href="#what-this-node-establishes-and-does-not-establish" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">What this node establishes and does not establish</a><a href="#implications-for-the-next-round-not-design-recommendations" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Implications for the next round (not design recommendations)</a></nav></details><!-- Static Markdown Body with Shiki Dual-Theme Highlighting --><div class="prose-article"><p><strong>Research cut</strong>: 2026-10-05. <strong>Inputs</strong>: Round 1 field map and Round 2 workflow/control-plane synthesis only. <strong>Purpose</strong>: record observed mechanisms and boundaries; this note does not recommend a future environment.</p>
+<h2 id="reading-convention">Reading convention</h2>
+<p>Evidence labels follow the project rules: <strong>F</strong> direct fact/capability, <strong>C</strong> case observation, <strong>X</strong> repeated cross-case pattern, <strong>R</strong> reasoned inference, <strong>H</strong> hypothesis, <strong>U</strong> unknown. Deployment state is <strong>D0</strong> concept/position, <strong>D1</strong> demo/prototype, <strong>D2</strong> pilot/internal trial, <strong>D3</strong> sustained production practice, and <strong>D4</strong> independently corroborated production evidence. Vendor documentation proves a capability or control exists; it does not prove that the control was effective in every deployment.</p>
+<h2 id="the-four-planes-and-their-hand-offs">The four planes and their hand-offs</h2>
+<p>The Round 2 material identifies a control-plane object (session, ticket, dependency graph, event, or staged changeset) and an action boundary (suggestion, edit, PR, merge, release, or production change). Operations adds a useful four-plane view. This is an analytical decomposition, not a claim that vendors use these names.</p>
+<table>
+<thead>
+<tr>
+<th>Plane</th>
+<th>Typical trigger/object</th>
+<th>Observed actions</th>
+<th>Boundary/evidence question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Trigger plane</strong></td>
+<td>Alert, webhook, support ticket, schedule, issue/PR event, deployment signal</td>
+<td>Starts an investigation, maintenance run, or new coding session; routes it to an agent</td>
+<td>Was the event authenticated, deduplicated, and scoped? AWS DevOps Agent documents alerts/webhooks/tickets as starts (F, D2–D3 capability/case); duplicate-alert behavior and missed-event rates are U.</td>
+</tr>
+<tr>
+<td><strong>Control plane</strong></td>
+<td>Run/session, incident, ticket state, policy, approval, budget, dependency graph</td>
+<td>Assigns identity, tools, environment, retry/checkpoint policy, escalation and stop conditions</td>
+<td>Is the authoritative state durable and auditable across systems? OpenAI Agents SDK documents externalized state, snapshots and rehydration (F, D1–D2 capability); sustained recovery rates are U.</td>
+</tr>
+<tr>
+<td><strong>Execution plane</strong></td>
+<td>Isolated VM/container/sandbox, repository/workspace, observability and ticketing tools</td>
+<td>Agent investigates, edits, runs tests/queries, proposes a fix, or executes a bounded remediation</td>
+<td>Are credentials, network and data scopes isolated from generated code? GitHub and OpenAI document restrictions/sandboxing (F, D2–D3); escape and exfiltration incidence is U.</td>
+</tr>
+<tr>
+<td><strong>Release plane</strong></td>
+<td>Draft PR, deployment, staged rollout, feature flag, rollback/kill switch</td>
+<td>Human/policy approval, merge, deploy, canary, rollback, recovery, or escalation</td>
+<td>Does an agent action have authority to change durable production state? Public cases retain repository protections and human gates; prevalence of autonomous production release is U.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>R</strong>: A failure can cross planes: a trigger may be correct while execution is unsafe, or an execution fix may be correct while release authority is mis-scoped. Therefore “the agent succeeded” cannot be assessed from model output alone; the event, control, execution, and release records must correlate. (R, based on X across Round 2 control-surface cases.)</p>
+<h2 id="event-driven-operations-and-incident-handling">Event-driven operations and incident handling</h2>
+<h3 id="observed-workflow">Observed workflow</h3>
+<p>AWS DevOps Agent’s production-operations documentation describes a loop from detection through investigation, recovery, and prevention. It integrates CloudWatch, Datadog, Dynatrace, Grafana, New Relic, Splunk, ServiceNow, PagerDuty, Slack and webhooks; it correlates metrics, logs, traces, code changes, and deployment history through a topology map (F, D2–D3 capability/case). The documented sequence is: alert/ticket trigger → agent investigation and blast-radius assessment → operator review/remediation → post-incident systemic recommendations. <a href="https://docs.aws.amazon.com/devops-agent/latest/userguide/working-with-devops-agent-production-operations-index.html">AWS DevOps Agent — Production operations</a>, accessed 2026-10-05.</p>
+<p>OpenAI’s AI-native engineering guide describes agents parsing logs, surfacing anomalous metrics, identifying suspect changes, and proposing hotfixes, while engineers retain critical decisions for novel incidents, sensitive production changes, or low-confidence cases (F/C, D2–D3 for the described practice). <a href="https://cdn.openai.com/business-guides-and-resources/building-an-ai-native-engineering-team.pdf">Building an AI-native engineering team, “Deploy &#x26; maintain”</a>, accessed 2026-10-05.</p>
+<p>AWS’s agentic-AI guidance treats distributed traces, tool calls, inter-agent handoffs, anomaly detection, runbooks, and escalation as operations concerns. It recommends coordination metrics (message rate, execution frequency, latency and error rate per agent pair) and a response runbook for coordination anomalies (F, D1–D2 guidance). <a href="https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec06-bp04.html">Agentic AI Lens — Monitor and detect coordination anomalies</a>, accessed 2026-10-05.</p>
+<h3 id="boundary-and-failure-modes">Boundary and failure modes</h3>
+<ul>
+<li><strong>F/C</strong>: Agents can be triggered by events and can investigate across telemetry and deployment history; the sources do not show that they should be allowed to alter production automatically.</li>
+<li><strong>X</strong>: Publicly described operations loops put event ingestion and diagnosis before a human/policy-controlled production action. This is a repeated boundary, not a prevalence estimate.</li>
+<li><strong>Failure modes</strong>: duplicate or stale alerts; topology/context drift; an agent confidently correlating the wrong deploy; remediation that fixes a symptom while expanding blast radius; prompt injection through logs/tickets; a retry storm that creates more events; and a run that outlives the incident’s authority window.</li>
+<li><strong>U</strong>: public evidence rarely gives false-positive/negative rates, mean time to detect/resolve by agent involvement, or the denominator of incidents handled autonomously.</li>
+</ul>
+<h2 id="rollback-recovery-and-resumption-are-different-operations">Rollback, recovery, and resumption are different operations</h2>
+<p>The terms are often collapsed in marketing and need to remain separate in this report:</p>
+<ol>
+<li><strong>Rollback</strong> changes the release plane back to a prior known artifact/configuration (for example, reverting a deployment, disabling a flag, or restoring a previous changeset). It may stop new damage but does not restore lost external state.</li>
+<li><strong>Recovery</strong> restores service or data availability after an incident (failover, restore, replay, repair, traffic shift, or a compensating change). Recovery can use a new artifact; it is not synonymous with code rollback.</li>
+<li><strong>Resumption/rehydration</strong> restarts an interrupted agent run from durable state in a fresh execution environment. OpenAI’s Agents SDK explicitly describes externalized state, snapshotting and rehydration after sandbox loss (F, D1–D2 capability). <a href="https://openai.com/index/the-next-evolution-of-the-agents-sdk/">The next evolution of the Agents SDK</a>, Apr. 15, 2026.</li>
+</ol>
+<p><strong>R</strong>: A “retry” or rehydration can preserve the same intent while changing execution identity; it should not be counted as a rollback or as proof the production incident was recovered. Public cases do not provide a shared taxonomy or rates for these outcomes (U).</p>
+<h2 id="cross-repository-and-maintenance-operations">Cross-repository and maintenance operations</h2>
+<p>Sourcegraph Agentic Batch Changes documents repository research, a plan, a one-repository preview, staged rollout, changeset creation, CI/conflict monitoring, and iteration across many repositories. It lists dependency/CVE upgrades, framework migrations, documentation/<code>AGENTS.md</code> refreshes, and monorepo splits as use cases. Canary review and pauses between stages are explicit; merge remains in the code host or supported merge view (F, D1–D2 product capability). <a href="https://sourcegraph.com/docs/agentic-batch-changes">Agentic Batch Changes</a>, accessed 2026-10-05.</p>
+<p>Round 1 also records that Uber reports managed agents handling code review, self-healing CI, visual E2E PR validation, on-call triage, incoming bugs, and maintenance, with human reviews/escalations (C, D3 self-reported). <a href="https://www.uber.com/gb/en/blog/efficient-software-factory/">Running a Software Factory Efficiently at Uber Scale</a>, Aug. 27, 2026.</p>
+<p><strong>X/R</strong>: Safe multi-repository maintenance is repeatedly presented as staged execution plus CI/conflict feedback rather than one all-at-once edit. That controls blast radius; it does not establish that generated changes are semantically correct across repositories. Unknowns include partial rollout recovery, dependency graph drift, ownership conflicts, and the cost of manually validating thousands of changes.</p>
+<h2 id="credentials-identity-network-and-policy">Credentials, identity, network, and policy</h2>
+<p>GitHub’s coding-agent description states that agents push only to branches they created, the requesting developer cannot approve the resulting PR, internet access is allow-listed, and Actions workflows do not run without human approval (F, D2–D3 product control). <a href="https://github.blog/news-insights/product-news/github-copilot-meet-the-new-coding-agent/">Meet the new coding agent</a>, May 19, 2025; <a href="https://github.blog/changelog/2025-07-15-configure-internet-access-for-copilot-coding-agent/">Configure internet access</a>, Jul. 16, 2025.</p>
+<p>GitHub’s agentic security principles add two important boundaries: sensitive data and CI secrets are not automatically passed to the agent, and tokens are revoked after a session; agent actions are attributed to both initiator and agent. It also warns that approvals are not a server-side security boundary and that irreversible changes require a human gate (F, D2–D3 product policy). <a href="https://github.blog/ai-and-ml/github-copilot/how-githubs-agentic-security-principles-make-our-ai-agents-as-secure-as-possible/">Agentic security principles</a>, Nov. 25, 2025.</p>
+<p>OpenAI describes managed configuration, constrained execution, network policies, agent-native logs, and OpenTelemetry events for prompts, tool approvals, tool results, MCP use, and network allow/deny decisions. It uses those logs for security triage and rollout tuning (F/C, D3 internal practice; self-reported). <a href="https://openai.com/index/running-codex-safely/">Running Codex safely at OpenAI</a>, May 8, 2026.</p>
+<p>Google’s agent-governance documentation models agent identity, an agent/tool registry, explicit IAM policies, content-security filters, and semantic policies; default-deny connections are described as a governance control (F, D1–D2 product capability). <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern">Govern your agents</a>, accessed 2026-10-05.</p>
+<p>GitHub’s <code>pull_request_target</code> guidance is a concrete CI failure boundary: checking out and executing untrusted PR code with privileged secrets can create a “pwn request”; the safer <code>pull_request</code> event or explicit policy is recommended, with enforcement scheduled for Nov. 2, 2026 for affected public repositories (F, D3 platform policy). <a href="https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target">Securely using pull_request_target</a>, accessed 2026-10-05.</p>
+<p><strong>X</strong>: Current controls converge on least privilege, separate agent identity, network restrictions, non-default secret access, attribution, and an approval or policy boundary before irreversible state changes. <strong>U</strong>: public material does not establish how reliably these policies survive custom MCP servers, supply-chain changes, nested agents, or operator workarounds.</p>
+<h2 id="cost-observability-and-governance">Cost, observability, and governance</h2>
+<p>AWS guidance says agent observability must correlate end-to-end traces across agents, models, tools and knowledge bases; track latency, success, resource use, tokens and cost by agent/environment/model; and monitor quality, guideline compliance and adoption/business value (F, D1–D2 guidance). <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/govern-architect-agentic-ai/cross-cutting-concerns.html">Cross-layer concerns</a>, accessed 2026-10-05. Its platform-operations guidance likewise separates a central observability account and records reasoning-step latency, tool-call success, model error rates and spend attribution (F, D1–D2). <a href="https://docs.aws.amazon.com/es_es/prescriptive-guidance/latest/agent-ops-maturity-roadmap-for-enterprise-ai/platform-operations.html">Platform operations</a>, accessed 2026-10-05.</p>
+<p>OpenAI’s tracing documentation describes session/turn/step traces with inputs, outputs, duration and status, and exportable traces (F, D1–D2 capability). <a href="https://developers.openai.com/api/docs/guides/agents-api/tracing">Agents API tracing</a>, accessed 2026-10-05. These traces are execution evidence; they do not by themselves prove accepted product outcomes, quality, or a safe autonomy level.</p>
+<p>Google Cloud’s 2025 security/governance report claims organizations with formal governance are more likely to adopt agentic AI, while its 2026 infrastructure report identifies security, governance and operations as major scaling challenges (C, D2 survey/self-reported). These are signals about adoption concerns, not causal evidence. <a href="https://cloud.google.com/resources/content/csa-the-state-of-ai-security-and-governance">CSA State of AI Security &#x26; Governance 2025</a>, 2025; <a href="https://cloud.google.com/blog/topics/ai-infrastructure/state-of-ai-infrastructure-report-agent-governance-and-security">State of AI infrastructure</a>, Aug. 24, 2026.</p>
+<p><strong>R</strong>: Cost needs to be joined to accepted outcomes and human attention, not reported as token spend alone. A cheap run that creates a manual incident or rollback can be economically worse; a costly run that prevents a high-blast-radius failure may be justified. No public cross-case denominator currently supports a common cost-per-accepted-change or cost-per-recovered-incident metric (U).</p>
+<h2 id="governance-boundaries-and-failure-modes-cross-node">Governance boundaries and failure modes (cross-node)</h2>
+<ol>
+<li><strong>Authorization confusion</strong>: a “suggestion” UI may be bypassed through an API; GitHub explicitly states approvals are convenience, not a security control (F).</li>
+<li><strong>Identity confusion</strong>: a human initiator, agent identity, service account, and deployment actor can be conflated unless each event is attributed (F/X).</li>
+<li><strong>Prompt/log injection</strong>: incident tickets, repository files, CI output and telemetry are untrusted inputs to an agent; current public controls describe filters and scoped access but not complete prevention (F/U).</li>
+<li><strong>Policy drift</strong>: allow-lists, branch protections, network rules, model versions, and MCP tools change faster than runbooks; stale policy can make an apparently safe workflow unsafe (R/U).</li>
+<li><strong>Audit gaps</strong>: traces may exist without retention, cross-system correlation, immutable evidence, or an operator who reviews them (F/U).</li>
+<li><strong>Autonomous remediation loops</strong>: a remediation agent can repeatedly trigger deploy/alert/repair cycles; bounded retries, budgets, circuit breakers, and a human escalation path are not consistently disclosed (H/U).</li>
+<li><strong>Recovery ambiguity</strong>: rehydrating an agent run, rolling back code, and recovering service/data are different actions; public case reports frequently use “recovery” without enough detail to classify it (R/U).</li>
+</ol>
+<h2 id="what-this-node-establishes-and-does-not-establish">What this node establishes and does not establish</h2>
+<p><strong>Established (F/X)</strong>: event-driven agent operations are being integrated with observability, ticketing and communication systems; durable run state and isolated execution are explicit runtime capabilities; security controls cluster around identity, least privilege, network/secret restrictions, attribution and gates before irreversible actions; cost/quality/trace telemetry is treated as cross-cutting rather than a post-hoc dashboard.</p>
+<p><strong>Observed but self-reported (C, mostly D2–D3)</strong>: OpenAI and Uber describe internal agent-first development and operations; AWS, GitHub, Google and OpenAI document product capabilities and controls. These sources show mechanisms and stated boundaries, not independent evidence that autonomous remediation or release is broadly reliable.</p>
+<p><strong>Unknown (U)</strong>: population prevalence; incident rates; rollback versus recovery success; false-positive/negative rates; secret-exfiltration or policy-bypass rates; cost per accepted outcome; maintenance correctness across repositories; and how often humans actually inspect agent traces.</p>
+<h2 id="implications-for-the-next-round-not-design-recommendations">Implications for the next round (not design recommendations)</h2>
+<p>The next synthesis should compare these operations/security mechanisms against the six Round 1 workflow families plus the runtime substrate and record, for each case: trigger identity, durable control object, execution scope, production authority, rollback/recovery semantics, telemetry retention, cost denominator, and escalation owner. It should preserve the difference between a documented capability (D1/D2), a self-reported internal practice (D3), and independent operational evidence (D4).</p></div><!-- Bottom Navigation --><div class="mt-14 pt-8 border-t border-[var(--border-subtle)] flex items-center justify-between text-sm"><a href="/my-blog/notes" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-red)] transition-colors">← 浏览更多笔记</a><a href="/my-blog/" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors">回到首页工作台 →</a></div></div><!-- Sticky Minimal TOC Sidebar (Desktop) --><aside class="hidden lg:block lg:col-span-4 sticky top-24"><div class="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] max-h-[calc(100vh-8rem)] overflow-y-auto"><div class="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-3">ON THIS PAGE // TOC</div><nav aria-label="文章目录" class="space-y-2 text-sm"><a href="#reading-convention" data-toc-link="reading-convention" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Reading convention</a><a href="#the-four-planes-and-their-hand-offs" data-toc-link="the-four-planes-and-their-hand-offs" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">The four planes and their hand-offs</a><a href="#event-driven-operations-and-incident-handling" data-toc-link="event-driven-operations-and-incident-handling" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Event-driven operations and incident handling</a><a href="#observed-workflow" data-toc-link="observed-workflow" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Observed workflow</a><a href="#boundary-and-failure-modes" data-toc-link="boundary-and-failure-modes" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Boundary and failure modes</a><a href="#rollback-recovery-and-resumption-are-different-operations" data-toc-link="rollback-recovery-and-resumption-are-different-operations" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Rollback, recovery, and resumption are different operations</a><a href="#cross-repository-and-maintenance-operations" data-toc-link="cross-repository-and-maintenance-operations" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Cross-repository and maintenance operations</a><a href="#credentials-identity-network-and-policy" data-toc-link="credentials-identity-network-and-policy" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Credentials, identity, network, and policy</a><a href="#cost-observability-and-governance" data-toc-link="cost-observability-and-governance" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Cost, observability, and governance</a><a href="#governance-boundaries-and-failure-modes-cross-node" data-toc-link="governance-boundaries-and-failure-modes-cross-node" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Governance boundaries and failure modes (cross-node)</a><a href="#what-this-node-establishes-and-does-not-establish" data-toc-link="what-this-node-establishes-and-does-not-establish" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">What this node establishes and does not establish</a><a href="#implications-for-the-next-round-not-design-recommendations" data-toc-link="implications-for-the-next-round-not-design-recommendations" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">Implications for the next round (not design recommendations)</a></nav></div></aside></div></article><button id="reading-pig-widget" type="button" aria-label="阅读进度与回到顶部" title="点击回到顶部" class="fixed bottom-6 right-6 z-30 group w-14 h-14 rounded-full bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[3px_3px_0px_var(--border-strong)] flex items-center justify-center cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5"><!-- Circular Progress Ring --><svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--border-subtle)" stroke-width="3"></circle><circle id="reading-progress-ring" cx="28" cy="28" r="24" fill="none" stroke="var(--accent-red)" stroke-width="3" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle></svg><!-- Minimal 2D GG Bond Avatar --><svg viewBox="0 0 40 40" class="w-8 h-8 relative z-10 transition-transform group-hover:scale-110" fill="none"><circle cx="11" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="29" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="20" cy="21" r="12" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><rect x="9" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="21.5" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="18.5" y="17" width="3" height="1.8" fill="#181715"></rect><ellipse cx="20" cy="24.5" rx="4.5" ry="3.2" fill="#FF8DA1" stroke="#181715" stroke-width="1.5"></ellipse><circle cx="18.4" cy="24.5" r="0.9" fill="#181715"></circle><circle cx="21.6" cy="24.5" r="0.9" fill="#181715"></circle></svg><span id="reading-progress-label" class="pointer-events-none absolute -top-7 right-0 px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono text-[10px] text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity">0%</span></button><script>
+    (function () {
+      function initReadingPage() {
+        if (typeof window.__piggyReadingCleanup === 'function') {
+          window.__piggyReadingCleanup();
+          window.__piggyReadingCleanup = null;
+        }
+
+        var ring = document.getElementById('reading-progress-ring');
+        var label = document.getElementById('reading-progress-label');
+        var widget = document.getElementById('reading-pig-widget');
+        if (!widget) return;
+
+        var circumference = 150.8;
+
+        function updateProgress() {
+          var scrollTop = window.scrollY || document.documentElement.scrollTop;
+          var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          var ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+          if (ring) {
+            ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+          }
+          if (label) {
+            label.textContent = Math.round(ratio * 100) + '%';
+          }
+        }
+
+        function handleScrollTop() {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        widget.addEventListener('click', handleScrollTop);
+        updateProgress();
+
+        // Active TOC highlight
+        var observer = null;
+        var tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+        if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+          var headingEls = tocLinks
+            .map(function (link) {
+              return document.getElementById(link.getAttribute('data-toc-link') || '');
+            })
+            .filter(Boolean);
+
+          observer = new IntersectionObserver(
+            function (entries) {
+              for (var i = 0; i < entries.length; i++) {
+                var entry = entries[i];
+                if (entry.isIntersecting) {
+                  var id = entry.target.id;
+                  tocLinks.forEach(function (link) {
+                    var active = link.getAttribute('data-toc-link') === id;
+                    link.style.color = active ? 'var(--accent-red)' : '';
+                    link.style.fontWeight = active ? '700' : '';
+                  });
+                }
+              }
+            },
+            { rootMargin: '-20% 0px -70% 0px' }
+          );
+
+          headingEls.forEach(function (el) {
+            observer.observe(el);
+          });
+        }
+
+        window.__piggyReadingCleanup = function () {
+          window.removeEventListener('scroll', updateProgress);
+          widget.removeEventListener('click', handleScrollTop);
+          if (observer) {
+            observer.disconnect();
+            observer = null;
+          }
+        };
+      }
+
+      if (!window.__piggyReadingPageBound) {
+        window.__piggyReadingPageBound = true;
+        document.addEventListener('astro:page-load', initReadingPage);
+      }
+      initReadingPage();
+    })();
+  </script></main><footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-[var(--border-subtle)] text-xs font-mono text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3"><div class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-[var(--accent-red)]"></span><span>PIGGY // CRAFTED WITH ASTRO & THREE.JS</span></div><div class="flex items-center gap-4"><a href="/my-blog/notes" class="hover:text-[var(--text-primary)] transition-colors">Notes</a><a href="/my-blog/playground" class="hover:text-[var(--text-primary)] transition-colors">Playground</a><a href="/my-blog/rss.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a><span>© 2026</span></div></footer><!-- Lazy video facade upgrade + progressive prose enhancements (ClientRouter compatible) --><script>
+      (function () {
+        function initVideoEmbeds() {
+          document.querySelectorAll('.video-embed:not([data-ready]) .video-embed__btn').forEach(function (btn) {
+            var box = btn.closest('.video-embed');
+            if (!box) return;
+            box.setAttribute('data-ready', '1');
+            btn.addEventListener('click', function () {
+              var src = box.getAttribute('data-embed-src');
+              if (!src) return;
+              var iframe = document.createElement('iframe');
+              iframe.src = src;
+              iframe.title = box.getAttribute('data-title') || '视频播放器';
+              iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+              iframe.setAttribute('allowfullscreen', '');
+              iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+              box.replaceChildren(iframe);
+            });
+          });
+        }
+
+        function enhanceProseMedia() {
+          document.querySelectorAll('.prose-article img:not([loading])').forEach(function (img) {
+            img.setAttribute('loading', 'lazy');
+            img.setAttribute('decoding', 'async');
+          });
+          document.querySelectorAll('.prose-article > table').forEach(function (table) {
+            if (table.parentElement && table.parentElement.classList.contains('prose-table-wrap')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'prose-table-wrap';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+          });
+        }
+
+        function runEnhancements() {
+          initVideoEmbeds();
+          enhanceProseMedia();
+        }
+
+        if (!window.__piggyVideoEmbedsBound) {
+          window.__piggyVideoEmbedsBound = true;
+          document.addEventListener('astro:page-load', runEnhancements);
+        }
+        runEnhancements();
+      })();
+    </script><!-- Persistent Floating Mini Desktop Companion (omitted on reading pages to keep three.js off article routes) --></body></html>
