@@ -5,11 +5,14 @@ publishedAt: "2026-11-23T12:00:00-08:00"
 category: "视频精炼"
 tags: ["coding-agents","software-factory","video-notes"]
 series: "AI 软件工程活体系"
-interactive: "/notes/interactive/software-engineering/dex-horthy-anti-slop/"
 ---
-> 这篇是文字版全文。图表与交互完整的版本见 [交互版](/notes/interactive/software-engineering/dex-horthy-anti-slop/)；另有 [另一版图文解读：12 Rules for a Software Factory That Doesn't Ship Slop](/notes/interactive/software-engineering/dex-horthy-anti-slop/software-factory-anti-slop.html)。
+Dex Horthy（原 HumanLayer CEO，演讲前一周刚并入 Factory）完整还原：从 UW-Madison **Slop Code Bench（15% / 16.3%**）基准、30 年传统软件工程链路、**前压 × 背压**模型、12 条防 Slop 实践、四层技术栈边界，到现场发布的 **The Anti-Slop Manifesto** 完整条款。
 
-> **来源**：AI Engineer CODE 2026 Keynote（`2026-11-23`，20:24）· [YouTube 原片](https://www.youtube.com/watch?v=-NFMsM2y0Vk) · 原始逐字稿 · [HTML 完整精读版](/notes/interactive/software-engineering/dex-horthy-anti-slop/)  
+https://www.youtube.com/watch?v=-NFMsM2y0Vk
+
+> 另有 [另一版图文解读：12 Rules for a Software Factory That Doesn't Ship Slop](/notes/dex-horthy-anti-slop-software-factory-image-guide)。
+
+> **来源**：AI Engineer CODE 2026 Keynote（`2026-11-23`，20:24）· [YouTube 原片](https://www.youtube.com/watch?v=-NFMsM2y0Vk) · 原始逐字稿  
 > **演讲人**：Dex Horthy（原 HumanLayer CEO / 联合创始人，演讲前一周刚并入 [Factory](https://factory.com)）  
 > **说明**：本篇按演讲原时间轴**完整保留全部实质信息、论证逻辑、数据与案例**（仅剔除开场寒暄、口语废话与现场插曲，不做内容精简）。
 
@@ -19,10 +22,10 @@ interactive: "/notes/interactive/software-engineering/dex-horthy-anti-slop/"
 
 | 分类 | 内容与直达锚点 | 说明 |
 | :--- | :--- | :--- |
-| 🟢 **纯新增（直接跳读）** | [§2 Slop Code Bench（15% / 16.3%）与 Slop 放大](#02-slop-code-bench模型不会维护代码) | 首次量化「多检查点长期演进代码库」能力及新模型反退化例证 |
-| 🟢 **纯新增（直接跳读）** | [§4 前压 × 背压框架](#04-前压--背压forward-pressure--back-pressure) | 用自动触发（前压）× 自动提质（背压）替代空泛的 Loops 叙事 |
-| 🟢 **纯新增（直接跳读）** | [§5–§10 12 条实践中的新增概念](#05-12-条软件工厂实践12-factor-factories) | 预期痛苦值公式、`Show Me` 视觉对齐、Feature Flags、Unified Forge、买不到的验证层 |
-| 🟢 **纯新增（直接跳读）** | [§11–§12 Anti-Slop Manifesto 完整条款与审查的 Alpha](#11-the-anti-slop-manifesto完整内容) | Slop 的精确不对称定义、5 条价值、4 大传播机制与 7 条行动承诺 |
+| 🟢 **纯新增（直接跳读）** | [§2 Slop Code Bench（15% / 16.3%）与 Slop 放大](#02-slop-code-bench最好模型只拿-16且-slop-正在放大-00570142--06160920) | 首次量化「多检查点长期演进代码库」能力及新模型反退化例证 |
+| 🟢 **纯新增（直接跳读）** | [§4 前压 × 背压框架](#04-前压--背压forward-pressure--back-pressure-04010531) | 用自动触发（前压）× 自动提质（背压）替代空泛的 Loops 叙事 |
+| 🟢 **纯新增（直接跳读）** | [§5–§10 12 条实践中的新增概念](#05-12-条软件工厂实践12-factor-factories-05311439) | 预期痛苦值公式、`Show Me` 视觉对齐、Feature Flags、Unified Forge、买不到的验证层 |
+| 🟢 **纯新增（直接跳读）** | [§11–§12 Anti-Slop Manifesto 完整条款与审查的 Alpha](#11-the-anti-slop-manifesto完整内容-14391824) | Slop 的精确不对称定义、5 条价值、4 大传播机制与 7 条行动承诺 |
 | ⚪ **与已读重合（已完整保留，可按需跳过）** | 传统软件工厂链路、先 Plan 再写、给 Agent 自测环境、Lint 规则、人工审查仍重要 | 完整保留 Dex 的原话、具体工具名与权衡推理 |
 
 ---
@@ -43,7 +46,7 @@ interactive: "/notes/interactive/software-engineering/dex-horthy-anti-slop/"
   - **但那要求你提前知道全部需求。** 现实中绝大多数团队不是这样写软件的：我们是先发一个功能、再发下一个功能、再发下一个功能。纯手工写代码时，工程师会在演进过程中不断意识到“这个抽象很糟，需要收口或删掉”；而模型如果处于无人看管状态、只是不断往机器里塞新功能，它**不会**自主让代码库随时间推移变得更可维护。
   - （当然，如果你明确指挥模型去修代码库，它能修——但前提是**你自己得知道代码库里有什么、以及你想要什么**。）
 - **Slop Code Bench 测什么 & 得分（高度未饱和）**：
-  - 通过**多检查点（checkpoints）**衡量模型随时间持续演进同一代码库的能力，同时考察模型设计良好库与接口的能力。
+  - 通过<strong>多检查点（checkpoints）</strong>衡量模型随时间持续演进同一代码库的能力，同时考察模型设计良好库与接口的能力。
   - **核心分数**：**GPT-5.5 得分 15%**，**Astra 得分 16.3%**——虽在缓慢进步，但距离饱和还有很长的路。
   - **200 条代码质量指标与自定义规则**：包含圈复杂度（cyclomatic complexity）、每符号行数（lines per symbol）、高复杂度函数占比等；其中 **50 条**基于传统成熟实践，其余 **~150 条**是通过对比 AI 生成代码与前 AI 时代人类仓库专门定制的。
 - **令人震惊的「Slop 放大」退化现象**：
@@ -107,13 +110,13 @@ Dex 提醒大家别天天刷 Twitter 被噪音和炒作搞崩心态（"Twitter i
 
 ### 实践 4：Align Visually（视觉对齐） `[10:50–11:25]`
 - 引用 Coda 的观点：人类躲避猛兽、采摘水果演化了数百万年，**阅读纯文本的历史只有大约 5,000 年**——人脑天生是高度视觉化的。
-- Dex 发布了一个开源 Skill 叫 **`Show Me`**（已有约 **40,000 次安装**），用 **HTML 原型（mockups）、表格、图表** 替代令人麻木的大段文字墙，让人类以最高带宽与 Agent 对齐意图。
+- Dex 发布了一个开源 Skill 叫 **`Show Me`<strong>（已有约 </strong>40,000 次安装<strong>），用 </strong>HTML 原型（mockups）、表格、图表** 替代令人麻木的大段文字墙，让人类以最高带宽与 Agent 对齐意图。
 
 ### 实践 5：Help Agents Test Their Work（让 Agent 能实测自己的工作） `[11:25–11:35]`
 - 提供截图、浏览器、视频、curl 等一切手段，让 Agent 能对着真实运行结果“爬山（hill climb against an outcome）”。如果你在做 iOS App，就要确保 Agent 在它所处的环境里能**真正编译、运行并测试这个 App**。
 
 ### 实践 6：Fight Slop with Lint Rules（用 Lint 规则打 Slop） `[11:35–12:08]`
-- 如果你在写 TypeScript，强烈推荐 Cloudflare Principal Engineer **Dylan Moroy** 的开源仓库 **`Anti Slop`**（约 **100 条**专门阻止 Agent 生成 Slop 的规则）；
+- 如果你在写 TypeScript，强烈推荐 Cloudflare Principal Engineer **Dylan Moroy** 的开源仓库 **`Anti Slop`<strong>（约 </strong>100 条**专门阻止 Agent 生成 Slop 的规则）；
 - **Factory** 也提供了一个 ESLint 插件；
 - 写 Python 可以直接把 **Slop Code Bench** 里的代码质量规则 Fork 出来用——各主流语言现在都已有对应工具，应该立刻用起来。
 

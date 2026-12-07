@@ -6,7 +6,7 @@ category: "长文"
 tags: ["agents","infra","research"]
 ---
 2026-09-16 ｜ 信源：x-radar 本地库（53,041 条 / 2026-08-07→09-16）+ 一手官网、arXiv、GitHub/npm 实查
-证据索引：[notes/evidence.md](/notes/interactive/agent-infra/notes/evidence.html) ｜ 原始分桶：mining/
+证据索引：[notes/evidence.md](/notes/agent-infra-indie-evidence) ｜ 原始分桶：mining/
 Artifact：https://claude.ai/artifact/T4NgRZktrrGXVMxJRUqjjj
 
 ---

@@ -4,15 +4,22 @@ summary: "Voice agent 不是给聊天模型加 TTS，而是受音频时间轴约
 publishedAt: "2026-09-27T12:00:00-08:00"
 category: "长文"
 tags: ["agents","voice","research"]
-interactive: "/notes/interactive/voice-agent/voice-agent-deep-research.html"
 ---
-> 这篇是文字版全文。图表与交互完整的版本见 [交互版](/notes/interactive/voice-agent/voice-agent-deep-research.html)。
+一份面向产品、架构和模型选择的证据化调研：把“会说话的模型”拆成可测量的实时系统，再回答它与 coding agent 的边界。
+
+<div class="tags"><span>事实锚点：官方 / 论文 / 代码</span><span>独立基准：有限样本</span><span>社区：问题发现</span><span>调查截止 2026-09-27</span></div>
 
 ## 结论先行
 
 Voice agent 不是“给聊天模型加一个 TTS”，而是一个受音频时间轴约束、能够维护会话状态并调用业务工具的实时系统。现阶段可靠的生产基线仍是可插拔的流式 `VAD/turn detector → STT → LLM/RAG/tools → TTS → 可回滚播放`；OpenAI Realtime、Gemini Live、AWS Nova Sonic、Grok Voice、Ultravox 等原生 speech-to-speech 路线在低延迟、韵律和打断体验上更有潜力，但在工具调用、结构化输出、审计和供应商锁定上更依赖服务端控制平面。
 
 未来最可能胜出的不是单一路线，而是混合架构：音频模型负责持续听说、抢话检测和短反馈，文本/多模态 agent 负责事实、工具、权限、记忆和复杂推理。端到端模型会继续推进消费级、机器人和边缘场景；客服、医疗、金融等可审计场景会继续保留级联或半级联控制。
+
+Voice agent 的定义是：以语音为主要输入/输出，持续维护会话状态，并能通过受控工具改变现实世界状态。它必须同时解决音频时间轴、话权、模型推理、业务工具、记忆、安全和观测。
+
+<div class="cards"><div class="card"><span class="pill" data-tone="blue">生产测量 B</span><h3>级联仍然占主线</h3><p>层间可替换、可缓存、可审计；适合客服、医疗、金融和电话工作流。</p><p><b>947ms</b> 某 2026 工程教程 P50 首音</p><p><small>Deepgram STT + vLLM/工具 + ElevenLabs TTS，特定配置，不是行业保证。</small></p></div><div class="card"><span class="pill" data-tone="green">体验事实 A</span><h3>原生 S2S 负责“像人在场”</h3><p>OpenAI Realtime、Gemini Live、Nova Sonic 等把音频会话、打断和语气放进有状态模型。</p><p><b>160–200ms</b> Moshi 模型端延迟</p><p><small>不含网络、VAD、工具和业务控制；不能直接当端到端 SLA。</small></p></div><div class="card"><span class="pill" data-tone="blue">能力事实 B</span><h3>语音仍落后于文本 agent</h3><p>真实口音、噪声、修正、重叠和多步工具让任务成功率下降，评估必须包含交互与最终状态。</p><p><b>31–51%</b> τ-Voice 清洁条件完成率</p><p><small>真实噪声/口音条件更低；τ-Voice 论文发表于 2026-03-14，数字来自特定基准。</small></p></div></div>
+
+核心来源：[实时级联工程教程](https://arxiv.org/abs/2603.05413)、[Moshi](https://github.com/kyutai-labs/moshi)、[τ-Voice](https://arxiv.org/abs/2603.13686)、[Full-Duplex-Bench-v3](https://arxiv.org/abs/2604.04847)。
 
 ## 研究口径
 
@@ -30,7 +37,7 @@ Voice agent 不是“给聊天模型加一个 TTS”，而是一个受音频时�
 1. **客服、售后、销售和预约。** 典型闭环是识别来电、读取 CRM/订单、调用日历或退款工具、确认结果、在失败时带上下文转人工。AWS 的 DoorDash 案例报告 49% 少转人工、首次解决率提升 12%；这是单一供应商案例，不能直接外推。
 2. **实时翻译、字幕、会议和听写。** 这类场景对连续流、语言检测和低延迟转写的要求高于复杂规划，常先采用 STT/TTS 级联。
 3. **医疗和保险辅助。** 当前更适合预约、资格初筛、提醒、术前术后清单和医护听写；诊断、处方和高风险分诊应保留临床审批与审计。
-4. **教育和语言学习。** 口语练习、即时纠音、苏格拉底式追问是语音的自然优势；代码朗读、长答案和事实纠错仍需文本/界面辅助。
+4. **教育和语言学习。** 口语练习、即时纠音、苏格拉底式追问是语音的自然优势；代码朗读、长答案和事实纠错仍需文本/界面辅助。研究中语音 tutor 的代码朗读正确率只有 71.4%。
 5. **车载、机器人、NPC、智能眼镜和空间计算。** 语音是低带宽入口，真正的产品需要视觉、屏幕、位置、传感器和动作控制一起工作。
 6. **无障碍和老年人服务。** 视障用户的叫车、设备控制、信息播报有明显价值，但必须提供文字、按钮、字幕或手语等并行通道。
 7. **开发者工作流。** 语音适合下达任务、询问构建状态、解释错误和审批；精确编辑、diff 审阅和大段代码仍应留在文本/IDE。
@@ -46,6 +53,12 @@ Voice agent 不是“给聊天模型加一个 TTS”，而是一个受音频时�
 这些方向成立的前提是：工具参数错误率、打断恢复、噪声/口音鲁棒性、数据留存和人工接管都达到业务 SLA。当前公开基准仍显示 voice agent 和 text agent 存在明显能力差距，不能把以上判断当作已实现能力。
 
 ## 2. 四条技术路线
+
+<div class="rows"><div class="row"><b>输入</b><span>麦克风 / 电话 / 摄像头</span></div><div class="row"><b>媒体层</b><span>WebRTC / SIP / WebSocket、AEC、jitter</span></div><div class="row"><b>话权层</b><span>VAD、endpoint、barge-in</span></div><div class="row"><b>级联</b><span>STT → 文本 LLM → TTS</span></div><div class="row"><b>播放</b><span>队列、时钟、取消、截断</span></div></div>
+
+<figure><svg id="va26-arch" viewBox="0 0 1160 410" width="100%" style="display:block;height:auto;max-width:100%" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif" role="img" aria-label="voice agent architecture routes"><defs><marker id="va26-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#74665a"/></marker></defs><rect x="0" y="0" width="1160" height="410" rx="12" fill="#fffdf9"></rect><text x="30" y="33" font-size="12" font-family="'SF Mono',monospace" fill="#74665a">USER / TELEPHONY</text><rect fill="#f3ede6" stroke="#d8cdc1" stroke-width="1.3" x="30" y="55" width="170" height="68" rx="10"/><text x="52" y="85" font-size="15" fill="#2c251f">Mic / PSTN / SIP</text><text x="52" y="107" font-size="12" font-family="'SF Mono',monospace" fill="#74665a">PCM frames</text><rect fill="#f3ede6" stroke="#d8cdc1" stroke-width="1.3" x="260" y="55" width="190" height="68" rx="10"/><text x="282" y="85" font-size="15" fill="#2c251f">WebRTC / WebSocket</text><text x="282" y="107" font-size="12" font-family="'SF Mono',monospace" fill="#74665a">jitter · AEC · NS · AGC</text><path stroke="#74665a" stroke-width="1.4" fill="none" marker-end="url(#va26-arrow)" d="M200 89 H260"/><rect fill="#f3ede6" stroke="#d8cdc1" stroke-width="1.3" x="505" y="55" width="205" height="68" rx="10"/><text x="526" y="85" font-size="15" fill="#2c251f">VAD + semantic turn</text><text x="526" y="107" font-size="12" font-family="'SF Mono',monospace" fill="#74665a">endpoint · backchannel · barge-in</text><path stroke="#74665a" stroke-width="1.4" fill="none" marker-end="url(#va26-arrow)" d="M450 89 H505"/><text x="272" y="164" font-size="12" font-family="'SF Mono',monospace" fill="#74665a">ROUTE A · CASCADED</text><rect fill="#247b78" fill-opacity="0.11" stroke="#247b78" x="260" y="185" width="170" height="68" rx="10"/><text x="282" y="215" font-size="15" fill="#2c251f">Streaming STT</text><text x="282" y="237" font-size="12" font-family="'SF Mono',monospace" fill="#74665a">partial / final / biasing</text><path stroke="#74665a" stroke-width="1.4" fill="none" marker-end="url(#va26-arrow)" d="M608 123 V185 H430"/><rect fill="#247b78" fill-opacity="0.11" stroke="#247b78" x="480" y="185" width="190" height="68" rx="10"/><text x="502" y="215" font-size="15" fill="#2c251f">Text LLM + tools</text><text x="502" y="237" font-size="12" font-family="'SF Mono',monospace" fill="#74665a">RAG · policy · function call</text><path stroke="#74665a" stroke-width="1.4" fill="none" marker-end="url(#va26-arrow)" d="M430 219 H480"/><rect fill="#247b78" fill-opacity="0.11" stroke="#247b78" x="720" y="185" width="170" height="68" rx="10"/><text x="742" y="215" font-size="15" fill="#2c251f">Streaming TTS</text><text x="742" y="237" font-size="12" font-family="'SF Mono',monospace" fill="#74665a">text split · vocoder</text><path stroke="#74665a" stroke-width="1.4" fill="none" marker-end="url(#va26-arrow)" d="M670 219 H720"/><text x="272" y="289" font-size="12" font-family="'SF Mono',monospace" fill="#74665a">ROUTE B · NATIVE S2S</text><rect fill="#b94722" fill-opacity="0.10" stroke="#b94722" x="260" y="310" width="330" height="68" rx="10"/><text x="282" y="340" font-size="15" fill="#2c251f">Realtime speech model</text><text x="282" y="362" font-size="12" font-family="'SF Mono',monospace" fill="#74665a">audio in → audio out · stateful session</text><path stroke="#74665a" stroke-width="1.4" fill="none" marker-end="url(#va26-arrow)" d="M608 123 V310 H590"/><rect fill="#f3ede6" stroke="#d8cdc1" stroke-width="1.3" x="960" y="185" width="160" height="68" rx="10"/><text x="981" y="215" font-size="15" fill="#2c251f">Playback control</text><text x="981" y="237" font-size="12" font-family="'SF Mono',monospace" fill="#74665a">clock · duck · truncate</text><path stroke="#74665a" stroke-width="1.4" fill="none" marker-end="url(#va26-arrow)" d="M890 219 H960"/><path stroke="#74665a" stroke-width="1.4" fill="none" marker-end="url(#va26-arrow)" d="M590 344 H920 V253 H960"/><path stroke="#74665a" stroke-width="1.4" fill="none" marker-end="url(#va26-arrow)" stroke-dasharray="6 5" d="M1015 185 V123 H710"/><rect fill="#668b3c" fill-opacity="0.12" stroke="#668b3c" x="720" y="310" width="190" height="68" rx="10"/><text x="742" y="340" font-size="15" fill="#2c251f">Control plane</text><text x="742" y="362" font-size="12" font-family="'SF Mono',monospace" fill="#74665a">auth · idempotency · audit</text><path stroke="#74665a" stroke-width="1.4" fill="none" marker-end="url(#va26-arrow)" stroke-dasharray="6 5" d="M575 253 V344 H720"/><path stroke="#74665a" stroke-width="1.4" fill="none" marker-end="url(#va26-arrow)" stroke-dasharray="6 5" d="M810 310 V253"/><text x="930" y="328" font-size="12" font-family="'SF Mono',monospace" fill="#74665a">memory / RAG</text><path stroke="#74665a" stroke-width="1.4" fill="none" marker-end="url(#va26-arrow)" stroke-dasharray="6 5" d="M910 344 H960"/></svg></figure>
+
+<div class="cards"><div class="card"><span class="pill" data-tone="gray">Route A</span><h3>级联 STT → LLM → TTS</h3><p><b>强项</b>：可替换、可审计、可做结构化工具。<br><b>代价</b>：网络跳点与状态同步；必须流式并行。</p></div><div class="card"><span class="pill" data-tone="gray">Route B</span><h3>原生 speech-to-speech</h3><p><b>强项</b>：少边界、语气和打断自然。<br><b>代价</b>：模型/音色绑定，JSON、精确术语和工具审计较难。</p></div><div class="card"><span class="pill" data-tone="gray">Route C</span><h3>半级联 / 双轨</h3><p><b>强项</b>：音频模型隐藏等待，文本控制面保留事实和权限。<br><b>代价</b>：对齐、取消和回滚复杂。</p></div></div>
 
 ### 2.1 流式级联：现阶段生产默认
 
@@ -89,7 +102,37 @@ Voice agent 不是“给聊天模型加一个 TTS”，而是一个受音频时�
 
 LiveKit 当前文档给出 endpointing 0.5–3 秒、自适应 interruption 和 preemptive generation 的取舍；Pipecat 和 Hugging Face `speech-to-speech` 则把 VAD、STT、LLM、TTS 拆成可替换处理器。生产系统通常把已播放和未播放音频分开：打断时取消未播放部分，保留“已听到”的文本，再创建新的 generation。
 
+### 关键实现与常见失败
+
+| 层 | 组件 | 关键实现 | 常见失败 |
+|---|---|---|---|
+| 传输 | WebRTC / RTP-SIP / WS | jitter buffer、重连、采样率、电话状态 | 网络抖动、播放延迟、SIP/DTMF 不一致 |
+| 音频前端 | AEC、降噪、AGC、隔离 | 先处理回声和多人干扰，再进 VAD/STT | TTS 被听回、噪声误触发 |
+| 话权 | VAD、semantic endpoint、barge-in | 开始门、结束门、打断门分开；backchannel 不应误取消 | 过早抢答、死寂、用户自我修正被截断 |
+| 模型 | streaming STT / LLM / TTS 或 native S2S | partial/final、稳定前缀、句法安全分段、取消 token | 数字/姓名、过期工具结果、音频断裂 |
+| 控制面 | 权限、幂等、审核、记忆 | generation ID、播放位置、过期屏障、人工确认 | 打断后仍退款、模型臆造工具结果、PII 写入历史 |
+| 观测 | TTFAB、yield、WER、tool pass | 真实双通道录音 + 事件日志 + 版本锁定 | 平均值掩盖 p95；只看 WER 或音质 |
+
+### TTFAB 分解
+
+`endpointing + STT-final + network/queue + LLM-TTFT + TTS-TTFB + playback buffer`
+
+流式与投机生成可以重叠等待，但必须记录取消浪费率。LiveKit 文档和 OpenBenchmarks 都建议从实际播放或双通道录音测量，而不是信任供应商内部时间戳。
+
+参考：[LiveKit turn tuning](https://docs.livekit.io/agents/logic/turns/tuning/)、[audio turn detector](https://docs.livekit.io/agents/logic/turns/turn-detector/)、[OpenBenchmarks](https://github.com/openbenchmarks-labs/voice-agent-latency)、[Full-Duplex-Bench-v3](https://arxiv.org/abs/2604.04847)。
+
 ## 4. 当前产品、模型和开源底座
+
+### 分层速览
+
+| 层级 | 代表 | 技术方案 | 适用与边界 |
+|---|---|---|---|
+| 闭源模型/API | OpenAI Realtime<br>Gemini Live<br>Nova Sonic<br>xAI Grok Voice | 原生 S2S、双向事件流、有状态 session、VAD/打断/函数调用 | 低延迟、多模态和消费体验；服务端仍要掌控高风险工具。 |
+| 闭源语音平台 | Deepgram Voice Agent<br>ElevenLabs Agents<br>Hume EVI | 统一 WebSocket 或 EVI session；可选 STT/LLM/TTS、工具、动态配置、情感 | 快速上线、音质或情感优先；供应商锁定和成本要实测。 |
+| 闭源编排/电话 | Vapi、Retell、Bland | 电话/SIP、转人工、工具 webhook/API/MCP、CRM/日历、分析 | 业务交付速度快；模型可替换程度和 SLA 需逐项核查。 |
+| 开源运行时 | LiveKit Agents<br>Pipecat<br>HF speech-to-speech | 媒体层 + 可组合 pipeline；多供应商插件；可自托管 | 需要控制、观察和迁移；模型通常仍然是外部闭源服务。 |
+| 开放权重/代码 | Moshi、Ultravox、MiniCPM-o、GLM-4-Voice、Qwen2.5-Omni | codec token、audio projector、Thinker–Talker 或端到端语音 | 研究、边缘和训练；开放权重不等于完整 agent 或商用 SLA。 |
+| 单层组件 | Silero VAD、faster-whisper、Kokoro | VAD、STT、TTS 组件，可拼成本地级联 | 不是完整 agent；需自建 transport、turn、工具、状态和观测。 |
 
 ### 4.1 闭源模型/API
 
@@ -128,6 +171,10 @@ LiveKit 当前文档给出 endpointing 0.5–3 秒、自适应 interruption 和 
 
 开放层级必须分开写：开源运行时 ≠ 开放模型，开放权重 ≠ 开放训练数据/商用权利，托管平台有模型公开代码也不等于可脱离平台运行。
 
+<div class="cards"><div class="card"><h4>闭源路线的判断</h4><p>原生 S2S 适合追求“在场感”；平台型产品适合电话和业务连接；如果动作可造成退款、改签、医疗或生产变更，模型必须被控制平面包围。</p><p><a href="https://developers.openai.com/api/docs/guides/realtime-conversations">OpenAI</a> · <a href="https://ai.google.dev/gemini-api/docs/live-api">Gemini</a> · <a href="https://developers.deepgram.com/docs/voice-agent">Deepgram</a> · <a href="https://docs.vapi.ai/quickstart/introduction">Vapi</a></p></div><div class="card"><h4>开源路线的判断</h4><p>LiveKit/Pipecat 是运行时，Moshi/Ultravox/Qwen/MiniCPM/GLM 是模型或代码。选择时分别核对许可证、权重、训练数据、推理后端、电话接入和端到端测试，不要把“GitHub 开源”当作整套产品。</p><p><a href="https://docs.livekit.io/agents/">LiveKit</a> · <a href="https://github.com/pipecat-ai/pipecat">Pipecat</a> · <a href="https://github.com/huggingface/speech-to-speech">HF</a> · <a href="https://github.com/kyutai-labs/moshi">Moshi</a></p></div></div>
+
+<details><summary>扩展版图（见 69 个直接链接的产品底稿）</summary><p>商业语音层还包括 AssemblyAI Voice Agent、Speechmatics Flow、Cartesia Sonic/Ink、Twilio ConversationRelay；企业/云托管包括 Azure Voice Live。开源与开放权重还包括 Vocode、Step-Audio 2、Orpheus、CosyVoice、F5-TTS、Kokoro、Whisper/faster-whisper。它们分别属于完整 agent、媒体/编排 runtime、模型或单层组件，不能横向当作同一类产品。</p><p><a href="/notes/voice-agent-landscape">打开产品与平台完整矩阵 →</a></p></details>
+
 ## 5. Voice agent 与 coding agent
 
 | 维度 | Voice agent | Coding agent |
@@ -141,7 +188,22 @@ LiveKit 当前文档给出 endpointing 0.5–3 秒、自适应 interruption 和 
 
 两者可以共享 LLM、RAG、MCP 和多 agent 编排，但不能把 coding agent 简单包一层 TTS：voice 的难点是时间轴、重叠、回声、播放回滚和人类话权；coding 的难点是长期可审查的工作区状态、工具循环和测试闭环。最可行的交集是“语音控制面 → 文本化计划 → 沙箱执行 → 测试/diff → 语音摘要与风险确认”。
 
+### 设计含义
+
+| 维度 | 设计含义 |
+|---|---|
+| 输入 | voice 先解决话权；coding 先解决上下文和执行规划 |
+| 输出 | voice 采用流式和预取；coding 采用 diff、测试和 review |
+| 核心状态 | voice 要保证跨会话业务写入；coding 要保证工作区可复现 |
+| 工具 | voice 的副作用需幂等和确认；coding 的副作用需沙箱和权限 |
+| 质量 | voice 必须用真实音频评估；coding 用代码仓库和测试重放 |
+| 交集 | 语音控制面 → 文本化计划 → agent worker → 测试/审批 → 语音摘要；语音不承载长代码与高密度 diff |
+
+<div class="callout"><b>关键边界</b>：把 coding agent 直接包一层 TTS 会丢掉 endpointing、回声、重叠、播放回滚和话权；把 voice agent 按整段文本响应运行则会产生明显死寂。两者可以共享 LLM、RAG、MCP 和 handoff，但控制器不同。</div>
+
 ## 6. 未来路线和选择建议
+
+<div class="cards"><div class="card"><span class="pill" data-tone="gray">2026–2028 / 生产</span><h3>级联 + 音频控制器</h3><p>继续优化语义 endpoint、预取、TTS 可取消、工具幂等和观测。客服、医疗、金融优先可审计而非单纯自然度。</p></div><div class="card"><span class="pill" data-tone="gray">2026–2028 / 体验</span><h3>原生 S2S + 控制平面</h3><p>模型负责持续听说和表达；服务器负责权限、RAG、记忆、审计和高风险动作。</p></div><div class="card"><span class="pill" data-tone="gray">2028–2030 / 开放</span><h3>全双工 codec + 轻量 turn model</h3><p>端侧与机器人推进，瓶颈转向可恢复话权、工具协议、上下文压缩、单卡吞吐和可校准评测。</p></div></div>
 
 ### 2026–2028
 
@@ -149,6 +211,17 @@ LiveKit 当前文档给出 endpointing 0.5–3 秒、自适应 interruption 和 
 2. 消费级陪伴/翻译/AR：优先原生 S2S，服务端只保留授权工具、记忆和安全控制；需要把音频、视觉和设备状态纳入同一 session。
 3. 机器人/端侧：优先本地 VAD/AEC/STT/TTS 或轻量全双工模型，云端只处理复杂任务；先测热功耗、断网降级和多人场景。
 4. 开发者/编码：语音只做任务入口、状态查询和审批，文本/IDE 承载代码、diff、日志和测试。
+
+### 选择建议
+
+<div class="cards"><div class="card"><b>要上线电话业务</b><p>先选 Vapi/Retell/Bland/Deepgram 或 LiveKit/Pipecat 级联，锁定一个完整流程并测真实电话。</p></div><div class="card"><b>要做自然多模态</b><p>先选 OpenAI Realtime/Gemini Live/Nova/Grok，再把动作工具放到服务端控制面。</p></div><div class="card"><b>要做端侧/机器人</b><p>先测 HF speech-to-speech、Moshi、MiniCPM-o 或 Qwen/GLM 量化版本，优先断网、功耗和多人场景。</p></div></div>
+
+### 为什么排除看似“更新”但已过时的证据
+
+- OpenAI [弃用页](https://developers.openai.com/api/docs/deprecations)已标记 Realtime beta 和 `gpt-4o-realtime-preview` 下线，报告只引用当前 GA 文档。
+- Gemini Live 页面把旧 Flash Live Preview 标为 legacy，报告只把它当接口演化的对照。
+- “固定小于 500ms”的帖子、单次 demo 和没有录音/p95/版本的测量降为 C 级问题线索。
+- 开放权重模型的理论 codec 延迟不等于含网络、工具、取消和合规控制的端到端 SLA。
 
 ### 必须纳入验收的指标
 
@@ -181,11 +254,15 @@ LiveKit 当前文档给出 endpointing 0.5–3 秒、自适应 interruption 和 
 - [VoiceBench](https://aclanthology.org/2026.tacl-1.18/)（TACL 2026，A）
 - [Pipecat benchmarks](https://www.pipecat.ai/benchmarks) 与 [OpenBenchmarks latency](https://github.com/openbenchmarks-labs/voice-agent-latency)（公开测量，B）
 - [AWS DoorDash case study](https://aws.amazon.com/solutions/case-studies/doordash-bedrock-case-study/)、[Grab Voice Assistant](https://www.grab.com/inside-grab/stories/grabs-ai-voice-assistant-lets-visually-impaired-users-book-rides-with-ease/)（业务案例，B，供应商自报）
-- Reddit/X/YouTube：仅用于发现长尾问题和验收维度；社区证据详见 [`voice-agent-research-future.md`](/notes/interactive/voice-agent/voice-agent-research-future.html)。
+- Reddit/X/YouTube：仅用于发现长尾问题和验收维度；社区证据详见 [`voice-agent-research-future.md`](/notes/voice-agent-future)。
+
+**验证记录**：子报告对直接 URL 做了 HEAD/打开核验：绝大多数返回 200；OpenAI 个别 API 参考页有 403 访问策略，Moshi arXiv 曾有 TLS 临时错误，但 web 阅读器可读取。可达性不替代版本和内容核对。
 
 ## 并行研究产物
 
-- [`voice-agent-research-architecture.md`](/notes/interactive/voice-agent/voice-agent-research-architecture.html)：组件级架构、延迟、工具、记忆、安全与路线。
-- [`voice-agent-research-landscape.md`](/notes/interactive/voice-agent/voice-agent-research-landscape.html)：产品与开源生态矩阵（已完成）。
-- [`voice-agent-research-future.md`](/notes/interactive/voice-agent/voice-agent-research-future.html)：应用、社区反馈、未来推理和验收清单。
+- [`voice-agent-research-architecture.md`](/notes/voice-agent-architecture)：组件级架构、延迟、工具、记忆、安全与路线。
+- [`voice-agent-research-landscape.md`](/notes/voice-agent-landscape)：产品与开源生态矩阵（已完成）。
+- [`voice-agent-research-future.md`](/notes/voice-agent-future)：应用、社区反馈、未来推理和验收清单。
 - `/.agent/digram/voice-agent-architecture.mmd`：对应的可渲染系统图；图目录 README 同时链接回本报告。
+
+<div class="note-foot">报告由当前工作区的并行研究产物汇总，调查截止 2026-09-27。数字后标 A/B/C/I/P，表示证据层级或推理性质；产品版本、价格和可用区域仍应在部署前重新核对。</div>

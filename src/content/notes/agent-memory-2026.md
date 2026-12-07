@@ -4,10 +4,7 @@ summary: "记忆范式在最近 6–9 个月换代：从「抽事实存向量库
 publishedAt: "2026-08-31T12:00:00-08:00"
 category: "长文"
 tags: ["agent-memory","agents","research"]
-interactive: "/notes/interactive/agent-memory/visual/agent-memory.html"
 ---
-> 这篇是文字版全文。图表与交互完整的版本见 [交互版](/notes/interactive/agent-memory/visual/agent-memory.html)。
-
 > 数据快照:2026-08-30/31(GitHub / PyPI / npm 指标为当日 API 实测)。
 > **v2(2026-08-31)修订**:补入 Chroma Foundation / Context-1 / Fission 协议与 Cloudflare Agent Memory;
 > 修正 §4.6 关于多 agent 并发写的错误结论;新增 §4.9 与 §9 方法论缺陷说明。修订点在正文标注 `[v2]`。
@@ -69,6 +66,8 @@ interactive: "/notes/interactive/agent-memory/visual/agent-memory.html"
 - **安全责任在你身上**:官方明确警告 `/memories/../../secrets.env` 这类路径穿越,要求做规范化校验。
 
 ### L1 · 通用记忆服务 / 框架层
+
+记「用户是谁」。竞争最充分,也最同质化。
 
 按实测活跃度与使用量排列(数据见 §3 表)。
 
@@ -474,5 +473,7 @@ Chroma Foundation 的公开仓库 `chroma-core/foundation-releases` 只有 0 sta
 
 **论文(作者自报,未复现)**
 - [Hindsight (arXiv 2512.12818)](https://arxiv.org/abs/2512.12818) · [Memory OS of AI Agent (2506.06326)](https://arxiv.org/pdf/2506.06326) · [Anatomy of Agentic Memory (2602.19320)](https://arxiv.org/html/2602.19320v1) · [Always-On Agents survey (2606.30306)](https://arxiv.org/pdf/2606.30306) · [LoCoMo-Plus (2602.10715)](https://arxiv.org/html/2602.10715v1) · [Forged Reasoning Attacks on LLM Agent Memory (2607.05029)](https://arxiv.org/html/2607.05029v1)
-</content>
-</invoke>
+
+<p class="note-foot">指标为 2026-08-30/31 通过 GitHub / PyPI / npm API 实测,非二手引用。论文与厂商 benchmark 结果均为作者/厂商自报,未在本机复现。</p>
+
+<p class="note-foot">「2026 最佳记忆框架 Top N」类 SEO 文章与厂商博客已降权,仅作线索。领域变化极快,注意时效。</p>

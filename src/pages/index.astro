@@ -7,6 +7,7 @@ import { estimateReadingTime } from '../lib/reading-time';
 
 const allNotes = await getCollection('notes');
 const featuredNotes: NoteCardSummary[] = allNotes
+  .filter((entry) => !entry.data.parent)
   .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
   .slice(0, 4)
   .map((entry) => ({

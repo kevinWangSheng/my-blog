@@ -5,14 +5,13 @@ publishedAt: "2026-11-22T12:00:00-08:00"
 category: "视频精炼"
 tags: ["coding-agents","harness","video-notes"]
 series: "AI 软件工程活体系"
-interactive: "/notes/interactive/software-engineering/armin-ronacher-workshop/"
 ---
-> 这篇是文字版全文。图表与交互完整的版本见 [交互版](/notes/interactive/software-engineering/armin-ronacher-workshop/)。
-
-> **来源**：AI Engineer CODE 2026 Keynote（`2026-11-22`，19:56）· [YouTube 原片](https://www.youtube.com/watch?v=JNexz3Tbiu8) · 原始逐字稿 · [HTML 完整精读版](/notes/interactive/software-engineering/armin-ronacher-workshop/)  
+> **来源**：AI Engineer CODE 2026 Keynote（`2026-11-22`，19:56）· [YouTube 原片](https://www.youtube.com/watch?v=JNexz3Tbiu8) · 原始逐字稿  
 > **演讲人**：Armin Ronacher（`@mitsuhiko`，Earendil CTO / Pi Coding Agent 核心推动者 / Flask 作者）  
-> **前序关联**：[youtube-zbtegd8duzm/](/notes/interactive/software-engineering/youtube-zbtegd8duzm/)（Matt Pocock × Mario Zechner × Armin Ronacher 圆桌访谈）的个人实证续篇。  
+> **前序关联**：[youtube-zbtegd8duzm/](/notes/pi-creators-roundtable)（Matt Pocock × Mario Zechner × Armin Ronacher 圆桌访谈）的个人实证续篇。  
 > **说明**：本篇按演讲原时间轴**完整保留全部实质信息、统计数据、案例与技术推演**（仅剔除口语废话与现场衔接词，不做内容精简）。
+
+https://www.youtube.com/watch?v=JNexz3Tbiu8
 
 ---
 
@@ -20,10 +19,10 @@ interactive: "/notes/interactive/software-engineering/armin-ronacher-workshop/"
 
 | 分类 | 内容与直达锚点 | 说明 |
 | :--- | :--- | :--- |
-| 🟢 **纯新增（直接跳读）** | [§2–§5 一年 Pi 量化实证数据](#02-harness-没变变的是模型本身) | Harness 未变而插件自然过期（`PiAutoResearch`）；P90 2.5m→14m+；日 Prompt 120–190 持平；**141 个项目只活 10–15 个** |
-| 🟢 **纯新增（直接跳读）** | [§7 立场演进：70% 节点的 HTML Executive Summaries](#07-用-executive-summaries-替代逐行读代码) | 坦承自己很多时候也不再逐行读代码，改在进入验证前生成精排 HTML 摘要保住理解力 |
-| 🟢 **纯新增（直接跳读）** | [§8–§9 失控膨胀（Wildwuchs）、开放格式与卓越软件三方向](#08-失控膨胀wildwuchs与共享文件格式) | 警惕 `tar` 解析分歧、私有克隆孤岛与开源 Fork 泛滥；点出形式化验证、原生省内存重写、Rust 三大趋势 |
-| 🟢 **纯新增（直接跳读）** | [§10–§11 Durable Agents + Code Mode & 分类器模型](#10-durable-agents可挂起与恢复的持久化-agent) | Flex Scheduling 挂起沙箱省算力；Cloudflare Code Mode（JS 编排）+ 廉价分类器秒刷 3,000 工单 |
+| 🟢 **纯新增（直接跳读）** | [§2–§5 一年 Pi 量化实证数据](#02-harness-没变变的是模型本身-01430317) | Harness 未变而插件自然过期（`PiAutoResearch`）；P90 2.5m→14m+；日 Prompt 120–190 持平；**141 个项目只活 10–15 个** |
+| 🟢 **纯新增（直接跳读）** | [§7 立场演进：70% 节点的 HTML Executive Summaries](#07-工坊技艺-用-executive-summaries-替代逐行读代码-10021132) | 坦承自己很多时候也不再逐行读代码，改在进入验证前生成精排 HTML 摘要保住理解力 |
+| 🟢 **纯新增（直接跳读）** | [§8–§9 失控膨胀（Wildwuchs）、开放格式与卓越软件三方向](#08-失控膨胀wildwuchs与共享文件格式-11321302) | 警惕 `tar` 解析分歧、私有克隆孤岛与开源 Fork 泛滥；点出形式化验证、原生省内存重写、Rust 三大趋势 |
+| 🟢 **纯新增（直接跳读）** | [§10–§11 Durable Agents + Code Mode & 分类器模型](#10-durable-agents可挂起与恢复的持久化-agent-15171651) | Flex Scheduling 挂起沙箱省算力；Cloudflare Code Mode（JS 编排）+ 廉价分类器秒刷 3,000 工单 |
 | ⚪ **与 `zbtegd8duzm` 重合（已完整保留，可按需跳过）** | 批判盲目建工厂、RL 奖励只看目标不管长期架构、故障现场全员问 Agent | 完整保留本场新增例证（辛普森汽车、与儿子共用 Agent 提 PR 的质量鸿沟、朋友关掉全自动开源项目） |
 
 ---
@@ -51,6 +50,8 @@ interactive: "/notes/interactive/software-engineering/armin-ronacher-workshop/"
 ---
 
 ## 03. 单任务 P90 运行时长从 2.5 分钟飙到 14 分钟+ `[03:17–04:47]`
+
+<div class="cards"><div class="card"><div>2.5m → 14m+</div><div>P90 单任务时长（Opus 4.6 → 最新模型）</div></div><div class="card"><div>120–190</div><div>每日主动 Prompt 数（全年持平）</div></div><div class="card"><div>141 → 10–15</div><div>一年新建仓库 vs 持续维护项目</div></div><div class="card"><div>Bash 主导</div><div>配置未变下的模型自发涌现行为</div></div></div>
 
 - **最令他震撼的会话指标（P90 单任务响应时长）**：
   - 去年 12 月使用 **Opus 4.6** 时，给 Agent 一个任务，第 90 百分位（P90）的运行时长大约是 **2.5 分钟**；

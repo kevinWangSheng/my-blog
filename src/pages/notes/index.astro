@@ -7,6 +7,7 @@ import { estimateReadingTime } from '../../lib/reading-time';
 
 const entries = await getCollection('notes');
 const sortedNotes: NoteCardSummary[] = entries
+  .filter((entry) => !entry.data.parent)
   .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
   .map((entry) => ({
     slug: entry.id,

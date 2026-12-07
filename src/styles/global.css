@@ -242,6 +242,7 @@
 }
 
 .prose-article :not(pre) > code {
+  overflow-wrap: anywhere;
   background-color: var(--bg-surface-muted);
   border: 1px solid var(--border-subtle);
   padding: 0.14rem 0.4rem;
@@ -525,7 +526,8 @@
 
 /* Fallback horizontal scroll if JS hasn't wrapped tables */
 @media (max-width: 768px) {
-  .prose-article > table {
+  .prose-article > table,
+  .prose-article :not(.prose-table-wrap) > table {
     display: block;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -582,6 +584,127 @@
   text-decoration: none;
   margin-left: 0.25rem;
 }
+
+/* ---- Note content vocabulary (used by notes converted from standalone HTML) ----
+   callout: highlighted note box · cards > card: side-by-side cards · rows > row: label | content list
+   pill[data-tone]: status label · tags: chips row · note-foot: closing fine print · svg-figure: inline diagram */
+.prose-article .callout {
+  margin: 1.5rem 0;
+  padding: 0.95rem 1.2rem;
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-blue);
+  border-radius: 0 12px 12px 0;
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+}
+.prose-article .callout > :last-child { margin-bottom: 0; }
+
+.prose-article .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.prose-article .card {
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background-color: var(--bg-surface);
+  font-size: 0.95rem;
+}
+.prose-article .card > :first-child { margin-top: 0; }
+.prose-article .card > :last-child { margin-bottom: 0; }
+
+.prose-article .rows {
+  margin: 1.5rem 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background-color: var(--bg-surface);
+  overflow: hidden;
+}
+.prose-article .row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) 1fr;
+  gap: 0.4rem 1.1rem;
+  padding: 0.8rem 1.1rem;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+.prose-article .rows > .row + .row { border-top: 1px solid var(--border-subtle); }
+.prose-article .row > :first-child { color: var(--text-primary); font-weight: 600; }
+.prose-article .row > .pill { justify-self: start; align-self: start; }
+.prose-article .row > *, .prose-article .card { min-width: 0; }
+.prose-article .row small { display: block; margin-top: 0.3rem; color: var(--text-muted); font-size: 0.85rem; }
+.prose-article > .row { margin: 0.4rem 0; padding: 0.35rem 0; }
+@media (max-width: 640px) {
+  .prose-article .row { grid-template-columns: 1fr; }
+}
+
+.prose-article .pill {
+  --tone: var(--text-muted);
+  display: inline-block;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
+  background-color: color-mix(in srgb, var(--tone) 12%, transparent);
+  color: var(--tone);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+  vertical-align: 0.08em;
+}
+.prose-article .pill[data-tone="red"] { --tone: var(--accent-red); }
+.prose-article .pill[data-tone="amber"] { --tone: var(--accent-amber); }
+.prose-article .pill[data-tone="green"] { --tone: var(--accent-mint); }
+.prose-article .pill[data-tone="blue"] { --tone: var(--accent-blue); }
+.prose-article .pill[data-tone="pink"] { --tone: var(--accent-pink); }
+
+.prose-article .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 1.5rem;
+}
+.prose-article .tags > * {
+  padding: 0.1rem 0.6rem;
+  border-radius: 6px;
+  background-color: var(--bg-surface-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.prose-article .note-foot {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.prose-article details {
+  margin: 1.25rem 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background-color: var(--bg-surface);
+  padding: 0 1.1rem;
+}
+.prose-article details > summary {
+  cursor: pointer;
+  padding: 0.75rem 0;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.prose-article details[open] > summary { border-bottom: 1px solid var(--border-subtle); margin-bottom: 0.9rem; }
+.prose-article details > :last-child { margin-bottom: 0.9rem; }
+
+.prose-article .svg-figure {
+  margin: 1.85rem 0;
+  overflow-x: auto;
+}
+.prose-article .svg-figure svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
 
 /* Subtle dark mode hero glow */
 .hero-stage-glow {

@@ -7,7 +7,7 @@ export const GET: APIRoute = async ({ site }) => {
   const origin = site ?? new URL('https://kevinwangsheng.github.io');
   const feedSite = new URL(withBase('/'), origin);
   const notes = await getCollection('notes');
-  const sorted = [...notes].sort(
+  const sorted = notes.filter((entry) => !entry.data.parent).sort(
     (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
   );
 

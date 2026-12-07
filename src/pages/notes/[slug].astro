@@ -19,6 +19,12 @@ const formattedDate = entry.data.publishedAt.toISOString().slice(0, 10);
 const updatedDate = entry.data.updated ? entry.data.updated.toISOString().slice(0, 10) : null;
 const readingMinutes = estimateReadingTime(entry.body);
 const interactiveHref = entry.data.interactive ? withBase(entry.data.interactive) : null;
+// 附属页（parent 指向所属文章）：不进列表，返回链接指回所属文章
+const parentEntry = entry.data.parent
+  ? (await getCollection('notes')).find((n) => n.id === entry.data.parent)
+  : undefined;
+const backHref = parentEntry ? withBase(`/notes/${parentEntry.id}`) : withBase('/notes');
+const backLabel = parentEntry ? `返回《${parentEntry.data.title}》` : '返回技术笔记库';
 ---
 
 <BaseLayout
@@ -33,11 +39,11 @@ const interactiveHref = entry.data.interactive ? withBase(entry.data.interactive
     <!-- Back link -->
     <div class="mb-8">
       <a
-        href={withBase('/notes')}
+        href={backHref}
         class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
       >
         <span>←</span>
-        <span>返回技术笔记库</span>
+        <span>{backLabel}</span>
       </a>
     </div>
 
@@ -167,20 +173,6 @@ const interactiveHref = entry.data.interactive ? withBase(entry.data.interactive
       )}
     </div>
 
-    {entry.data.embed && interactiveHref && (
-      <section class="mt-12" aria-label="交互版全文">
-        <div class="mb-3 flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
-          <span>INTERACTIVE // 交互版全文</span>
-          <a href={interactiveHref} target="_blank" rel="noopener" class="normal-case tracking-normal hover:text-[var(--text-primary)]">新窗口打开 ↗</a>
-        </div>
-        <iframe
-          src={interactiveHref}
-          title={`${entry.data.title}（交互版）`}
-          loading="lazy"
-          class="w-full h-[85vh] rounded-2xl border-[1.5px] border-[var(--border-strong)] bg-white"
-        ></iframe>
-      </section>
-    )}
   </article>
 
   <!-- Minimal 2D GG Bond Corner Reading Progress Widget (Zero 3D / Zero Framework JS) -->

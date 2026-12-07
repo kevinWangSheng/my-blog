@@ -56,7 +56,7 @@ Agent 把这个假设彻底打碎，变成了：**多实例并发、机器速度
 
 **已有项目与硬伤**
 - **Worktree 管理器**（`gwq`、`worktrunk`、`gwm-cli`、`branchlet` 等）：**已是个人开发者红海**，功能高度同质化（创建、CoW 复制 ignored 文件、清理），且普遍只管文件系统，不管端口/DB 等运行态冲突。
-- **Jujutsu (`jj`)**：工作区即 commit、全操作日志一键 undo、冲突直接存进 commit 不阻塞 rebase，天生极度契合 Agent。**硬伤**：基础模型训练语料以 Git 为主，不加严格规则约束时 Agent 经常误用 `git` 命令或搞错 `jj` bookmark，且在部分复杂历史编辑基准上步骤反而偏慢。
+- **Jujutsu (`jj`)<strong>：工作区即 commit、全操作日志一键 undo、冲突直接存进 commit 不阻塞 rebase，天生极度契合 Agent。</strong>硬伤**：基础模型训练语料以 Git 为主，不加严格规则约束时 Agent 经常误用 `git` 命令或搞错 `jj` bookmark，且在部分复杂历史编辑基准上步骤反而偏慢。
 - **GitButler (`but`)**：主打单目录多虚拟分支，在 `vcbench.dev` 评测中完成拆 commit/多 amend 比原生 Git 和 `jj` 快约 60%、命令数少约 80%。**硬伤**：单工作目录模式无法隔离多个并发 Agent 同时跑测试/构建时的文件与依赖污染。
 
 **机会判断**
@@ -79,7 +79,7 @@ Agent 把这个假设彻底打碎，变成了：**多实例并发、机器速度
   - **硬伤**：缺乏面向 Agent 的统一跨平台抽象，也没有把文件快照与 Agent 的“Step / Tool Call”绑定成可查询、可回滚、可 diff 的事务日志。
 
 **机会判断**
-- ✅ **高价值方向**：做一个**“原生 CoW 内核性能 + Step 级事务语义”的轻量 Agent 文件系统层**——底层用 APFS clone / OverlayFS / Btrfs reflink（零 FUSE 税），上层把每次工具调用前后做成轻量化不可变快照，支持 `rollback --to-step 14`、`fork --from-step 10`、`diff step-10..step-14`。
+- ✅ **高价值方向**：做一个<strong>“原生 CoW 内核性能 + Step 级事务语义”的轻量 Agent 文件系统层</strong>——底层用 APFS clone / OverlayFS / Btrfs reflink（零 FUSE 税），上层把每次工具调用前后做成轻量化不可变快照，支持 `rollback --to-step 14`、`fork --from-step 10`、`diff step-10..step-14`。
 
 ---
 

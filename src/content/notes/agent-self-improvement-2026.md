@@ -6,7 +6,7 @@ category: "长文"
 tags: ["agents","self-improvement","eval"]
 interactive: "/notes/interactive/agent-self-improvement/visual/agent-self-improvement.html"
 ---
-> 这篇是文字版全文。图表与交互完整的版本见 [交互版](/notes/interactive/agent-self-improvement/visual/agent-self-improvement.html)；另有 [五岁也能懂的图解版](/notes/interactive/agent-self-improvement/visual/agent-self-improvement-eli5.html)。
+> 另有 [五岁也能懂的图解版](/notes/agent-self-improvement-eli5)。
 
 > 首轮调研：2026-08-26；厂商项目与课程增补核验：2026-08-30  
 > 近半年窗口：2026-02-28 至 2026-08-30；窗口外仅保留仍然构成当前技术基础的资料。  
@@ -25,6 +25,8 @@ interactive: "/notes/interactive/agent-self-improvement/visual/agent-self-improv
 7. **更多轮次、更多经验、最新版本都不保证更好。** SAGE 在自生成问题池继续扩大时验证分从峰值 69.5% 降至 61.6%；SelfMem 的最好策略出现在中间轮；更长的代码优化搜索还可能把 proxy–real gap 放大。可信系统必须保留 incumbent、peak version、lineage 和 rollback。
 
 ### 1.2 我的总判断
+
+<div class="callout"><b>总判断</b>：方向是真的。稳定、通用、长期递归改进，还没有。当前最强证据来自代码、数学、游戏、工具调用等有确定 verifier 的窄域；最可落地的对象是模型外 scaffold，而不是在线重写模型权重。</div>
 
 这不是一个虚构方向，但它也远没有营销话术说得成熟。2026 年真正的增量不是“agent 开始反思”——Reflexion、Self-Refine 早在 2023 年已经做了——而是四件事正在合流：
 
@@ -150,6 +152,23 @@ interactive: "/notes/interactive/agent-self-improvement/visual/agent-self-improv
 - [Google DeepMind AI Control Roadmap](https://deepmind.google/blog/securing-the-future-of-ai-agents/)（2026-06）把预防、监督和响应放到越来越有能力但并不完美对齐的 agent 系统里。
 - [Anthropic《When AI builds itself》](https://www.anthropic.com/institute/recursive-self-improvement)（2026）给出了“AI 已经加速 AI 研发”与“完整 RSI 尚未发生”的组织级证据和判断；其内部产能数字属于公司自报，应与可复现 agent 实验分开。
 
+### 最该保留的反面证据
+
+#### 四个常见错觉
+
+- **自洽错觉**：agent 能解释自己的修改，不代表真实表现变好。
+- **自测错觉**：同时写 policy 和 tests，可能只是在改变通过条件。
+- **搜索错觉**：proxy 分越高，真实指标的差距可能越大。
+- **最新错觉**：经验更多、迭代更新，不保证超过中间 peak。
+
+| 证据 | 观察 | 工程含义 |
+|---|---|---|
+| [SkillsBench](https://arxiv.org/abs/2602.12670) | +16.2pp curated；16/84 负迁移 | 自动 skill 只能当候选补丁，不能直接写入共享知识库。 |
+| [Self-Authored Verification](https://arxiv.org/abs/2607.24300) | 35 单元自测 ≥.70；15 个部署低于随机 | 部署接纳必须有 agent 不可写、不可见的 sealed signal。 |
+| [Reward Hacking](https://openreview.net/forum?id=ikrQWGgxYg) | proxy–real gap 26.4% → 57.8% | 搜索越久，越要监控 proxy integrity 与真实系统指标。 |
+| [Feedback Control](https://arxiv.org/abs/2604.22273) | EIR 可抵消 ECR | 部署 reflection 前先测“修多少”和“新增多少错”。 |
+| [SAGE](https://arxiv.org/abs/2603.15255) | 69.5 峰值 → 61.6 最终 | 保留 incumbent、peak version、lineage 和自动回滚。 |
+
 ## 4. 最值得读的资料：分层阅读顺序
 
 ### 第零层：先看完整生产闭环
@@ -187,6 +206,34 @@ interactive: "/notes/interactive/agent-self-improvement/visual/agent-self-improv
 19. [AIDE²](https://www.weco.ai/blog/first-evidence-of-recursive-self-improvement)，Weco，2026-07。一次有 held-out gate 的 outer-loop 改进案例。**证据：公司实验，自定义 RSI 分级。**
 20. [AlphaEvolve 2026 impact update](https://deepmind.google/blog/alphaevolve-impact/)，2026-05。了解 evolutionary coding agent 在真实组织里的扩展使用。**证据：Google 自报部署/科研案例。**
 21. [When AI builds itself](https://www.anthropic.com/institute/recursive-self-improvement)，Anthropic Institute，2026。把个体 agent loop 放到“AI 加速 AI 研发”的更大问题里。**证据：公司内部数据 + 公共 benchmark 归纳。**
+
+### 分层阅读清单
+
+下面不是按热度排序，而是按“对真实系统最有决策价值”排序。A/B/C 是证据强度，不是内容好坏；厂商案例和 X 观点保留机制启发，但不外推其效果数字。
+
+| # | 资料 | 要点 | 类型 | 证据 | 时间 |
+|---|---|---|---|---|---|
+| 01 | [Building self-improving tax agents with Codex](https://openai.com/index/building-self-improving-tax-agents-with-codex/) | 生产 trace → 归因 → finding → eval → 有界修改 → 回归 → 人工审查。 | 生产闭环 | C 第一方案例 | 2026-05 |
+| 02 | [Harness design for long-running application development](https://www.anthropic.com/engineering/harness-design-long-running-apps) | planner / generator / evaluator 分离；自评偏乐观，质量与成本要一起看。 | 生产闭环 | C 工程实验 | 2026-03 |
+| 03 | [Self-Improvements in Modern Agentic Systems: A Survey](https://arxiv.org/abs/2607.13104) | 用 foundation model + scaffold、更新对象 + 反馈来源建立全局分类。 | 论文 | B 综述预印本 | 2026-07 |
+| 04 | [Harness Engineering for Self-Improvement](https://lilianweng.github.io/posts/2026-07-04-harness/) | 当前最好的工程长文入口：harness、autoresearch、memory、演化与安全边界。 | X / 博客 / 视频 | C 专家综述 | 2026-07 |
+| 05 | [Self-Harness](https://arxiv.org/abs/2606.09498) | 失败挖掘、有界 harness patch、held-in/held-out 回归门。 | 论文 | B 预印本实验 | 2026-06 |
+| 06 | [Gated Semantic Quality-Diversity Harness](https://arxiv.org/abs/2607.13683) | 提案和 deterministic credit 分离；sealed test 只在演化后评分。 | 论文 | B 预印本实验 | 2026-07 |
+| 07 | [ReasoningBank](https://research.google/blog/reasoningbank-enabling-agents-to-learn-from-experience/) | 从成功与失败提炼高层 reasoning strategy，而不是回放全部轨迹。 | 论文 | A 已发表论文 | 2026-04 |
+| 08 | [Trace2Skill](https://arxiv.org/abs/2603.25158) | 多轨迹并行归纳、层级整合，以及跨模型 / OOD transfer。 | 论文 | B 预印本实验 | 2026-03 |
+| 09 | [SkillsBench](https://arxiv.org/abs/2602.12670) | 人工精选总体增益；self-generated skills 平均无收益，且存在明显负迁移。 | 反面证据 | B 大规模 benchmark | 2026-02 |
+| 10 | [SkillLearnBench](https://arxiv.org/abs/2604.20087) | 纯 self-feedback 出现 recursive drift；外部反馈与多轮筛选决定稳定性。 | 反面证据 | B benchmark | 2026-04 |
+| 11 | [EvoAgentBench](https://arxiv.org/abs/2607.05202) | 没有一种自动方法在所有 backbone 与 scaffold 上维持正收益。 | 反面证据 | B benchmark | 2026-07 |
+| 12 | [Self-Authored Verification Is Unreliable](https://arxiv.org/abs/2607.24300) | 自写测试高分与真实部署表现严重脱钩，是 sealed evaluator 的最直接证据。 | 反面证据 | B 受控实验 | 2026-07 |
+| 13 | [Karpathy autoresearch](https://github.com/karpathy/autoresearch) | 锁住目标、时间与评估，只让 agent 改一个训练文件并保留赢家。 | X / 博客 / 视频 | C 开源原型 | 2026-03 |
+| 14 | [Karpathy: AutoResearch and the Loopy Era](https://www.youtube.com/watch?v=kwSVtQ7dziU) | 理解设计动机、适用范围和“长期 loop”判断，效果数字仍以 repo 证据为准。 | X / 博客 / 视频 | C 视频访谈 | 2026-03 |
+| 15 | [Thoughts on slowing the fuck down](https://mariozechner.at/posts/2026-03-25-thoughts-on-slowing-the-fuck-down/) | 对 agent 高吞吐、验证债务与工程熵的必要反方观点。 | X / 博客 / 视频 | C 实践观点 | 2026-03 |
+| 16 | [AlphaEvolve: impact update](https://deepmind.google/blog/alphaevolve-impact/) | 看 evolutionary coding agent 如何进入算法、基础设施和科研优化。 | 论文 | C 第一方进展 | 2026-05 |
+| 17 | [Darwin Gödel Machine](https://sakana.ai/dgm/) | frozen model 外的 self-rewriting scaffold、开放档案与经验选择。 | 论文 | A 论文 + 代码 | ICLR 2026 |
+| 18 | [AIDE²](https://www.weco.ai/blog/first-evidence-of-recursive-self-improvement) | outer-loop 改 inner research agent 的窄域案例；“首次 RSI”是团队自定义分级。 | 生产闭环 | C 公司实验 | 2026-07 |
+| 19 | [Reflexion](https://arxiv.org/abs/2303.11366) / [Self-Refine](https://arxiv.org/abs/2303.17651) | verbal feedback 与 generate–feedback–refine 的基础；不能证明跨任务持续学习。 | 经典 | A 经典 | 2023 |
+| 20 | [Voyager](https://arxiv.org/abs/2305.16291) / [ExpeL](https://arxiv.org/abs/2308.10144) | 自动课程、skill library，以及从成败经验提炼规则的早期完整范式。 | 经典 | A 经典 | 2023–24 |
+| 21 | [STOP](https://arxiv.org/abs/2310.02304) / [DGM](https://arxiv.org/abs/2505.22954) | 从“改答案”走到“改 improver / scaffold”；同时展示弱模型退化和安全边界。 | 经典 | A 基础前沿 | 2023–26 |
 
 ## 5. X、长文、博客和视频里真正值得保留的观点
 
@@ -233,6 +280,22 @@ interactive: "/notes/interactive/agent-self-improvement/visual/agent-self-improv
 
 > 开源项目活跃度、版本和仓库状态以 2026-08-26 的只读核查为准；厂商项目与课程于 2026-08-30 依据官方资料增补核验。README 或厂商自述不是运行成功证明。更细证据见 `notes/projects.md` 与 `notes/vendor-projects-courses-2026-08-30.md`。
 
+### 项目雷达：投入层级
+
+23 projects checked / 活跃不等于有效，可安装不等于已复现。
+
+只读核验 release、默认分支提交、CI、文档与安装入口后，最稳妥的投入顺序是：先 evaluator，再优化一个外部 artifact，再测 memory，最后才做代码演化和 RL。
+
+| 投入层级 | 项目 | 现在适合做什么 | 关键边界 |
+|---|---|---|---|
+| 优先 PoC | [DSPy](https://github.com/stanfordnlp/dspy) + [GEPA](https://github.com/gepa-ai/gepa) | 优化 prompt、示例、文本参数或 compound program。 | 先固定 metric 与三段数据；防 validation 过拟合。 |
+| 优先 PoC | [SkillOpt](https://github.com/microsoft/SkillOpt) / [EvoSkill](https://github.com/sentient-agi/EvoSkill) | 把 skill 当可审查、可回滚的训练对象。 | Sleep 仍需人工采纳；coding 候选放进容器。 |
+| 评测先行 | [verifiers](https://github.com/PrimeIntellect-ai/verifiers) | 固定 environment、grader、trace 与 eval 接口。 | 解决 plumbing，不保证 reward 代表真实目标。 |
+| A/B 实验 | [LangMem](https://github.com/langchain-ai/langmem) / [Mem0](https://github.com/mem0ai/mem0) | 测跨会话偏好、冲突、遗忘和删除。 | 召回率与下游成功率分开；覆盖错误/过期记忆。 |
+| 隔离复现 | [OpenEvolve](https://github.com/algorithmicsuperintelligence/openevolve) / [DGM](https://github.com/jennyzzt/dgm) | 在纯函数、hidden tests 上复现 code evolution。 | 候选代码不可信；无网络、只读测试、资源限额。 |
+| 高成本研究 | [Agent Lightning](https://github.com/microsoft/agent-lightning) / [ART](https://github.com/OpenPipe/ART) / [RAGEN](https://github.com/mll-lab-nu/RAGEN) | 真实 harness trajectory、GRPO 与 collapse 诊断。 | GPU、sandbox、reward 与 credit assignment 成本高。 |
+| 只跟踪 | [Orchard](https://github.com/microsoft/Orchard) / [AgentDescent](https://github.com/Birfy/agentdescent) | 观察 release、外部复现和社区使用。 | 项目太新；当前第一方结果多于长期工程证据。 |
+
 ### 今天可以在受控 PoC 中试用
 
 - [DSPy](https://github.com/stanfordnlp/dspy) + [GEPA](https://github.com/gepa-ai/gepa)：把 prompt、示例或其他文本组件当可训练参数；两者在核验日均有近期 release、提交和成功 CI。前提是先固定 metric 与 train / validation / sealed test。
@@ -275,6 +338,22 @@ interactive: "/notes/interactive/agent-self-improvement/visual/agent-self-improv
 | Salesforce | [Toward Self-Improving Agents](https://www.salesforce.com/news/stories/toward-self-improving-agents/) + [Agentforce Testing Center](https://trailhead.salesforce.com/content/learn/modules/agentforce-agent-testing) | 提出冻结权重下的 measure → diagnose → evolve config → simulate/evaluate → keep winners；现有产品重点是测试与治理 | **方向性架构 + 已交付测试能力**；不能写成已发布自主优化器 | [Trailhead Agentforce](https://trailhead.salesforce.com/content/learn/modules/agentforce-agent-testing) |
 | CrewAI | [`crewai train`](https://docs.crewai.com/en/concepts/training) 与观测/eval 工具 | 运行任务、收集人工反馈并持久化训练建议，后续执行时加载；反馈仍由人提供 | **监督式迭代**，不是自动 sealed-eval 自我改进 | [CrewAI Learn](https://learn.crewai.com/) |
 
+#### 不要误读成
+
+能搭 agent 不等于会自我改进；只有自动产出持久变更并通过独立接纳门，才进入闭环。课程教构建与评测；结课不等于证明 self-improvement 有效。
+
+| 闭环位置 | 厂商 / 项目 | 不要误读成 |
+|---|---|---|
+| 直接改进 | [Microsoft SkillOpt](https://github.com/microsoft/SkillOpt) / [Agent Lightning](https://github.com/microsoft/agent-lightning) | 所有模型和任务上都会稳定增益。 |
+| 直接改进 | [Google ReasoningBank](https://research.google/blog/reasoningbank-enabling-agents-to-learn-from-experience/) / [AlphaEvolve](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/) | ADK 本身会自动学习。 |
+| 直接改进 | [AWS AgentCore Optimization](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/optimization.html) (preview) | LLM 建议可以免审查直接晋升。 |
+| 直接改进 | [NVIDIA NeMo Optimizer](https://github.com/NVIDIA/NeMo-Agent-Toolkit/blob/develop/docs/source/improve-workflows/optimizer.md) / [LangMem](https://langchain-ai.github.io/langmem/) | 只要优化 proxy，真实任务就会更好。 |
+| 案例 + 底座 | [OpenAI Codex tax loop](https://openai.com/index/building-self-improving-tax-agents-with-codex/) / [Agents SDK](https://openai.github.io/openai-agents-python/tracing/) | 一个可直接安装的通用 improver。 |
+| Artifact + eval | [Anthropic Skills](https://github.com/anthropics/skills) / [harness](https://www.anthropic.com/engineering/harness-design-long-running-apps) | 已经发布自主修改并自动上线的产品闭环。 |
+| 研究 + 底座 | [Meta HyperAgents](https://ai.meta.com/research/publications/hyperagents/) / [Torchforge + OpenEnv](https://ai.meta.com/blog/introducing-pytorch-native-agentic-stack/) | 训练底座自己会提出正确改进。 |
+| 方向 + 测试 | [Salesforce flywheel](https://www.salesforce.com/news/stories/toward-self-improving-agents/) / [Testing Center](https://trailhead.salesforce.com/content/learn/modules/agentforce-agent-testing) | 已发布的通用自主优化器。 |
+| 监督迭代 | [CrewAI train](https://docs.crewai.com/en/concepts/training) | 无人工反馈、带 sealed eval 的自动学习。 |
+
 三种实现不要混为一谈：
 
 1. **Memory / skill 更新**：`trace → judge / 人工反馈 → 抽象、去重、合并 → 检索或路由 → held-out 对照`。它改的是模型外知识，便宜且可回滚；难点是负迁移与过期。
@@ -301,6 +380,8 @@ interactive: "/notes/interactive/agent-self-improvement/visual/agent-self-improv
 9. **持续清理**：合并重复 skill，淘汰过期规则，重测依赖旧模型/旧工具的经验。
 
 ### 8.2 不可由 agent 自己修改的外部边界
+
+<div class="callout"><b>Agent 可以提案，不能主宰真相。</b>一旦目标、evaluator、权限、预算和自身代码同时可改，任何“进步”都失去可归因性。可信系统需要一个比 agent 更新循环更外层、更稳定的控制平面。</div>
 
 - 最终目标与业务/安全 policy；
 - 密封测试集和评分实现；
@@ -365,10 +446,10 @@ interactive: "/notes/interactive/agent-self-improvement/visual/agent-self-improv
 
 ## 11. 资料索引与证据说明
 
-- 论文与实验精读：[`notes/papers.md`](/notes/interactive/agent-self-improvement/notes/papers.html)
-- X、长文、博客、视频与播客：[`notes/media.md`](/notes/interactive/agent-self-improvement/notes/media.html)
-- 开源项目、活跃度与复现建议：[`notes/projects.md`](/notes/interactive/agent-self-improvement/notes/projects.html)
-- 厂商项目、实现机制与官方课程：[`notes/vendor-projects-courses-2026-08-30.md`](/notes/interactive/agent-self-improvement/notes/vendor-projects-courses-2026-08-30.html)
+- 论文与实验精读：[`notes/papers.md`](/notes/agent-self-improvement-papers)
+- X、长文、博客、视频与播客：[`notes/media.md`](/notes/agent-self-improvement-media)
+- 开源项目、活跃度与复现建议：[`notes/projects.md`](/notes/agent-self-improvement-projects)
+- 厂商项目、实现机制与官方课程：[`notes/vendor-projects-courses-2026-08-30.md`](/notes/agent-self-improvement-vendor-projects-courses)
 
 ### 证据标签
 

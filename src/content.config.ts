@@ -13,8 +13,8 @@ const notes = defineCollection({
     updated: z.coerce.date().optional(),
     // 交互版 HTML（public/ 下的站内路径，如 /notes/interactive/xxx.html）
     interactive: z.string().optional(),
-    // true 时在正文下方全宽嵌入交互版
-    embed: z.boolean().default(false),
+    // 附属页：所属文章的 slug；有 parent 的页面不进笔记列表/首页/RSS
+    parent: z.string().optional(),
   }),
 });
 
