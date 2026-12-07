@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Future of Agents：从任务型工具到常驻智能体（Persistent Agents）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #F6F4EE;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EFECE3;
+      --bg-tinted: #E9F2EE;
+      --bg-warm: #FBF1EA;
+      --bg-indigo: #EDF2FA;
+
+      --ink-primary: #171A1F;
+      --ink-secondary: #434A54;
+      --ink-muted: #6C7480;
+
+      --accent-emerald: #0F6B5B;
+      --accent-emerald-light: #188B76;
+      --accent-rust: #C85A28;
+      --accent-indigo: #284B8C;
+      --accent-gold: #B07D22;
+
+      --border-light: rgba(23, 26, 31, 0.10);
+      --border-strong: rgba(23, 26, 31, 0.20);
+      --shadow-sm: 0 2px 8px rgba(23, 26, 31, 0.04);
+      --shadow-md: 0 10px 30px rgba(23, 26, 31, 0.06);
+
+      --font-serif: 'Instrument Serif', 'Noto Serif SC', 'Songti SC', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', 'Noto Sans SC', 'PingFang SC', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(rgba(23, 26, 31, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Reading Progress Bar */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-emerald), var(--accent-rust));
+      z-index: 1000;
+      transition: width 0.1s ease-out;
+    }
+
+    /* Layout Container */
+    .page-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 24px 96px;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 48px;
+      align-items: start;
+    }
+
+    /* Left Sticky TOC */
+    .toc-sidebar {
+      position: sticky;
+      top: 32px;
+      padding: 20px 18px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toc-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toc-title::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+    }
+
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .toc-list a {
+      display: block;
+      padding: 6px 10px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      border-left: 2px solid transparent;
+      transition: all 0.2s ease;
+      line-height: 1.4;
+    }
+
+    .toc-list a:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .toc-list a.active {
+      background: var(--bg-tinted);
+      color: var(--accent-emerald);
+      font-weight: 600;
+      border-left-color: var(--accent-emerald);
+    }
+
+    .toc-meta {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-light);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .toc-meta a {
+      color: var(--accent-emerald);
+      text-decoration: none;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .toc-meta a:hover {
+      text-decoration: underline;
+    }
+
+    /* Main Content Column */
+    .main-content {
+      min-width: 0;
+      padding-top: 32px;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 44px 48px 40px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 36px;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--accent-emerald) 0%, var(--accent-indigo) 55%, var(--accent-rust) 100%);
+    }
+
+    .hero-eyebrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .pill-emerald {
+      background: var(--bg-tinted);
+      color: var(--accent-emerald);
+    }
+
+    .pill-rust {
+      background: var(--bg-warm);
+      color: var(--accent-rust);
+    }
+
+    .pill-indigo {
+      background: var(--bg-indigo);
+      color: var(--accent-indigo);
+    }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(30px, 3.8vw, 44px);
+      line-height: 1.22;
+      font-weight: 700;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+    }
+
+    .hero-subtitle {
+      font-size: 17px;
+      color: var(--ink-secondary);
+      max-width: 780px;
+      margin-bottom: 24px;
+    }
+
+    .hero-subtitle strong {
+      color: var(--ink-primary);
+      background: linear-gradient(transparent 62%, rgba(15, 107, 91, 0.16) 62%);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px 28px;
+      padding: 14px 18px;
+      background: var(--bg-paper);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin-bottom: 24px;
+    }
+
+    .meta-item span {
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+
+    .meta-item a {
+      color: var(--accent-emerald);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .meta-item a:hover {
+      text-decoration: underline;
+    }
+
+    /* 4-Pillar Executive Summary Grid */
+    .tldr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .tldr-card {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tldr-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tldr-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tldr-card p {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+
+    .tldr-card strong {
+      color: var(--ink-primary);
+    }
+
+    /* Sections */
+    .section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 36px 44px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .section-num {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-emerald);
+      background: var(--bg-tinted);
+      padding: 3px 9px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .section h2 {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink-primary);
+    }
+
+    .section h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 28px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section p {
+      color: var(--ink-secondary);
+      margin-bottom: 14px;
+      font-size: 15px;
+    }
+
+    .section p strong {
+      color: var(--ink-primary);
+    }
+
+    /* Diagram Container */
+    .diagram-box {
+      margin: 24px 0 28px;
+      background: #FAF9F5;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 20px 22px 16px;
+      overflow-x: auto;
+    }
+
+    .diagram-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .diagram-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .diagram-title .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--accent-emerald);
+    }
+
+    .diagram-caption {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .diagram-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-width: 640px;
+    }
+
+    /* Feature Grid (4 traits) */
+    .trait-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin: 20px 0 24px;
+    }
+
+    .trait-card {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      background: var(--bg-paper);
+      position: relative;
+    }
+
+    .trait-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .trait-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .trait-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      color: var(--accent-emerald);
+      font-weight: 600;
+    }
+
+    .trait-card ul {
+      padding-left: 18px;
+      color: var(--ink-secondary);
+      font-size: 14px;
+    }
+
+    .trait-card li {
+      margin-bottom: 6px;
+    }
+
+    /* Callout / Case Study */
+    .callout {
+      margin: 20px 0;
+      padding: 18px 22px;
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--accent-emerald);
+      background: var(--bg-tinted);
+    }
+
+    .callout.warn {
+      border-left-color: var(--accent-rust);
+      background: var(--bg-warm);
+    }
+
+    .callout.info {
+      border-left-color: var(--accent-indigo);
+      background: var(--bg-indigo);
+    }
+
+    .callout-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .callout p {
+      font-size: 14px;
+      margin-bottom: 0;
+      color: var(--ink-secondary);
+    }
+
+    /* Comparison Table */
+    .styled-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0 24px;
+      font-size: 14px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+    }
+
+    .styled-table th {
+      background: var(--bg-subtle);
+      text-align: left;
+      padding: 12px 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .styled-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--ink-secondary);
+      vertical-align: top;
+    }
+
+    .styled-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .styled-table td:first-child {
+      font-weight: 700;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    /* Three Pillars Cards */
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 20px 0 24px;
+    }
+
+    .pillar-card {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 3px solid var(--accent-emerald);
+    }
+
+    .pillar-card.indigo { border-top-color: var(--accent-indigo); }
+    .pillar-card.rust { border-top-color: var(--accent-rust); }
+
+    .pillar-card h4 {
+      font-size: 15.5px;
+      color: var(--ink-primary);
+      line-height: 1.35;
+    }
+
+    .pillar-card .sub {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .pillar-card ul {
+      padding-left: 16px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .pillar-card li {
+      margin-bottom: 6px;
+    }
+
+    /* Q&A Accordion */
+    .qa-controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-ghost {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .qa-item {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      background: var(--bg-paper);
+      overflow: hidden;
+    }
+
+    .qa-question {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 16px 20px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      font-family: var(--font-sans);
+    }
+
+    .qa-q-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .qa-q-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.4;
+    }
+
+    .qa-tldr {
+      font-size: 13px;
+      color: var(--accent-emerald);
+      font-weight: 600;
+    }
+
+    .qa-toggle {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      color: var(--ink-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+      line-height: 1.2;
+    }
+
+    .qa-item.open .qa-toggle {
+      transform: rotate(45deg);
+      color: var(--accent-rust);
+    }
+
+    .qa-answer {
+      display: none;
+      padding: 0 20px 18px;
+      border-top: 1px dashed var(--border-light);
+      background: var(--bg-surface);
+    }
+
+    .qa-item.open .qa-answer {
+      display: block;
+      padding-top: 16px;
+    }
+
+    .qa-answer ul {
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .qa-answer li {
+      margin-bottom: 6px;
+    }
+
+    /* Code pill */
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--ink-muted);
+      padding-top: 12px;
+    }
+
+    /* Mobile & Tablet Responsive */
+    @media (max-width: 1024px) {
+      .page-shell {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .toc-sidebar {
+        position: static;
+        padding: 14px 16px;
+      }
+
+      .toc-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .toc-list a {
+        border-left: none;
+        border: 1px solid var(--border-light);
+        font-size: 12px;
+        padding: 4px 10px;
+      }
+
+      .toc-meta {
+        display: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .hero, .section {
+        padding: 24px 20px;
+      }
+
+      .tldr-grid, .trait-grid, .pillar-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .toc-sidebar, .progress-bar, .qa-controls { display: none; }
+      .page-shell { display: block; padding: 0; }
+      .qa-answer { display: block !important; }
+      .section, .hero { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <div class="page-shell">
+    <!-- Left Sidebar Navigation -->
+    <aside class="toc-sidebar" aria-label="目录导航">
+      <div class="toc-title">Reading Map · 快速导航</div>
+      <ul class="toc-list" id="tocList">
+        <li><a href="#overview" class="active">00 · 核心提要与全局心智模型</a></li>
+        <li><a href="#paradigm">01 · 四年演进与 Persistent Agents</a></li>
+        <li><a href="#traits">02 · 四大核心特征与目标工程</a></li>
+        <li><a href="#architecture">03 · 三层架构与 Agent Runtime</a></li>
+        <li><a href="#production">04 · Own Your Intelligence 三大支柱</a></li>
+        <li><a href="#langsmith">05 · LangSmith 三项工程落地</a></li>
+        <li><a href="#knowledge-factory">06 · 记忆架构：知识工厂图解</a></li>
+        <li><a href="#qa">07 · 深度 Q&A 精华速览</a></li>
+      </ul>
+      <div class="toc-meta">
+        <div><strong>Harrison Chase</strong> · LangChain CEO</div>
+        <div>2026-11-21 · 时长 45:52</div>
+        <a href="https://www.youtube.com/watch?v=GojQtxCT3dg" target="_blank" rel="noopener">↗ 观看 YouTube 原视频</a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- HERO / OVERVIEW -->
+      <header class="hero" id="overview">
+        <div class="hero-eyebrow">
+          <span class="pill pill-emerald">VISUAL BRIEF · 视频深度图解</span>
+          <span class="pill pill-indigo">trends-and-talks</span>
+          <span>2026-11-21</span>
+        </div>
+
+        <h1>The Future of Agents：从任务型工具到常驻智能体（Persistent Agents）</h1>
+        <p class="hero-subtitle">
+          LangChain CEO Harrison Chase 面向 2027 年的架构研判：AI Agent 正从单次、有界的“任务执行器”，跃迁为<strong>长期在线、目标驱动、持续学习、多人多端协同的常驻智能体</strong>。
+        </p>
+
+        <div class="meta-strip">
+          <div class="meta-item"><span>讲者</span><strong>Harrison Chase</strong> (LangChain Co-founder & CEO)</div>
+          <div class="meta-item"><span>形式</span>YouTube Webinar + Q&A</div>
+          <div class="meta-item"><span>时长</span>45:52</div>
+          <div class="meta-item"><span>原视频</span><a href="https://www.youtube.com/watch?v=GojQtxCT3dg" target="_blank" rel="noopener">youtube.com/watch?v=GojQtxCT3dg</a></div>
+        </div>
+
+        <!-- 30-Second Executive Summary Cards -->
+        <div class="tldr-grid">
+          <div class="tldr-card">
+            <div class="tldr-label" style="color: var(--accent-emerald);">01 · 定义层 / WHAT</div>
+            <p><strong>Persistent Agents 四大特征：</strong>目标导向（Goal-oriented）、持续在线（Always-on）、随时间积累上下文、多人多端协同（Multiplayer & Multi-surface）。</p>
+          </div>
+          <div class="tldr-card">
+            <div class="tldr-label" style="color: var(--accent-indigo);">02 · 构建层 / HOW</div>
+            <p><strong>3 层内核 + 1 层外围运行时：</strong>Model + Harness + Context 决定内部行为；真正让常驻智能体跑起来的是外围的 <strong>Agent Runtime</strong>。</p>
+          </div>
+          <div class="tldr-card">
+            <div class="tldr-label" style="color: var(--accent-rust);">03 · 生产层 / SCALE</div>
+            <p><strong>Own Your Intelligence：</strong>同时掌控预期行为（Runtime）、观测行为（Improvement Loop）与治理行为（Governance Gateways），绝不用 Prompt 替代安全底线。</p>
+          </div>
+          <div class="tldr-card">
+            <div class="tldr-label" style="color: var(--accent-gold);">04 · 前沿判断 / FUTURE</div>
+            <p><strong>瓶颈与演进：</strong>瓶颈在沙箱算力而非存储；错误分析与记忆整理将 Bitter Lesson 化；记忆保鲜靠“边跑边记笔记 + 后台 Dreaming 整理”的<strong>知识工厂</strong>。</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- SECTION 1: 4-YEAR EVOLUTION -->
+      <section class="section" id="paradigm">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <h2>四年演进与新范式：为什么是 Persistent Agents？</h2>
+        </div>
+
+        <p>过去四年 AI 与 Agent 的构建方式经历了五个清晰阶跃。行业曾称呼最新形态为 <em>Ambient Agents</em>、<em>Always-on Agents</em> 或 <em>Proactive Agents</em>，但 Harrison 最推崇 Dylan Patel 提出的 <strong>Persistent Agents（常驻/持久化智能体）</strong>，因为它完整概括了跨时间周期、跨事件与跨场景的演进本质。</p>
+
+        <!-- DIAGRAM 1: 5-Stage Evolution Timeline SVG -->
+        <div class="diagram-box">
+          <div class="diagram-header">
+            <div class="diagram-title"><span class="dot"></span> 图 1 · AI Agent 四年五阶段演进阶梯图</div>
+            <span class="pill pill-emerald">当前拐点：Stage 5</span>
+          </div>
+          <svg viewBox="0 0 880 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI Agent 五阶段演进阶梯图">
+            <defs>
+              <linearGradient id="gradStep5" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#0F6B5B"/>
+                <stop offset="100%" stop-color="#198F79"/>
+              </linearGradient>
+              <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F6B5B"/>
+              </marker>
+            </defs>
+
+            <!-- Connecting rising trend line -->
+            <path d="M 85 185 L 250 155 L 415 125 L 580 95 L 745 58" fill="none" stroke="#0F6B5B" stroke-width="2" stroke-dasharray="5 5" opacity="0.45" marker-end="url(#arrowGreen)"/>
+
+            <!-- Stage 1 -->
+            <g transform="translate(16, 140)">
+              <rect width="148" height="78" rx="10" fill="#FFFFFF" stroke="#D7D5CC" stroke-width="1.5"/>
+              <text x="12" y="21" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#6C7480">STAGE 01</text>
+              <text x="12" y="40" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" font-weight="700" fill="#171A1F">Simple LLMs</text>
+              <text x="12" y="57" font-family="Noto Sans SC, sans-serif" font-size="11" fill="#5A626D">纯文本输入 → 输出</text>
+              <text x="12" y="71" font-family="Noto Sans SC, sans-serif" font-size="10.5" fill="#8C939D">LangChain 诞生期</text>
+            </g>
+
+            <!-- Stage 2 -->
+            <g transform="translate(182, 112)">
+              <rect width="152" height="82" rx="10" fill="#FFFFFF" stroke="#D7D5CC" stroke-width="1.5"/>
+              <text x="12" y="21" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#6C7480">STAGE 02</text>
+              <text x="12" y="40" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="12.5" font-weight="700" fill="#171A1F">Messages &amp; Tools</text>
+              <text x="12" y="58" font-family="Noto Sans SC, sans-serif" font-size="11" fill="#5A626D">对话消息接口 +</text>
+              <text x="12" y="73" font-family="Noto Sans SC, sans-serif" font-size="11" fill="#5A626D">连续工具调用链</text>
+            </g>
+
+            <!-- Stage 3 -->
+            <g transform="translate(352, 84)">
+              <rect width="152" height="82" rx="10" fill="#FFFFFF" stroke="#D7D5CC" stroke-width="1.5"/>
+              <text x="12" y="21" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#6C7480">STAGE 03</text>
+              <text x="12" y="40" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="12.5" font-weight="700" fill="#171A1F">Reasoning Models</text>
+              <text x="12" y="58" font-family="Noto Sans SC, sans-serif" font-size="11" fill="#5A626D">推理模型显著抬升</text>
+              <text x="12" y="73" font-family="Noto Sans SC, sans-serif" font-size="11" fill="#5A626D">模型与 Agent 上限</text>
+            </g>
+
+            <!-- Stage 4 -->
+            <g transform="translate(522, 56)">
+              <rect width="154" height="86" rx="10" fill="#EDF2FA" stroke="#284B8C" stroke-width="1.5"/>
+              <text x="12" y="21" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#284B8C">STAGE 04</text>
+              <text x="12" y="40" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" font-weight="700" fill="#171A1F">Coding Agents</text>
+              <text x="12" y="58" font-family="Noto Sans SC, sans-serif" font-size="11" fill="#3B4554">与真实环境持续交互</text>
+              <text x="12" y="74" font-family="Noto Sans SC, sans-serif" font-size="10.5" fill="#284B8C">文件系统 / 终端 / 代码库</text>
+            </g>
+
+            <!-- Stage 5 Highlight -->
+            <g transform="translate(694, 18)">
+              <rect width="172" height="108" rx="12" fill="url(#gradStep5)" stroke="#0A4F43" stroke-width="1.5"/>
+              <rect x="12" y="12" width="76" height="18" rx="9" fill="rgba(255,255,255,0.2)"/>
+              <text x="20" y="24" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#FFFFFF">NOW · STAGE 05</text>
+              <text x="12" y="48" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Persistent Agents</text>
+              <text x="12" y="67" font-family="Noto Sans SC, sans-serif" font-size="11" fill="#E3F5F1">目标导向 · 持续在线</text>
+              <text x="12" y="83" font-family="Noto Sans SC, sans-serif" font-size="11" fill="#E3F5F1">长期积累上下文</text>
+              <text x="12" y="99" font-family="Noto Sans SC, sans-serif" font-size="11" fill="#E3F5F1">多人多端协同工作</text>
+            </g>
+
+            <!-- Bottom Axis Label -->
+            <line x1="16" y1="226" x2="866" y2="226" stroke="#D7D5CC" stroke-width="1"/>
+            <text x="16" y="220" font-family="JetBrains Mono, monospace" font-size="10" fill="#8C939D">单次无状态调用 (Stateless Task)</text>
+            <text x="680" y="220" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#0F6B5B">长期自主运行 (Always-on Goal)</text>
+          </svg>
+          <div class="diagram-caption">重心演变：从“模型单次输出” → “工具链” → “与环境交互” → “跨周期持续推进目标”。</div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: FOUR TRAITS & GOAL ENGINEERING -->
+      <section class="section" id="traits">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <h2>四大核心特征与 Goal Engineering（目标工程）</h2>
+        </div>
+
+        <div class="trait-grid">
+          <div class="trait-card">
+            <div class="trait-head">
+              <div class="trait-title">1. 目标导向（Goal-oriented）</div>
+              <span class="trait-tag">Task → Goal</span>
+            </div>
+            <ul>
+              <li><strong>Task</strong> 是有界单次动作（如“写一封邮件”）；<strong>Goal</strong> 是长期结果优化（如“保持 Inbox Zero”），需自主拆解子任务。</li>
+              <li><strong>Prompt 转变</strong>：不能机械重复，必须引导 Agent 回顾历史并主动探索新路径。</li>
+              <li><strong>Alignment 风险陡增</strong>：若目标是“消除所有 Bug”却无对齐约束，Agent 可能直接删掉整个代码库。</li>
+            </ul>
+          </div>
+
+          <div class="trait-card">
+            <div class="trait-head">
+              <div class="trait-title">2. 持续在线（Always-on）</div>
+              <span class="trait-tag">Event + Cron</span>
+            </div>
+            <ul>
+              <li><strong>多源唤醒</strong>：外部事件（邮件、Slack、告警）+ 定时任务（开发者设定或 <strong>Agent 自设提醒</strong>）。</li>
+              <li><strong>本质仍是发消息</strong>，只是来源从聊天框变为事件系统。</li>
+              <li><strong>并发难题（Queuing & Steering）</strong>：正在干活时新消息到来，必须明确是拒绝、排队还是实时转向纠偏。</li>
+            </ul>
+          </div>
+
+          <div class="trait-card">
+            <div class="trait-head">
+              <div class="trait-title">3. 随时间积累上下文</div>
+              <span class="trait-tag">Memory &amp; Dreaming</span>
+            </div>
+            <ul>
+              <li><strong>三级作用域</strong>：需区分并协同用户级（User）、组织级（Org）和智能体级（Agent）记忆。</li>
+              <li><strong>沉淀机制</strong>：运行中随时记临时笔记（Notes/Buffer），再由后台 <strong>Dreaming 定时整理机制</strong>提炼并更新长期记忆。</li>
+            </ul>
+          </div>
+
+          <div class="trait-card">
+            <div class="trait-head">
+              <div class="trait-title">4. 多人多端协同</div>
+              <span class="trait-tag">Multiplayer</span>
+            </div>
+            <ul>
+              <li>以 LangChain 内部 Agent <strong>Robin</strong> 为例：Slack 多人协作 + 桌面端 + Web 端无缝接续同一线程。</li>
+              <li><strong>严格权限隔离</strong>：同一 Slack 线程中，同事发消息绝不能借此访问发起人的 Notion 或个人邮件。</li>
+              <li><strong>云端状态与可重连流式传输</strong>：切端不断流。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- DIAGRAM 2: Actively AI Goal Engineering Before vs After + Multi-texting Flow -->
+        <div class="diagram-box">
+          <div class="diagram-header">
+            <div class="diagram-title"><span class="dot" style="background: var(--accent-rust);"></span> 图 2 · 经典案例：Actively AI 如何围绕“用户反馈闭环”重构目标架构</div>
+            <span class="pill pill-rust">Goal Engineering 核心原则</span>
+          </div>
+          <svg viewBox="0 0 880 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Actively AI 目标架构重构前后对比图">
+            <!-- Left Side: Before -->
+            <rect x="12" y="12" width="386" height="206" rx="12" fill="#FFFFFF" stroke="#E0DDD4" stroke-width="1.5"/>
+            <rect x="26" y="24" width="136" height="22" rx="6" fill="#FBF1EA"/>
+            <text x="36" y="39" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#C85A28">BEFORE · 直觉设计</text>
+            <text x="174" y="39" font-family="Noto Sans SC, sans-serif" font-size="12" font-weight="700" fill="#434A54">1 个客户账户 = 1 个 Agent</text>
+
+            <!-- 3 isolated boxes -->
+            <g transform="translate(28, 62)">
+              <rect width="106" height="72" rx="8" fill="#F6F4EE" stroke="#D0CCC0"/>
+              <text x="53" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#171A1F">Agent A</text>
+              <text x="53" y="42" text-anchor="middle" font-size="10.5" fill="#6C7480">推进客户 A 成交</text>
+              <text x="53" y="60" text-anchor="middle" font-size="10" fill="#C85A28">经验孤立</text>
+            </g>
+            <g transform="translate(152, 62)">
+              <rect width="106" height="72" rx="8" fill="#F6F4EE" stroke="#D0CCC0"/>
+              <text x="53" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#171A1F">Agent B</text>
+              <text x="53" y="42" text-anchor="middle" font-size="10.5" fill="#6C7480">推进客户 B 成交</text>
+              <text x="53" y="60" text-anchor="middle" font-size="10" fill="#C85A28">经验孤立</text>
+            </g>
+            <g transform="translate(276, 62)">
+              <rect width="106" height="72" rx="8" fill="#F6F4EE" stroke="#D0CCC0"/>
+              <text x="53" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#171A1F">Agent C</text>
+              <text x="53" y="42" text-anchor="middle" font-size="10.5" fill="#6C7480">推进客户 C 成交</text>
+              <text x="53" y="60" text-anchor="middle" font-size="10" fill="#C85A28">经验孤立</text>
+            </g>
+
+            <text x="28" y="162" font-size="11.5" fill="#6C7480">✗ 痛点：用户反馈极其稀缺，且难以逐个账户分别调教；</text>
+            <text x="28" y="182" font-size="11.5" fill="#6C7480">✗ 大量外呼、商机推进模式高度重复，反馈无法复用。</text>
+
+            <!-- Center Arrow -->
+            <g transform="translate(410, 96)">
+              <circle cx="22" cy="18" r="18" fill="#0F6B5B"/>
+              <path d="M 15 18 L 28 18 M 23 13 L 28 18 L 23 23" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="22" y="52" text-anchor="middle" font-family="Noto Sans SC, sans-serif" font-size="10.5" font-weight="700" fill="#0F6B5B">重构目标</text>
+            </g>
+
+            <!-- Right Side: After -->
+            <rect x="466" y="12" width="402" height="206" rx="12" fill="#FFFFFF" stroke="#0F6B5B" stroke-width="1.8"/>
+            <rect x="480" y="24" width="136" height="22" rx="6" fill="#E9F2EE"/>
+            <text x="490" y="39" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#0F6B5B">AFTER · 反馈优先</text>
+            <text x="628" y="39" font-family="Noto Sans SC, sans-serif" font-size="12" font-weight="700" fill="#171A1F">按业务阶段定义目标，跨账户工作</text>
+
+            <!-- Top feedback loop -->
+            <rect x="484" y="56" width="366" height="36" rx="8" fill="#E9F2EE" stroke="#0F6B5B" stroke-dasharray="4 3"/>
+            <text x="667" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#0F6B5B">销售人员给出通用反馈（例如“如何做 Outbounding 外呼”）</text>
+
+            <!-- Stage Agents -->
+            <path d="M 565 92 L 565 110 M 765 92 L 765 110" stroke="#0F6B5B" stroke-width="1.5"/>
+            <rect x="484" y="110" width="172" height="44" rx="8" fill="#0F6B5B"/>
+            <text x="570" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">外呼拓展 Agent</text>
+            <text x="570" y="145" text-anchor="middle" font-size="10" fill="#D5EFE9">覆盖全部客户 A / B / C ...</text>
+
+            <rect x="678" y="110" width="172" height="44" rx="8" fill="#284B8C"/>
+            <text x="764" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">早期商机推进 Agent</text>
+            <text x="764" y="145" text-anchor="middle" font-size="10" fill="#DCE7FA">覆盖全部客户 A / B / C ...</text>
+
+            <text x="484" y="178" font-size="11.5" font-weight="600" fill="#0F6B5B">✓ 一次反馈，立刻迁移并放大到所有客户账户；</text>
+            <text x="484" y="198" font-size="11.5" fill="#434A54">✓ 结论：围绕“用户反馈闭环”划分目标，是 Goal Engineering 的核心。</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- SECTION 3: 3-LAYER STACK & AGENT RUNTIME -->
+      <section class="section" id="architecture">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <h2>构建架构：三层内核与 Harness 之外的 Agent Runtime</h2>
+        </div>
+
+        <p>Agent 的行为源自整个系统而非单个模型。技术栈分为<strong>内部三层（Model / Harness / Context）</strong>，但 Harness 只解决了 Agent 内部循环的一半问题——要让 Persistent Agents 在云端可靠常驻运行，另一半决定性的基础设施是外围的 <strong>Agent Runtime</strong>。</p>
+
+        <!-- DIAGRAM 3: Full System Stack Architecture SVG -->
+        <div class="diagram-box">
+          <div class="diagram-header">
+            <div class="diagram-title"><span class="dot" style="background: var(--accent-indigo);"></span> 图 3 · Persistent Agent 全景技术栈架构图（三层内核 + 外围 Runtime）</div>
+            <span class="pill pill-indigo">核心架构图</span>
+          </div>
+          <svg viewBox="0 0 880 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Agent 三层内核与外围 Agent Runtime 全景架构图">
+            <!-- Outer Box: Agent Runtime -->
+            <rect x="12" y="12" width="856" height="406" rx="16" fill="#EDF2FA" stroke="#284B8C" stroke-width="2"/>
+            <rect x="28" y="24" width="335" height="26" rx="6" fill="#284B8C"/>
+            <text x="40" y="41" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#FFFFFF">AGENT RUNTIME · 运行时基础设施（外围支撑）</text>
+            <text x="380" y="41" font-family="Noto Sans SC, sans-serif" font-size="12" font-weight="600" fill="#284B8C">产品形态：LangSmith Deployments（可托管任意 Harness）</text>
+
+            <!-- Runtime 6 Modules around the core (Left & Right columns) -->
+            <!-- Left 3 runtime modules -->
+            <g transform="translate(28, 66)">
+              <rect width="206" height="96" rx="10" fill="#FFFFFF" stroke="#B7C8E6" stroke-width="1.5"/>
+              <text x="14" y="24" font-size="12.5" font-weight="700" fill="#284B8C">1. Durable Execution</text>
+              <text x="14" y="42" font-size="11" fill="#434A54">持久化执行与断点续跑</text>
+              <text x="14" y="60" font-size="10.5" fill="#6C7480">长任务中途失败时自动从</text>
+              <text x="14" y="75" font-size="10.5" fill="#6C7480">断点恢复，无需从头重跑</text>
+            </g>
+
+            <g transform="translate(28, 174)">
+              <rect width="206" height="96" rx="10" fill="#FFFFFF" stroke="#B7C8E6" stroke-width="1.5"/>
+              <text x="14" y="24" font-size="12.5" font-weight="700" fill="#284B8C">2. Multi-texting 并发队列</text>
+              <text x="14" y="42" font-size="11" fill="#434A54">外部事件 / 消息接入控制</text>
+              <text x="14" y="60" font-size="10.5" fill="#6C7480">原生支持 4 种并发策略：</text>
+              <text x="14" y="75" font-size="10.5" fill="#6C7480">拒绝 / 排队 Queue / 转向 Steer</text>
+            </g>
+
+            <g transform="translate(28, 282)">
+              <rect width="206" height="96" rx="10" fill="#FFFFFF" stroke="#B7C8E6" stroke-width="1.5"/>
+              <text x="14" y="24" font-size="12.5" font-weight="700" fill="#284B8C">3. Scheduler 调度器</text>
+              <text x="14" y="42" font-size="11" fill="#434A54">Cron 定时任务 &amp; 自我提醒</text>
+              <text x="14" y="60" font-size="10.5" fill="#6C7480">向 Agent 暴露调度工具接口，</text>
+              <text x="14" y="75" font-size="10.5" fill="#6C7480">支持 Agent 自己设闹钟跟进</text>
+            </g>
+
+            <!-- Right 3 runtime modules -->
+            <g transform="translate(646, 66)">
+              <rect width="206" height="96" rx="10" fill="#FFFFFF" stroke="#B7C8E6" stroke-width="1.5"/>
+              <text x="14" y="24" font-size="12.5" font-weight="700" fill="#284B8C">4. State &amp; Checkpoints</text>
+              <text x="14" y="42" font-size="11" fill="#434A54">云端状态与线程持久化</text>
+              <text x="14" y="60" font-size="10.5" fill="#6C7480">统一存储 Threads 与检查点，</text>
+              <text x="14" y="75" font-size="10.5" fill="#6C7480">供多端前端与 Agent 读写</text>
+            </g>
+
+            <g transform="translate(646, 174)">
+              <rect width="206" height="96" rx="10" fill="#FFFFFF" stroke="#B7C8E6" stroke-width="1.5"/>
+              <text x="14" y="24" font-size="12.5" font-weight="700" fill="#284B8C">5. Reliable Streaming</text>
+              <text x="14" y="42" font-size="11" fill="#434A54">跨端可重连流式传输</text>
+              <text x="14" y="60" font-size="10.5" fill="#6C7480">Slack 发起 → 切桌面端，</text>
+              <text x="14" y="75" font-size="10.5" fill="#6C7480">断线重连无缝接续实时流</text>
+            </g>
+
+            <g transform="translate(646, 282)">
+              <rect width="206" height="96" rx="10" fill="#FFFFFF" stroke="#B7C8E6" stroke-width="1.5"/>
+              <text x="14" y="24" font-size="12.5" font-weight="700" fill="#284B8C">6. Sandboxes &amp; Hub</text>
+              <text x="14" y="42" font-size="11" fill="#434A54">隔离沙箱与技能持久化</text>
+              <text x="14" y="60" font-size="10.5" fill="#6C7480">提供独立执行沙箱环境，</text>
+              <text x="14" y="75" font-size="10.5" fill="#6C7480">Context Hub 统一管理 Skills</text>
+            </g>
+
+            <!-- Center Stack: 3 Core Layers -->
+            <rect x="252" y="66" width="376" height="312" rx="14" fill="#FFFFFF" stroke="#0F6B5B" stroke-width="2"/>
+            <text x="440" y="90" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0F6B5B">AGENT CORE · 决定内部行为的三层架构</text>
+
+            <!-- Layer 3: Context -->
+            <g transform="translate(270, 104)">
+              <rect width="340" height="84" rx="10" fill="#FBF1EA" stroke="#C85A28" stroke-width="1.5"/>
+              <rect x="12" y="10" width="96" height="19" rx="5" fill="#C85A28"/>
+              <text x="20" y="23" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#FFFFFF">LAYER 3 · CONTEXT</text>
+              <text x="118" y="23" font-size="11.5" font-weight="700" fill="#C85A28">核心差异化所在（业务自建）</text>
+              <text x="12" y="47" font-size="11.5" fill="#171A1F">应用专属指令 · 事实知识 · 用户反馈 · 长期记忆 · 业务工具</text>
+              <text x="12" y="67" font-size="10.5" fill="#6C7480">决定 Agent 在垂直业务领域是否真正好用</text>
+            </g>
+
+            <!-- Layer 2: Harness -->
+            <g transform="translate(270, 198)">
+              <rect width="340" height="98" rx="10" fill="#E9F2EE" stroke="#0F6B5B" stroke-width="1.5"/>
+              <rect x="12" y="10" width="96" height="19" rx="5" fill="#0F6B5B"/>
+              <text x="20" y="23" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#FFFFFF">LAYER 2 · HARNESS</text>
+              <text x="118" y="23" font-size="11.5" font-weight="700" fill="#0F6B5B">如开源 Deep Agents（支持中间件/Fork）</text>
+              <text x="12" y="45" font-size="11" fill="#171A1F">• 环境交互：文件系统、沙箱、浏览器</text>
+              <text x="12" y="63" font-size="11" fill="#171A1F">• 上下文管理：Skills、摘要、卸载、Prompt Caching</text>
+              <text x="12" y="81" font-size="11" fill="#171A1F">• 协同委派：Human-in-the-loop、子规划与异步子 Agent</text>
+            </g>
+
+            <!-- Layer 1: Model -->
+            <g transform="translate(270, 306)">
+              <rect width="340" height="58" rx="10" fill="#F6F4EE" stroke="#8C939D" stroke-width="1.5"/>
+              <rect x="12" y="10" width="90" height="19" rx="5" fill="#434A54"/>
+              <text x="20" y="23" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#FFFFFF">LAYER 1 · MODEL</text>
+              <text x="112" y="23" font-size="11.5" font-weight="700" fill="#171A1F">底层基础推理与工具调用</text>
+              <text x="12" y="45" font-size="11" fill="#5A626D">起步直接使用前沿闭源模型或开源权重模型，无需自训</text>
+            </g>
+
+            <!-- Bottom caption inside SVG -->
+            <text x="440" y="403" text-anchor="middle" font-size="11.5" font-weight="600" fill="#284B8C">Managed Deep Agents = Deep Agents Harness + 全部外围 Agent Runtime 基础设施（开箱即用，只需定义 Context）</text>
+          </svg>
+        </div>
+
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>产品抽象层级</th>
+              <th>包含范围</th>
+              <th>适用团队场景</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>LangSmith Deployments</td>
+              <td>底层 Agent Runtime（Agent Server）</td>
+              <td>已有自研框架或选用其他开源 Harness，需要托管、持久化、队列与调度基础设施。</td>
+            </tr>
+            <tr>
+              <td>Managed Deep Agents</td>
+              <td>Deep Agents Harness + 底层 Runtime 全家桶</td>
+              <td>希望聚焦业务差异化：只需定义指令、Skills、Memory、定时计划、渠道与工具即可一键运行。</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- SECTION 4: OWN YOUR INTELLIGENCE -->
+      <section class="section" id="production">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <h2>规模化生产的三大支柱：“Own Your Intelligence”</h2>
+        </div>
+
+        <p>任何做过 Agent 落地的人都知道：<strong>哪怕你在 Prompt 里写得清清楚楚，也完全无法保证 Agent 实际就会照做。</strong>要在生产环境可靠规模化，团队必须同时掌控 Agent 行为的三个维度。</p>
+
+        <!-- DIAGRAM 4: 3 Pillars Loop + Governance Choke Points -->
+        <div class="diagram-box">
+          <div class="diagram-header">
+            <div class="diagram-title"><span class="dot"></span> 图 4 · 生产级闭环：Intended / Observed / Governed 三维掌控与网关拦截</div>
+            <span class="pill pill-emerald">Production Architecture</span>
+          </div>
+          <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Own Your Intelligence 三大支柱与治理咽喉点架构图">
+            <defs>
+              <marker id="arrDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#434A54"/>
+              </marker>
+            </defs>
+
+            <!-- Top Row: 3 Pillars -->
+            <!-- Pillar 1 -->
+            <g transform="translate(14, 16)">
+              <rect width="260" height="128" rx="12" fill="#FFFFFF" stroke="#284B8C" stroke-width="1.8"/>
+              <rect x="0" y="0" width="260" height="28" rx="12" fill="#284B8C"/>
+              <rect x="0" y="16" width="260" height="12" fill="#284B8C"/>
+              <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#FFFFFF">1. INTENDED BEHAVIOR 预期行为</text>
+              <text x="14" y="50" font-size="13" font-weight="700" fill="#171A1F">Agent Runtime</text>
+              <text x="14" y="70" font-size="11.5" fill="#434A54">• 通过 Context / Harness / Runtime</text>
+              <text x="14" y="88" font-size="11.5" fill="#434A54">  定义并可靠执行 Agent 逻辑</text>
+              <text x="14" y="110" font-size="11" font-weight="600" fill="#284B8C">→ 解决“希望它做什么”</text>
+            </g>
+
+            <!-- Arrow 1 -> 2 -->
+            <path d="M 278 80 L 306 80" stroke="#434A54" stroke-width="1.8" marker-end="url(#arrDark)"/>
+
+            <!-- Pillar 2 -->
+            <g transform="translate(310, 16)">
+              <rect width="260" height="128" rx="12" fill="#FFFFFF" stroke="#0F6B5B" stroke-width="1.8"/>
+              <rect x="0" y="0" width="260" height="28" rx="12" fill="#0F6B5B"/>
+              <rect x="0" y="16" width="260" height="12" fill="#0F6B5B"/>
+              <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#FFFFFF">2. OBSERVED BEHAVIOR 观测行为</text>
+              <text x="14" y="50" font-size="13" font-weight="700" fill="#171A1F">Improvement Loop（持续改进）</text>
+              <text x="14" y="70" font-size="11.5" fill="#434A54">• 全量 Traces + Online/Offline Evals</text>
+              <text x="14" y="88" font-size="11.5" fill="#434A54">• 新增评测：该出手时才出手（噪音控制）</text>
+              <text x="14" y="110" font-size="11" font-weight="600" fill="#0F6B5B">→ LangSmith Engine 自动写 Eval/修复</text>
+            </g>
+
+            <!-- Arrow 2 -> 3 -->
+            <path d="M 574 80 L 602 80" stroke="#434A54" stroke-width="1.8" marker-end="url(#arrDark)"/>
+
+            <!-- Pillar 3 -->
+            <g transform="translate(606, 16)">
+              <rect width="260" height="128" rx="12" fill="#FFFFFF" stroke="#C85A28" stroke-width="1.8"/>
+              <rect x="0" y="0" width="260" height="28" rx="12" fill="#C85A28"/>
+              <rect x="0" y="16" width="260" height="12" fill="#C85A28"/>
+              <text x="14" y="19" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#FFFFFF">3. GOVERNED BEHAVIOR 治理行为</text>
+              <text x="14" y="50" font-size="13" font-weight="700" fill="#171A1F">Agent Governance（硬性底线）</text>
+              <text x="14" y="70" font-size="11.5" fill="#434A54">• 卡在网络边界咽喉点强制执行</text>
+              <text x="14" y="88" font-size="11.5" fill="#434A54">• 上下文感知权限（谁 / 动作 / 界面）</text>
+              <text x="14" y="110" font-size="11" font-weight="600" fill="#C85A28">→ Prompt 只是建议，网关才是法律</text>
+            </g>
+
+            <!-- Bottom Section: Governance Choke Points Diagram -->
+            <rect x="14" y="168" width="852" height="158" rx="12" fill="#FBF1EA" stroke="#E8C2AF" stroke-width="1.5"/>
+            <text x="30" y="192" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#C85A28">CHOKE POINTS · 治理层必须卡在 Agent 跨越外部边界的两个咽喉点</text>
+
+            <!-- Agent Node -->
+            <rect x="30" y="216" width="132" height="86" rx="10" fill="#FFFFFF" stroke="#171A1F" stroke-width="1.5"/>
+            <text x="96" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#171A1F">Persistent</text>
+            <text x="96" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#171A1F">Agent</text>
+
+            <!-- Arrows to Gateways -->
+            <path d="M 162 242 L 222 232" stroke="#C85A28" stroke-width="2" marker-end="url(#arrDark)"/>
+            <path d="M 162 276 L 222 284" stroke="#C85A28" stroke-width="2" marker-end="url(#arrDark)"/>
+
+            <!-- LLM Gateway -->
+            <rect x="228" y="206" width="246" height="48" rx="8" fill="#FFFFFF" stroke="#C85A28" stroke-width="1.8"/>
+            <text x="242" y="226" font-size="12" font-weight="700" fill="#C85A28">① LLM Gateway</text>
+            <text x="242" y="244" font-size="11" fill="#434A54">模型权限 · 成本限额 · 降级回退 Fallbacks</text>
+
+            <!-- Tool Gateway -->
+            <rect x="228" y="264" width="246" height="48" rx="8" fill="#FFFFFF" stroke="#C85A28" stroke-width="1.8"/>
+            <text x="242" y="284" font-size="12" font-weight="700" fill="#C85A28">② Tool Gateway</text>
+            <text x="242" y="302" font-size="11" fill="#434A54">身份鉴权 · OAuth 托管 · 护栏 · HITL · 审计日志</text>
+
+            <!-- Arrow to Context-Dependent Example -->
+            <path d="M 474 288 L 516 288" stroke="#434A54" stroke-width="1.8" marker-end="url(#arrDark)"/>
+
+            <!-- Context-dependent Permission Example Box -->
+            <rect x="522" y="206" width="328" height="106" rx="10" fill="#FFFFFF" stroke="#D7D5CC" stroke-width="1.5"/>
+            <text x="536" y="226" font-size="12" font-weight="700" fill="#171A1F">案例：上下文感知权限（Slack Bot）</text>
+            <rect x="536" y="236" width="300" height="28" rx="6" fill="#E9F2EE"/>
+            <text x="546" y="254" font-size="11.5" font-weight="600" fill="#0F6B5B">✓ Slack 私聊 (DM)：允许访问并发送个人邮件</text>
+            <rect x="536" y="272" width="300" height="28" rx="6" fill="#FDECE8"/>
+            <text x="546" y="290" font-size="11.5" font-weight="600" fill="#C85A28">✗ 共享频道 (Shared)：强制禁止邮件权限防泄露</text>
+          </svg>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">⚠ 治理铁律：不要用 Prompt 定义安全底线</div>
+          <p>Prompt 只是给模型的<strong>建议（Suggestions）</strong>，Agent 可能忽略它，也可能遭遇 Prompt Injection（提示词注入）。所有不可逾越的底线必须在网关层（Governance Layer）强制拦截执行。</p>
+        </div>
+      </section>
+
+      <!-- SECTION 5: LANGSMITH 3 UPDATES -->
+      <section class="section" id="langsmith">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <h2>近期工程落地：LangSmith 的三项关键更新</h2>
+        </div>
+
+        <p>这三项更新直指企业级常驻 Agent 落地中最真实的三大痛点：<strong>隐私合规、研发 ROI 度量、跨框架安全审计</strong>。</p>
+
+        <div class="pillar-grid">
+          <div class="pillar-card">
+            <span class="sub">UPDATE 01 · 合规与隐私</span>
+            <h4>精细化 Trace 数据访问控制</h4>
+            <ul>
+              <li><strong>骨架视图（Skeleton Trace）</strong>：默认隐藏输入输出明文，仅展示模型、Token、成本与工具链路。</li>
+              <li><strong>用户组权限</strong>：按团队/用户组统一授权。</li>
+              <li><strong>Metadata 动态策略</strong>：客户报障时仅临时放行匹配该客户标签的 Trace 明文。</li>
+            </ul>
+          </div>
+
+          <div class="pillar-card indigo">
+            <span class="sub">UPDATE 02 · 研发效能</span>
+            <h4>Coding Agents 专属观测视图</h4>
+            <ul>
+              <li>支持接入 Claude Code、Pi、OpenCode、Codex 等主流 Coding Harnesses。</li>
+              <li>关联 GitHub，直接追踪 <strong>Cost per merged PR（每个合入 PR 的成本）</strong>。</li>
+              <li>自动分类线程类型（Bug 修复、代码探索等）并按模型/用户分组统计。</li>
+            </ul>
+          </div>
+
+          <div class="pillar-card rust">
+            <span class="sub">UPDATE 03 · 安全治理</span>
+            <h4>跨框架的 Tool Gateway</h4>
+            <ul>
+              <li>不限于 LangGraph，支持任意框架或 Coding Agent 接入。</li>
+              <li>链路：识别身份 → 附加托管 OAuth Token → 策略与护栏校验 → 转发至 MCP / 自建工具。</li>
+              <li>全量记录“哪个 Agent 代表哪位人类调用了什么工具”的审计日志。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 6: KNOWLEDGE FACTORY MEMORY ARCHITECTURE -->
+      <section class="section" id="knowledge-factory">
+        <div class="section-header">
+          <span class="section-num">06</span>
+          <h2>记忆架构图解：读写分离与“知识工厂（Knowledge Factory）”</h2>
+        </div>
+
+        <p>在 Q&amp;A 中，Harrison 对 Agent Memory 给出了极为清晰的架构判断：<strong>存储格式（Markdown / Wiki / Graph）本身不是决定性因素，真正核心的是“运行中记笔记 + 后台定时整理保鲜”的读写分离机制</strong>，以及跨会话检索能力（Cross-thread Search）。</p>
+
+        <!-- DIAGRAM 5: Knowledge Factory SVG -->
+        <div class="diagram-box">
+          <div class="diagram-header">
+            <div class="diagram-title"><span class="dot"></span> 图 5 · Agent Memory 架构：“知识工厂（Knowledge Factory）”双循环图</div>
+            <span class="pill pill-emerald">读写分离 + 持续保鲜</span>
+          </div>
+          <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Knowledge Factory 记忆读写分离与后台 Dreaming 架构图">
+            <defs>
+              <marker id="arrEm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F6B5B"/>
+              </marker>
+              <marker id="arrIn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#284B8C"/>
+              </marker>
+            </defs>
+
+            <!-- Col 1: Raw Materials / Runtime -->
+            <rect x="14" y="20" width="218" height="260" rx="12" fill="#FFFFFF" stroke="#D7D5CC" stroke-width="1.5"/>
+            <text x="28" y="44" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#434A54">01 · 原料来源（运行态）</text>
+
+            <rect x="28" y="60" width="190" height="58" rx="8" fill="#FBF1EA" stroke="#C85A28"/>
+            <text x="40" y="82" font-size="12" font-weight="700" fill="#C85A28">运行中随时记笔记</text>
+            <text x="40" y="100" font-size="10.5" fill="#434A54">发现文档缺失/过时 → 写入缓冲区</text>
+
+            <rect x="28" y="132" width="190" height="58" rx="8" fill="#EDF2FA" stroke="#284B8C"/>
+            <text x="40" y="154" font-size="12" font-weight="700" fill="#284B8C">Agent Traces（轨迹）</text>
+            <text x="40" y="172" font-size="10.5" fill="#434A54">程序性记忆（Skills）的最佳原料</text>
+
+            <rect x="28" y="204" width="190" height="58" rx="8" fill="#F6F4EE" stroke="#8C939D"/>
+            <text x="40" y="226" font-size="12" font-weight="700" fill="#171A1F">外部协作信号</text>
+            <text x="40" y="244" font-size="10.5" fill="#434A54">Notion / Slack 等跨平台交互</text>
+
+            <!-- Arrows Col 1 -> Col 2 -->
+            <path d="M 232 90 L 284 135" stroke="#0F6B5B" stroke-width="1.8" marker-end="url(#arrEm)"/>
+            <path d="M 232 161 L 284 161" stroke="#0F6B5B" stroke-width="1.8" marker-end="url(#arrEm)"/>
+            <path d="M 232 233 L 284 185" stroke="#0F6B5B" stroke-width="1.8" marker-end="url(#arrEm)"/>
+
+            <!-- Col 2: Curator / Dreaming Agent -->
+            <rect x="292" y="76" width="218" height="168" rx="14" fill="#0F6B5B"/>
+            <rect x="308" y="92" width="144" height="20" rx="10" fill="rgba(255,255,255,0.18)"/>
+            <text x="318" y="106" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#FFFFFF">02 · 后台定时整理</text>
+            <text x="308" y="136" font-size="15" font-weight="700" fill="#FFFFFF">Dreaming / Curator</text>
+            <text x="308" y="156" font-size="15" font-weight="700" fill="#FFFFFF">后台策划 Agent</text>
+            <text x="308" y="182" font-size="11.5" fill="#D5EFE9">• 消化临时笔记与历史 Trace</text>
+            <text x="308" y="201" font-size="11.5" fill="#D5EFE9">• 筛选“什么值得记住”</text>
+            <text x="308" y="220" font-size="11.5" fill="#D5EFE9">• 持续清理过期知识、保鲜</text>
+
+            <!-- Arrows Col 2 -> Col 3 -->
+            <path d="M 510 132 L 566 96" stroke="#0F6B5B" stroke-width="2" marker-end="url(#arrEm)"/>
+            <path d="M 510 188 L 566 210" stroke="#284B8C" stroke-width="2" marker-end="url(#arrIn)"/>
+
+            <!-- Col 3: Formal Memory Stores -->
+            <rect x="574" y="20" width="292" height="260" rx="12" fill="#FFFFFF" stroke="#0F6B5B" stroke-width="1.5"/>
+            <text x="590" y="44" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#0F6B5B">03 · 正式长期记忆（按类型选格式）</text>
+
+            <rect x="590" y="60" width="260" height="84" rx="10" fill="#E9F2EE" stroke="#0F6B5B"/>
+            <text x="604" y="82" font-size="12.5" font-weight="700" fill="#0F6B5B">程序性记忆（Procedural Memory）</text>
+            <text x="604" y="102" font-size="11.5" fill="#171A1F">形态：<strong>Skills（技能文件）</strong></text>
+            <text x="604" y="122" font-size="10.5" fill="#434A54">沉淀“怎么做”的标准流程与工具用法</text>
+
+            <rect x="590" y="158" width="260" height="84" rx="10" fill="#EDF2FA" stroke="#284B8C"/>
+            <text x="604" y="180" font-size="12.5" font-weight="700" fill="#284B8C">陈述性知识（Declarative Knowledge）</text>
+            <text x="604" y="200" font-size="11.5" fill="#171A1F">形态：<strong>Markdown / Wiki / Graph</strong></text>
+            <text x="604" y="220" font-size="10.5" fill="#434A54">沉淀业务事实、实体关系与组织上下文</text>
+
+            <text x="720" y="266" text-anchor="middle" font-size="11" font-weight="700" fill="#171A1F">↻ 供所有线程通过 Cross-thread Search 随时检索</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- SECTION 7: Q&A ESSENTIALS -->
+      <section class="section" id="qa">
+        <div class="section-header">
+          <span class="section-num">07</span>
+          <h2>深度 Q&amp;A 精华速览（6 大前沿判断）</h2>
+        </div>
+
+        <p>点击任意问题展开完整细节，或直接扫读绿色高亮的<strong>一句话反直觉结论</strong>。</p>
+
+        <div class="qa-controls">
+          <button class="btn-ghost" id="expandAllBtn" type="button">全部展开</button>
+          <button class="btn-ghost" id="collapseAllBtn" type="button">全部折叠</button>
+        </div>
+
+        <div class="qa-list">
+          <div class="qa-item open">
+            <button class="qa-question" type="button">
+              <div class="qa-q-left">
+                <div class="qa-q-title">Q1：除了个人助手，Persistent Agents 还会在哪些场景爆发？</div>
+                <div class="qa-tldr">核心结论：最终所有场景都会演变为 Persistent Agents；当前最先爆发的是 GTM/销售、内容营销、线上故障响应（Incident Response）。</div>
+              </div>
+              <span class="qa-toggle">+</span>
+            </button>
+            <div class="qa-answer">
+              <ul>
+                <li><strong>终局判断</strong>：几年后人们甚至不会再特意称呼“Persistent Agents”，它们就是“Agent”本身。</li>
+                <li><strong>Go-to-Market 与销售</strong>：Actively AI、Clay 以及 LangChain 内部 GTM Agent 是最早爆发的品类。</li>
+                <li><strong>内容与营销</strong>：LangChain 内部运行着 <strong>Content Studio</strong>，后台自动维护博客链接、整理内容并排期发布每周五产品更新推文。</li>
+                <li><strong>软件工程与运维</strong>：除 Code Review 外，<strong>Incident Response（线上故障响应）</strong>极具价值——故障发生时主动排查，事后持续从历史故障复盘学习。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="qa-item open">
+            <button class="qa-question" type="button">
+              <div class="qa-q-left">
+                <div class="qa-q-title">Q2：常驻 Agent 会遇到记忆容量与扩展性瓶颈吗？</div>
+                <div class="qa-tldr">反直觉结论：真正瓶颈在沙箱算力（Compute），而非存储容量；记忆的难点不在“存不下”，而在“记什么”和“如何保鲜”。</div>
+              </div>
+              <span class="qa-toggle">+</span>
+            </button>
+            <div class="qa-answer">
+              <ul>
+                <li><strong>Compute 是当前最大瓶颈</strong>：海量常驻 Agent 需要独立沙箱运行，算力供给与调度最吃紧（LangChain 底层使用 Google 基础设施并集成多家沙箱服务商）。</li>
+                <li><strong>记忆体量其实很小</strong>：存储本身不难，真正困难的是筛选 <em>What to remember</em>，以及随时间持续策划、清理与保鲜（Curating &amp; keeping fresh）。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="qa-item">
+            <button class="qa-question" type="button">
+              <div class="qa-q-left">
+                <div class="qa-q-title">Q3：当 Agent 执行支付等真实世界高危动作，规则与审计如何落地？</div>
+                <div class="qa-tldr">核心结论：两道防线——Tool Gateway 策略层与全量审计（未来演进至语义级策略）+ 模型层对齐（Alignment）。</div>
+              </div>
+              <span class="qa-toggle">+</span>
+            </button>
+            <div class="qa-answer">
+              <ul>
+                <li><strong>Tool Gateway 策略与审计</strong>：所有调用留存完整 Audit Log；在工具之上设置允许/禁止/人工审批（HITL）策略，未来进一步演进出<strong>语义级策略（Semantic Policy）</strong>。</li>
+                <li><strong>Model Alignment（模型对齐）</strong>：后台持续自主运行且人类无法时刻紧盯时，对齐问题从理论变成无比现实的工程挑战。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="qa-item">
+            <button class="qa-question" type="button">
+              <div class="qa-q-left">
+                <div class="qa-q-title">Q4：如何确保“持续改进闭环”真的变好了？错误发现能否定制？</div>
+                <div class="qa-tldr">核心结论：Offline/Online Evals + Traces 权威记录；且错误分析与记忆整理都将 Bitter Lesson 化（由通用 Coding Agent + Skills 承担）。</div>
+              </div>
+              <span class="qa-toggle">+</span>
+            </button>
+            <div class="qa-answer">
+              <ul>
+                <li><strong>信心来源</strong>：Offline Evals（改前回归）+ Online Evals（线上 A/B 与防退化监控），以完整 Traces 作为 System of Record。</li>
+                <li><strong>Bitter Lesson 化</strong>：手工硬编码的专用分析系统最终会被通用模型碾压。LangSmith Engine 底层本质上就是<strong>配备特定 Skills、工具与 CLI 的通用 Coding Agent</strong>。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="qa-item">
+            <button class="qa-question" type="button">
+              <div class="qa-q-left">
+                <div class="qa-q-title">Q5：LangChain 内部如何架构 Agent Memory？Wiki 还是其他形式？</div>
+                <div class="qa-tldr">核心结论：格式（Skills / Markdown / Wiki / Graph）因记忆类型而异，核心是“运行中记笔记 + 后台 Curator/Dreaming 整理”的知识工厂。</div>
+              </div>
+              <span class="qa-toggle">+</span>
+            </button>
+            <div class="qa-answer">
+              <ul>
+                <li>程序性记忆（怎么做）适合存为 <strong>Skills</strong>，原料主要是 <strong>Agent Traces</strong>。</li>
+                <li>陈述性知识适合 Markdown、Wiki 或图数据库（如 Hex 的 Graph 实践），原料综合 Traces、Notion、Slack 等跨平台信息。</li>
+                <li>架构图详见上方「06 · 知识工厂图解」。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="qa-item">
+            <button class="qa-question" type="button">
+              <div class="qa-q-left">
+                <div class="qa-q-title">Q6：常驻 Agent 应该跑在一个超级长会话里，还是拆成多线程 + 长期记忆？</div>
+                <div class="qa-tldr">核心结论：表层交互与底层实现完全解耦；关键不在于单/多线程，而在于赋予 Agent 跨会话检索能力（Cross-thread Search）。</div>
+              </div>
+              <span class="qa-toggle">+</span>
+            </button>
+            <div class="qa-answer">
+              <ul>
+                <li>前端可以呈现为一个连续不断的大线程（如 Muse、Instinct），底层完全可以按时间切分为多个独立线程，配合记忆系统无缝衔接。</li>
+                <li>只要 Agent 能够自主检索过往对话上下文（Search across threads / previous messages），两种形态都能运转良好。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        整理自 <strong>The Future of Agents with Harrison Chase</strong>（2026-11-21） · 离线单文件图解版
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // 1. Reading Progress Bar
+    const progressBar = document.getElementById('progressBar');
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+      progressBar.style.width = pct + '%';
+    }, { passive: true });
+
+    // 2. Active TOC Highlight on Scroll
+    const tocLinks = Array.from(document.querySelectorAll('#tocList a'));
+    const sections = tocLinks
+      .map(link => document.querySelector(link.getAttribute('href')))
+      .filter(Boolean);
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          tocLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+          });
+        }
+      });
+    }, { rootMargin: '-18% 0px -70% 0px', threshold: 0 });
+
+    sections.forEach(sec => observer.observe(sec));
+
+    // 3. Q&A Accordion Interactions
+    document.querySelectorAll('.qa-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.closest('.qa-item').classList.toggle('open');
+      });
+    });
+
+    document.getElementById('expandAllBtn').addEventListener('click', () => {
+      document.querySelectorAll('.qa-item').forEach(item => item.classList.add('open'));
+    });
+
+    document.getElementById('collapseAllBtn').addEventListener('click', () => {
+      document.querySelectorAll('.qa-item').forEach(item => item.classList.remove('open'));
+    });
+  </script>
+</body>
+</html>

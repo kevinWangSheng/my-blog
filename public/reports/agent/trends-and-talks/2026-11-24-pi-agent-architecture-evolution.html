@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pi Agent 架构演进图（可视化连线版 · v0.1 → v1.6）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #F6F5F0;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F0EFE9;
+      --bg-canvas: #FCFBF8;
+
+      --ink-1: #131922;
+      --ink-2: #475467;
+      --ink-3: #7A8699;
+
+      --green: #0E8A5F;
+      --green-bg: #E8F8F1;
+      --green-bd: #5AD1A5;
+
+      --red: #D93848;
+      --red-bg: #FEF0F1;
+      --red-bd: #F59BA4;
+
+      --amber: #C4760A;
+      --amber-bg: #FFF7E8;
+      --amber-bd: #F3BE68;
+
+      --blue: #2358C7;
+      --blue-bg: #EDF3FF;
+      --blue-bd: #9BB9F8;
+
+      --slate-bg: #F3F4F6;
+      --slate-bd: #CBD5E1;
+
+      --border: #E2E0D8;
+      --shadow-sm: 0 2px 8px rgba(19, 25, 34, 0.04);
+      --shadow-md: 0 10px 28px rgba(19, 25, 34, 0.07);
+
+      --font-sans: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-page);
+      background-image: radial-gradient(rgba(19, 25, 34, 0.07) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--ink-1);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 28px 24px 80px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-bg);
+      border: 1px solid var(--green-bd);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--ink-2);
+      font-size: 14.5px;
+      max-width: 760px;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .leg {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .leg-add { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
+    .leg-rem { background: var(--red-bg); color: var(--red); border: 1px dashed var(--red-bd); }
+    .leg-chg { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
+    .leg-act { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd); }
+    .leg-no  { background: var(--slate-bg); color: var(--ink-3); border: 1px dashed var(--slate-bd); }
+
+    /* Timeline Bar */
+    .timeline-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .timeline-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-1);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: #E7E5DD; }
+    .btn.primary { background: var(--ink-1); color: #FFFFFF; border-color: var(--ink-1); }
+    .btn.primary:hover { background: #263142; }
+    .btn.playing { background: var(--green); color: #FFFFFF; border-color: var(--green); }
+
+    .era-hint {
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    .era-steps {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .era-btn {
+      text-align: left;
+      background: var(--bg-canvas);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+
+    .era-btn:hover { border-color: #B6B2A6; transform: translateY(-1px); }
+
+    .era-btn.active {
+      background: var(--ink-1);
+      border-color: var(--ink-1);
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(19, 25, 34, 0.18);
+    }
+
+    .era-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-3);
+      margin-bottom: 3px;
+    }
+
+    .era-btn.active .era-top { color: #94A3B8; }
+
+    .era-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 3px;
+    }
+
+    .era-tagline {
+      font-size: 11.5px;
+      color: var(--ink-2);
+      line-height: 1.3;
+    }
+
+    .era-btn.active .era-tagline { color: #CBD5E1; }
+
+    /* Main Diagram + Explanation Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 42px;
+    }
+
+    .diagram-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .diagram-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 20px;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .diagram-head h2 {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--ink-1);
+    }
+
+    .repo-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--blue);
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-bd);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .svg-stage {
+      background: var(--bg-canvas);
+      padding: 12px;
+      overflow-x: auto;
+    }
+
+    #archSvg {
+      width: 100%;
+      min-width: 820px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    /* SVG Interactive Styling */
+    .svg-node {
+      cursor: pointer;
+      transition: transform 0.16s ease, opacity 0.25s ease;
+    }
+    .svg-node:hover .node-rect {
+      filter: drop-shadow(0 5px 12px rgba(19, 25, 34, 0.14));
+    }
+    .svg-node.selected .node-rect {
+      stroke-width: 2.8 !important;
+      filter: drop-shadow(0 0 0 3px rgba(35, 88, 199, 0.22));
+    }
+
+    @keyframes flowDash {
+      to { stroke-dashoffset: -24; }
+    }
+    .flow-animated {
+      stroke-dasharray: 6 6;
+      animation: flowDash 1.2s linear infinite;
+    }
+
+    /* Right Side Explanation Panel */
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 18px;
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 8px;
+    }
+
+    .era-story-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--ink-1);
+    }
+
+    .era-story-body {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      margin-bottom: 12px;
+    }
+
+    .change-bullets {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .cb-item {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      font-size: 12.5px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .cb-item:hover { border-color: var(--border); transform: translateX(2px); }
+    .cb-add { background: var(--green-bg); color: #0B5C40; }
+    .cb-rem { background: var(--red-bg); color: #9F202D; }
+    .cb-chg { background: var(--amber-bg); color: #8A5005; }
+
+    .cb-sign {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .inspector-box {
+      border-left: 4px solid var(--blue);
+    }
+
+    .insp-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .insp-desc {
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.65;
+    }
+
+    /* Section 2: 4 Feature Evolution Stories */
+    .sec-title-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .sec-title-bar h2 {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .sec-title-bar p {
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+
+    .stories-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 36px;
+    }
+
+    .story-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .story-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .story-head h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-1);
+    }
+
+    .story-ver {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    .story-summary {
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+
+    .mini-svg-wrap {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .mini-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    @media (max-width: 1140px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .side-col { position: static; }
+      .era-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .stories-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .era-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <div class="kicker">VISUAL ARCHITECTURE EVOLUTION · 2025.11 — 2026.11</div>
+        <h1>Pi Agent 系统架构演进图</h1>
+        <p class="subtitle">
+          一张真正带<strong>模块连线与数据流向</strong>的动态架构图：直观展示 Pi 如何从极简 4 工具终端循环，一路演进出<strong>树形会话、热重载扩展、Codemode 沙箱接入 MCP、Pi Durable 持久化</strong>，同时不断做减法删除旧目录与重依赖。
+        </p>
+      </div>
+      <div class="legend-bar">
+        <span class="leg leg-add">+ 本阶段新增</span>
+        <span class="leg leg-chg">~ 重构 / 升级</span>
+        <span class="leg leg-rem">- 删除 / 废弃</span>
+        <span class="leg leg-act">● 稳定运行</span>
+        <span class="leg leg-no">✗ 刻意拒绝内置</span>
+      </div>
+    </header>
+
+    <!-- Timeline Scrubber -->
+    <section class="timeline-card">
+      <div class="timeline-controls">
+        <div class="btn-group">
+          <button class="btn" id="btnPrev">← 上一阶段</button>
+          <button class="btn primary" id="btnPlay">▶ 自动播放演进</button>
+          <button class="btn" id="btnNext">下一阶段 →</button>
+        </div>
+        <div class="era-hint">点击下方任意版本，观察架构图中的<strong>模块与连线</strong>如何随时间生长或被移除</div>
+      </div>
+      <div class="era-steps" id="eraSteps"></div>
+    </section>
+
+    <!-- Interactive Connected SVG Architecture Diagram -->
+    <section class="main-grid">
+      <div class="diagram-card">
+        <div class="diagram-head">
+          <h2 id="diagramTitle"></h2>
+          <span class="repo-pill" id="diagramRepo"></span>
+        </div>
+        <div class="svg-stage">
+          <svg id="archSvg" viewBox="0 0 1040 610" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+
+      <aside class="side-col">
+        <div class="info-card">
+          <div class="card-kicker">本阶段核心变化</div>
+          <div class="era-story-title" id="storyTitle"></div>
+          <p class="era-story-body" id="storyBody"></p>
+          <div class="change-bullets" id="changeBullets"></div>
+        </div>
+
+        <div class="info-card inspector-box">
+          <div class="card-kicker">模块详情（点击图中任意方框查看）</div>
+          <div class="insp-title" id="inspTitle">点击架构图中的模块</div>
+          <p class="insp-desc" id="inspDesc">
+            图中虚线动画代表实时数据与控制流向。点击任意方框，这里会用大白话解释它的职责，以及为什么在这个版本被加入、重构或删除。
+          </p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Section 2: 4 Visual Feature Evolution Diagrams -->
+    <section>
+      <div class="sec-title-bar">
+        <h2>四条最核心的特性演进路线（旧架构 vs 新架构对比）</h2>
+        <p>把最容易困惑的架构转折——尤其是“为什么先拒绝 MCP 后来又支持”、“Durable 到底解决了什么”——画清楚</p>
+      </div>
+
+      <div class="stories-grid">
+        <!-- Story 1: MCP via Codemode -->
+        <article class="story-card">
+          <div class="story-head">
+            <h3>1. 从“坚决不支持 MCP” → “Codemode 沙箱接入 MCP”</h3>
+            <span class="story-ver">v0.1 → v0.90 → v1.0</span>
+          </div>
+          <p class="story-summary">
+            早期拒绝 MCP 不是讨厌外部工具，而是传统做法会把几十个工具 Schema 和每次中间查询结果全塞进对话上下文，瞬间撑爆 Token。v0.90 引入 <strong>QuickJS-WASM 沙箱（Codemode）</strong> 后，模型只需写几行 JS 在沙箱里批量调 MCP 并过滤数据，只把最终结果返回上下文，完美兼得极简与生态。
+          </p>
+          <div class="mini-svg-wrap">
+            <svg viewBox="0 0 560 195" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#0E8A5F"/></marker>
+                <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#D93848"/></marker>
+              </defs>
+              <!-- Top: Old rejected way -->
+              <rect x="8" y="8" width="544" height="78" rx="10" fill="#FEF0F1" stroke="#F59BA4" stroke-dasharray="5 4"/>
+              <text x="20" y="27" font-size="11.5" font-weight="700" fill="#D93848">v0.1 拒绝的传统 MCP 模式（为何一开始不支持）</text>
+              <rect x="20" y="38" width="95" height="36" rx="7" fill="#FFFFFF" stroke="#E2E0D8"/>
+              <text x="67" y="60" text-anchor="middle" font-size="12" font-weight="600" fill="#131922">LLM 上下文</text>
+              <line x1="115" y1="56" x2="218" y2="56" stroke="#D93848" stroke-width="1.8" marker-end="url(#arrR)"/>
+              <text x="166" y="49" text-anchor="middle" font-size="10" fill="#D93848">每步往返</text>
+              <rect x="224" y="38" width="142" height="36" rx="7" fill="#FFFFFF" stroke="#F59BA4"/>
+              <text x="295" y="54" text-anchor="middle" font-size="11" font-weight="600" fill="#131922">50+ MCP 工具 Schema</text>
+              <text x="295" y="68" text-anchor="middle" font-size="10" fill="#D93848">+ 大量原始返回噪音</text>
+              <line x1="366" y1="56" x2="412" y2="56" stroke="#D93848" stroke-width="1.8" marker-end="url(#arrR)"/>
+              <rect x="418" y="38" width="122" height="36" rx="7" fill="#D93848"/>
+              <text x="479" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">上下文膨胀 ✗</text>
+
+              <!-- Bottom: New Codemode way -->
+              <rect x="8" y="100" width="544" height="87" rx="10" fill="#E8F8F1" stroke="#5AD1A5"/>
+              <text x="20" y="119" font-size="11.5" font-weight="700" fill="#0E8A5F">v0.90–v1.0 破局：Codemode 沙箱 + MCP（v1.0 提示词再降 40%）</text>
+              <rect x="20" y="131" width="95" height="42" rx="7" fill="#FFFFFF" stroke="#5AD1A5"/>
+              <text x="67" y="150" text-anchor="middle" font-size="12" font-weight="600" fill="#131922">LLM 上下文</text>
+              <text x="67" y="164" text-anchor="middle" font-size="10" fill="#0E8A5F">保持极简</text>
+              <line x1="115" y1="145" x2="188" y2="145" stroke="#0E8A5F" stroke-width="1.8" marker-end="url(#arrG)"/>
+              <text x="151" y="139" text-anchor="middle" font-size="10" fill="#0E8A5F">写一段 JS</text>
+              <line x1="188" y1="162" x2="115" y2="162" stroke="#0E8A5F" stroke-width="1.8" marker-end="url(#arrG)"/>
+              <text x="151" y="176" text-anchor="middle" font-size="10" fill="#0E8A5F">仅返回精简结果</text>
+              <rect x="194" y="131" width="166" height="42" rx="7" fill="#0E8A5F"/>
+              <text x="277" y="150" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">pi-codemode 沙箱</text>
+              <text x="277" y="165" text-anchor="middle" font-size="10" fill="#D1FAE5">QuickJS-WASM 并行过滤</text>
+              <line x1="360" y1="152" x2="412" y2="152" stroke="#0E8A5F" stroke-width="1.8" marker-end="url(#arrG)"/>
+              <rect x="418" y="131" width="122" height="42" rx="7" fill="#FFFFFF" stroke="#5AD1A5"/>
+              <text x="479" y="150" text-anchor="middle" font-size="11.5" font-weight="700" fill="#131922">MCP Servers</text>
+              <text x="479" y="164" text-anchor="middle" font-size="10" fill="#475467">OAuth RFC 9207</text>
+            </svg>
+          </div>
+        </article>
+
+        <!-- Story 2: CLI -> Pi Durable -->
+        <article class="story-card">
+          <div class="story-head">
+            <h3>2. 从“单机终端进程” → “Pi Durable 常驻持久化引擎”</h3>
+            <span class="story-ver">v0.1 → v1.0.0 → v1.5</span>
+          </div>
+          <p class="story-summary">
+            早期 Pi 是绑定在本地终端里的单用户进程：关掉窗口或网络中断，正在跑的长任务就断了。v1.0 推出 <strong>@earendil-works/pi-durable</strong>，把每次模型调用与工具执行都写入持久化检查点，实现<strong>崩溃无损续跑</strong>与<strong>多端实时接管（Steering）</strong>。
+          </p>
+          <div class="mini-svg-wrap">
+            <svg viewBox="0 0 560 195" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2358C7"/></marker>
+              </defs>
+              <!-- Top: Ephemeral CLI -->
+              <rect x="8" y="8" width="544" height="72" rx="10" fill="#F3F4F6" stroke="#CBD5E1"/>
+              <text x="20" y="27" font-size="11.5" font-weight="700" fill="#475467">v0.1–v0.9 传统单机 CLI：状态全在内存中</text>
+              <rect x="20" y="36" width="120" height="34" rx="7" fill="#FFFFFF" stroke="#CBD5E1"/>
+              <text x="80" y="57" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131922">单一终端窗口</text>
+              <line x1="140" y1="53" x2="195" y2="53" stroke="#7A8699" stroke-width="1.8" marker-end="url(#arrB)"/>
+              <rect x="201" y="36" width="150" height="34" rx="7" fill="#FFFFFF" stroke="#CBD5E1"/>
+              <text x="276" y="57" text-anchor="middle" font-size="11.5" font-weight="600" fill="#131922">内存 Agent Loop</text>
+              <line x1="351" y1="53" x2="404" y2="53" stroke="#D93848" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrR)"/>
+              <rect x="410" y="36" width="130" height="34" rx="7" fill="#FEF0F1" stroke="#F59BA4"/>
+              <text x="475" y="57" text-anchor="middle" font-size="11" font-weight="700" fill="#D93848">进程崩溃 = 任务中断</text>
+
+              <!-- Bottom: Pi Durable -->
+              <rect x="8" y="94" width="544" height="93" rx="10" fill="#EDF3FF" stroke="#9BB9F8"/>
+              <text x="20" y="113" font-size="11.5" font-weight="700" fill="#2358C7">v1.0+ Pi Durable 架构：步步存盘 + 崩溃重放 + 多端协同</text>
+              <rect x="20" y="125" width="115" height="50" rx="7" fill="#FFFFFF" stroke="#9BB9F8"/>
+              <text x="77" y="146" text-anchor="middle" font-size="11" font-weight="700" fill="#131922">多客户端接入</text>
+              <text x="77" y="162" text-anchor="middle" font-size="10" fill="#475467">TUI / Web / Remote</text>
+              <line x1="135" y1="150" x2="188" y2="150" stroke="#2358C7" stroke-width="1.8" marker-end="url(#arrB)"/>
+              <rect x="194" y="125" width="160" height="50" rx="7" fill="#2358C7"/>
+              <text x="274" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">pi-durable 引擎</text>
+              <text x="274" y="163" text-anchor="middle" font-size="10" fill="#DBEAFE">每步 LLM/工具 自动打点</text>
+              <line x1="354" y1="142" x2="408" y2="142" stroke="#2358C7" stroke-width="1.8" marker-end="url(#arrB)"/>
+              <line x1="408" y1="160" x2="354" y2="160" stroke="#0E8A5F" stroke-width="1.8" marker-end="url(#arrG)"/>
+              <rect x="414" y="125" width="126" height="50" rx="7" fill="#FFFFFF" stroke="#5AD1A5"/>
+              <text x="477" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0E8A5F">持久存储层</text>
+              <text x="477" y="162" text-anchor="middle" font-size="10" fill="#475467">SQLite / CF DO 续跑</text>
+            </svg>
+          </div>
+        </article>
+
+        <!-- Story 3: Extensions & Tree Sessions -->
+        <article class="story-card">
+          <div class="story-head">
+            <h3>3. 扩展体系收口：删分散目录 → 统一热重载 Extensions</h3>
+            <span class="story-ver">v0.1 → v0.4x–0.6x</span>
+          </div>
+          <p class="story-summary">
+            Pi 绝不把 Sub-agents、Plan Mode 写死进内核，而是把扩展能力做成“一等公民”。演进中<strong>删除了分散的 <code>hooks/</code> 与 <code>tools/</code></strong>，把 <code>commands/</code> 改名为 <code>prompts/</code>，全部收口到进程内热重载的 <strong><code>extensions/</code></strong>，甚至支持让 Agent 现场给自己写插件并生效。
+          </p>
+          <div class="mini-svg-wrap">
+            <svg viewBox="0 0 560 175" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#C4760A"/></marker>
+              </defs>
+              <!-- Left: Old fragmented -->
+              <rect x="12" y="12" width="190" height="150" rx="10" fill="#FEF0F1" stroke="#F59BA4" stroke-dasharray="5 4"/>
+              <text x="26" y="34" font-size="11.5" font-weight="700" fill="#D93848">v0.1 早期分散目录（已删/改）</text>
+              <rect x="26" y="46" width="160" height="30" rx="6" fill="#FFFFFF" stroke="#F59BA4"/>
+              <text x="106" y="65" text-anchor="middle" font-size="11.5" fill="#D93848" text-decoration="line-through">hooks/ (生命周期钩子)</text>
+              <rect x="26" y="84" width="160" height="30" rx="6" fill="#FFFFFF" stroke="#F59BA4"/>
+              <text x="106" y="103" text-anchor="middle" font-size="11.5" fill="#D93848" text-decoration="line-through">tools/ (自定义工具)</text>
+              <rect x="26" y="122" width="160" height="30" rx="6" fill="#FFFFFF" stroke="#F3BE68"/>
+              <text x="106" y="141" text-anchor="middle" font-size="11.5" fill="#C4760A">commands/ → 更名</text>
+
+              <!-- Arrow -->
+              <line x1="208" y1="88" x2="262" y2="88" stroke="#C4760A" stroke-width="2.4" marker-end="url(#arrA)"/>
+              <text x="235" y="79" text-anchor="middle" font-size="10.5" font-weight="700" fill="#C4760A">合并收口</text>
+
+              <!-- Right: New unified -->
+              <rect x="270" y="12" width="278" height="150" rx="10" fill="#E8F8F1" stroke="#5AD1A5"/>
+              <text x="284" y="34" font-size="11.5" font-weight="700" fill="#0E8A5F">v0.4x+ 统一可编程扩展生态</text>
+              <rect x="284" y="46" width="250" height="44" rx="7" fill="#0E8A5F"/>
+              <text x="409" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">extensions/ (进程内热重载 TS)</text>
+              <text x="409" y="81" text-anchor="middle" font-size="10" fill="#D1FAE5">直连 ctx：注册工具 / 命令 / 模型 / 改 TUI</text>
+              <rect x="284" y="98" width="120" height="28" rx="6" fill="#FFFFFF" stroke="#5AD1A5"/>
+              <text x="344" y="116" text-anchor="middle" font-size="11" font-weight="600" fill="#131922">prompts/ 模板</text>
+              <rect x="414" y="98" width="120" height="28" rx="6" fill="#FFFFFF" stroke="#5AD1A5"/>
+              <text x="474" y="116" text-anchor="middle" font-size="11" font-weight="600" fill="#131922">SKILL.md 技能</text>
+              <rect x="284" y="132" width="250" height="22" rx="5" fill="#FFFFFF" stroke="#9BB9F8"/>
+              <text x="409" y="147" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2358C7">pi install npm:&lt;pkg&gt; · 自动播报扩展 Changelog</text>
+            </svg>
+          </div>
+        </article>
+
+        <!-- Story 4: Continuous Subtraction -->
+        <article class="story-card">
+          <div class="story-head">
+            <h3>4. 持续做减法：一路删掉的 4 项“架构债务”</h3>
+            <span class="story-ver">v0.74 → v0.80 → v1.5 → v1.6</span>
+          </div>
+          <p class="story-summary">
+            很多 Agent 框架越做越重，但 Pi 即使到了 v1.5 / v1.6 仍在主动做外科手术式删减：封死不安全的状态直改、剥离重型第三方依赖 <strong>TypeBox</strong>、废弃低效回调，保持内核轻盈可控。
+          </p>
+          <div class="mini-svg-wrap">
+            <svg viewBox="0 0 560 175" xmlns="http://www.w3.org/2000/svg">
+              <!-- 4 clean rows of before -> after -->
+              <g font-size="11">
+                <!-- Row 1 -->
+                <rect x="10" y="10" width="54" height="30" rx="6" fill="#131922"/><text x="37" y="29" text-anchor="middle" fill="#FFF" font-weight="700" font-family="IBM Plex Mono">v0.74</text>
+                <rect x="72" y="10" width="215" height="30" rx="6" fill="#FEF0F1" stroke="#F59BA4"/><text x="179" y="29" text-anchor="middle" fill="#D93848" text-decoration="line-through">直接改写 state.messages</text>
+                <line x1="292" y1="25" x2="322" y2="25" stroke="#0E8A5F" stroke-width="1.8" marker-end="url(#arrG)"/>
+                <rect x="328" y="10" width="222" height="30" rx="6" fill="#E8F8F1" stroke="#5AD1A5"/><text x="439" y="29" text-anchor="middle" fill="#0E8A5F" font-weight="600">SessionManager 唯一真源</text>
+
+                <!-- Row 2 -->
+                <rect x="10" y="50" width="54" height="30" rx="6" fill="#131922"/><text x="37" y="69" text-anchor="middle" fill="#FFF" font-weight="700" font-family="IBM Plex Mono">v0.80</text>
+                <rect x="72" y="50" width="215" height="30" rx="6" fill="#FEF0F1" stroke="#F59BA4"/><text x="179" y="69" text-anchor="middle" fill="#D93848" text-decoration="line-through">pi-ai 根入口全局导出函数</text>
+                <line x1="292" y1="65" x2="322" y2="65" stroke="#0E8A5F" stroke-width="1.8" marker-end="url(#arrG)"/>
+                <rect x="328" y="50" width="222" height="30" rx="6" fill="#E8F8F1" stroke="#5AD1A5"/><text x="439" y="69" text-anchor="middle" fill="#0E8A5F" font-weight="600">隔离至 pi-ai/compat 子路径</text>
+
+                <!-- Row 3 -->
+                <rect x="10" y="90" width="54" height="30" rx="6" fill="#131922"/><text x="37" y="109" text-anchor="middle" fill="#FFF" font-weight="700" font-family="IBM Plex Mono">v1.5</text>
+                <rect x="72" y="90" width="215" height="30" rx="6" fill="#FEF0F1" stroke="#F59BA4"/><text x="179" y="109" text-anchor="middle" fill="#D93848" text-decoration="line-through">TypeBox 依赖 + Grep 回调</text>
+                <line x1="292" y1="105" x2="322" y2="105" stroke="#0E8A5F" stroke-width="1.8" marker-end="url(#arrG)"/>
+                <rect x="328" y="90" width="222" height="30" rx="6" fill="#E8F8F1" stroke="#5AD1A5"/><text x="439" y="109" text-anchor="middle" fill="#0E8A5F" font-weight="600">自研 pi-schema + ripgrep 直读</text>
+
+                <!-- Row 4 -->
+                <rect x="10" y="130" width="54" height="30" rx="6" fill="#131922"/><text x="37" y="149" text-anchor="middle" fill="#FFF" font-weight="700" font-family="IBM Plex Mono">v1.6</text>
+                <rect x="72" y="130" width="215" height="30" rx="6" fill="#FEF0F1" stroke="#F59BA4"/><text x="179" y="149" text-anchor="middle" fill="#D93848" text-decoration="line-through">可变 render() 数组 + 空 tools[]</text>
+                <line x1="292" y1="145" x2="322" y2="145" stroke="#0E8A5F" stroke-width="1.8" marker-end="url(#arrG)"/>
+                <rect x="328" y="130" width="222" height="30" rx="6" fill="#E8F8F1" stroke="#5AD1A5"/><text x="439" y="149" text-anchor="middle" fill="#0E8A5F" font-weight="600">readonly 缓存渲染 + 省略空负载</text>
+              </g>
+            </svg>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>SOURCES: badlogic/pi-mono · earendil-works/pi · pi.dev changelogs · mariozechner.at</span>
+      <span>PI AGENT VISUAL ARCHITECTURE EVOLUTION · 2026-11-25</span>
+    </footer>
+  </div>
+
+  <script>
+    const STATUS_STYLE = {
+      added:   { fill: '#E8F8F1', stroke: '#0E8A5F', text: '#0B5C40', sub: '#0E8A5F', badge: '+ 新增', badgeBg: '#0E8A5F', dash: '' },
+      changed: { fill: '#FFF7E8', stroke: '#C4760A', text: '#7A4704', sub: '#B46909', badge: '~ 升级', badgeBg: '#C4760A', dash: '' },
+      removed: { fill: '#FEF0F1', stroke: '#D93848', text: '#9F202D', sub: '#D93848', badge: '- 删除', badgeBg: '#D93848', dash: '6 4', strike: true },
+      active:  { fill: '#FFFFFF', stroke: '#9BB9F8', text: '#131922', sub: '#475467', badge: '● 运行', badgeBg: '#2358C7', dash: '' },
+      omitted: { fill: '#F3F4F6', stroke: '#94A3B8', text: '#64748B', sub: '#64748B', badge: '✗ 拒绝', badgeBg: '#64748B', dash: '5 4' }
+    };
+
+    // 6 Eras with real connected SVG topology (nodes + edges)
+    const ERAS = [
+      {
+        id: 'e0',
+        date: '2025.11–12',
+        ver: 'v0.1–0.15',
+        name: '极简诞生',
+        tagline: '4 工具循环 · 拒绝 MCP',
+        title: '阶段 1（v0.1 – v0.15）：反叛臃肿，建立极简 4 工具闭环',
+        repo: 'badlogic/pi-mono · @mariozechner/*',
+        storyTitle: '为什么从零重写一个 Agent？',
+        storyBody: 'Mario 不满主流编码助手界面闪烁、塞入上万 Token 隐藏提示词。初版 Pi 只有一条极其清晰的干线：终端 UI → 核心循环 → 4 个基础工具 → 统一模型网关，并划下红线拒绝内置 MCP 和子智能体。',
+        bullets: [
+          { type: 'add', nodeId: 'core', text: '建立确定性 Agent Loop 与 4 原语工具（read/write/edit/bash）' },
+          { type: 'add', nodeId: 'ui', text: '自研防闪烁 pi-tui，v0.15 拆出 Interactive / Print / RPC 三模式' },
+          { type: 'add', nodeId: 'ext', text: '早期用分散的 hooks/、tools/、commands/ 目录加载自定义内容' },
+          { type: 'rem', nodeId: 'mcp', text: '刻意拒绝内置 MCP、Sub-agents、Plan Mode 与权限弹窗' }
+        ],
+        nodes: [
+          { id: 'user', x: 30, y: 55, w: 150, h: 66, title: '开发者 / 脚本', sub: '终端输入 · 极简控制', status: 'active', desc: '开发者拥有完全透明的控制权，没有隐藏的 System Reminders 偷偷改写提示词。' },
+          { id: 'ui', x: 240, y: 45, w: 220, h: 84, title: '交互入口层 (pi-tui)', sub: 'Interactive / Print / RPC', status: 'added', desc: '从零手写的保留模式终端 UI，彻底告别闪烁；v0.15 解耦出交互模式、单次打印模式和 JSON-line 无头 RPC 模式。' },
+          { id: 'ext', x: 530, y: 45, w: 230, h: 84, title: 'hooks/ · tools/ · commands/', sub: '早期分散目录 + <1k SYSTEM.md', status: 'added', desc: '初版把钩子、工具、斜杠命令分放在 3 个目录，并坚持不足 1,000 token 的透明系统提示词（SYSTEM.md）。' },
+          { id: 'session', x: 30, y: 235, w: 185, h: 88, title: '线性 JSONL 日志', sub: '单线会话记录', status: 'added', desc: '早期会话按时间顺序线性追加保存为干净的 JSONL 文件，方便外部脚本后处理，但还不能像树一样分叉回溯。' },
+          { id: 'core', x: 285, y: 225, w: 245, h: 108, title: '核心循环 (pi-agent-core)', sub: '组装上下文 → 调模型 → 跑工具', status: 'added', desc: 'Pi 的心脏：一个极其干净的事件驱动状态机，循环调用 LLM 和工具，直到模型输出最终回答。' },
+          { id: 'tools', x: 600, y: 225, w: 195, h: 108, title: '4 原语工具 + TypeBox', sub: 'read / write / edit / bash', status: 'added', desc: '核心只内置 4 个最基本工具（bash 同步执行），参数校验依赖 TypeBox。相信现代模型原生精通 Unix CLI。' },
+          { id: 'mcp', x: 830, y: 225, w: 180, h: 108, title: 'MCP / Sub-agents', sub: '刻意拒绝内置（防上下文膨胀）', status: 'omitted', desc: '创世红线：早期坚决不内置 MCP（怕几十个工具 Schema 撑爆上下文），也不内置黑盒 Sub-agents 或 Plan Mode。' },
+          { id: 'gateway', x: 285, y: 455, w: 460, h: 92, title: '统一模型网关 (pi-ai)', sub: 'OpenAI / Anthropic / Google / 本地 llama.cpp · 支持中途无损换模型', status: 'added', desc: '抹平各大厂商 API 差异，支持在同一个会话中途从 Claude 热切到 OpenAI 不丢上下文；早期根入口直接导出 stream/complete 等全局函数。' }
+        ],
+        edges: [
+          { from: 'user', to: 'ui', label: '指令输入', type: 'flow' },
+          { from: 'ui', to: 'core', label: '用户消息', type: 'flow' },
+          { from: 'ext', to: 'core', label: '加载提示词/钩子', type: 'normal' },
+          { from: 'session', to: 'core', label: '读写线性历史', type: 'both' },
+          { from: 'core', to: 'tools', label: '调用 4 工具', type: 'flow' },
+          { from: 'tools', to: 'mcp', label: '拒绝直连', type: 'blocked' },
+          { from: 'core', to: 'gateway', label: '流式请求 / 返回', type: 'flow' }
+        ]
+      },
+      {
+        id: 'e1',
+        date: '2026.01–04',
+        ver: 'v0.30–0.6x',
+        name: '扩展与树形会话',
+        tagline: '删旧目录 · 热重载插件 · /tree',
+        title: '阶段 2（v0.30 – v0.6x）：删除分散目录，升级树形会话与热重载扩展',
+        repo: 'badlogic/pi-mono · @mariozechner/*',
+        storyTitle: '内核保持极简，把一切高级玩法交给扩展层',
+        storyBody: '这是 Pi 形成独特护城河的阶段：线性历史升级为可分叉的树形会话（/tree）；删除旧的 hooks/ 与 tools/ 目录，统一收口为进程内热重载的 TypeScript Extensions，并推出 Skills 和 npm 包管理。',
+        bullets: [
+          { type: 'chg', nodeId: 'session', text: '线性日志 → 树形 JSONL 会话（/tree 支持随时回到历史节点分叉）' },
+          { type: 'add', nodeId: 'ext', text: '新增统一 extensions/ 热重载 TS 插件 + SKILL.md + pi install' },
+          { type: 'rem', nodeId: 'oldext', text: '删除分散的 hooks/ & tools/ 目录；commands/ 重命名为 prompts/' },
+          { type: 'add', nodeId: 'ui', text: '扩展卫星形态：pi-web-ui（Web 组件）、pi-mom（Slack 机器人）' }
+        ],
+        nodes: [
+          { id: 'user', x: 30, y: 55, w: 150, h: 66, title: '开发者 / Slack / Web', sub: '多终端触达', status: 'active', desc: '除了命令行，还可以通过 Web 组件（pi-web-ui）或 Slack 机器人（pi-mom）把任务交给 Pi。' },
+          { id: 'ui', x: 230, y: 45, w: 235, h: 84, title: 'pi-tui + 卫星界面包', sub: 'pi-web-ui · pi-mom · Ctrl+L 换模型', status: 'changed', desc: '终端 UI 稳定运行，同时 Monorepo 新增 pi-web-ui 和 pi-mom（Slack 集成）。' },
+          { id: 'ext', x: 510, y: 38, w: 265, h: 98, title: '统一 extensions/ + Skills', sub: '热重载 TS 插件 · prompts/ · pi install', status: 'added', desc: '插件在进程内直接拿 ctx 对象，可注册工具/命令/改 UI，甚至让 Agent 自己写扩展热重载；支持 npm/git 一键安装。' },
+          { id: 'oldext', x: 810, y: 45, w: 200, h: 84, title: 'hooks/ & tools/ & commands/', sub: '旧目录已删除 / 更名合并', status: 'removed', desc: '彻底移除分散的 hooks/ 和 tools/ 目录，统一合并进 extensions/；commands/ 改名为 prompts/（提示词模板）。' },
+          { id: 'session', x: 30, y: 230, w: 195, h: 98, title: '树形会话 (/tree)', sub: 'JSONL 树结构 · 随时分叉回溯', status: 'changed', desc: '告别一条道走到黑的线性聊天：像 Git 分支一样回到任意历史节点分叉探索，试错成本极低。' },
+          { id: 'core', x: 285, y: 225, w: 245, h: 108, title: '核心循环 (pi-agent-core)', sub: '向 extensions 开放全生命周期钩子', status: 'active', desc: '内核依然轻量，但通过 ctx 钩子允许扩展拦截工具、改写上下文或接管压缩。' },
+          { id: 'tools', x: 600, y: 225, w: 195, h: 108, title: '4 原语工具 + TypeBox', sub: 'read / write / edit / bash', status: 'active', desc: '内核工具数量死守 4 个不变，需要 Sub-agents 或特殊工具时全由扩展注入。' },
+          { id: 'mcp', x: 830, y: 225, w: 180, h: 108, title: 'MCP（仍未内置）', sub: '社区仅通过扩展/CLI 曲线接入', status: 'omitted', desc: '此时内核仍未内置 MCP，坚持用 Unix CLI + README 替代重型 JSON Schema。' },
+          { id: 'gateway', x: 285, y: 455, w: 460, h: 92, title: '模型网关 (pi-ai) + pi-pods', sub: '跨厂商流式路由 · 新增 pi-pods 管理远程 GPU vLLM', status: 'changed', desc: '新增 pi-pods 基础设施包，方便一键部署和连接远程 GPU 上的 vLLM 开源大模型。' }
+        ],
+        edges: [
+          { from: 'user', to: 'ui', label: '交互', type: 'flow' },
+          { from: 'ui', to: 'core', label: '会话控制', type: 'flow' },
+          { from: 'ext', to: 'core', label: '进程内 ctx 热插拔', type: 'added' },
+          { from: 'oldext', to: 'ext', label: '合并淘汰', type: 'removed' },
+          { from: 'session', to: 'core', label: '树形分叉读写', type: 'both' },
+          { from: 'core', to: 'tools', label: '执行工具', type: 'flow' },
+          { from: 'core', to: 'gateway', label: '多厂商调用', type: 'flow' }
+        ]
+      },
+      {
+        id: 'e2',
+        date: '2026.05–06',
+        ver: 'v0.74–0.80',
+        name: '组织迁移与收口',
+        tagline: '迁入 Earendil · 封死状态直改',
+        title: '阶段 3（v0.74 – v0.80）：并入 Earendil Works，收紧状态与 API 边界',
+        repo: 'earendil-works/pi · @earendil-works/*',
+        storyTitle: '从个人开源项目走向商业团队维护的工程化收口',
+        storyBody: 'Pi 并入由 Armin Ronacher 等创立的 Earendil Works，包名迁至 @earendil-works/*。架构上做了一次关键的“堵漏”：禁止外部直接篡改内存里的 messages 数组，全部收口到 SessionManager；并清理了 pi-ai 根入口的全局函数。',
+        bullets: [
+          { type: 'chg', nodeId: 'ext', text: 'NPM 作用域迁至 @earendil-works/*（jiti 自动兼容老扩展），新增 pi update --self' },
+          { type: 'chg', nodeId: 'session', text: 'SessionManager 成为唯一上下文真源，所有修改走结构化条目' },
+          { type: 'rem', nodeId: 'mutate_rem', text: '禁止直接改写 session.agent.state.messages 影响后续请求' },
+          { type: 'rem', nodeId: 'compat_rem', text: '移除 pi-ai 根入口全局导出（stream/complete 等迁入 pi-ai/compat）' }
+        ],
+        nodes: [
+          { id: 'user', x: 30, y: 55, w: 150, h: 66, title: '开发者', sub: 'pi update --self 平滑迁移', status: 'active', desc: '新增自更新命令，老用户可一键从个人版包平滑切换到 Earendil 组织版。' },
+          { id: 'ui', x: 230, y: 45, w: 230, h: 84, title: 'pi-tui & CLI 模式', sub: '活跃子树排序 · Ctrl+J 换行', status: 'active', desc: '修复树形会话选择器排序，交互体验进一步打磨。' },
+          { id: 'ext', x: 515, y: 45, w: 265, h: 84, title: '@earendil-works/* + jiti', sub: '组织作用域迁移 · 旧扩展无缝兼容', status: 'changed', desc: '从 @mariozechner/* 迁移至 @earendil-works/*，通过 jiti 运行时别名映射保证社区已有扩展无需修改即可运行。' },
+          { id: 'session', x: 30, y: 215, w: 205, h: 96, title: 'SessionManager (唯一真源)', sub: '结构化上下文条目 · /tree', status: 'changed', desc: 'v0.74 核心架构收口：SessionManager 成为发往大模型上下文的唯一权威来源，杜绝状态不同步。' },
+          { id: 'mutate_rem', x: 30, y: 345, w: 205, h: 66, title: '直改 state.messages', sub: '已废弃（不再生效）', status: 'removed', desc: 'Breaking Change：以前扩展可以直接改内存中的 session.agent.state.messages，现在彻底封死该后门。' },
+          { id: 'core', x: 295, y: 225, w: 245, h: 108, title: '核心循环 (pi-agent-core)', sub: '严格从 SessionManager 拉取历史', status: 'active', desc: '每次模型调用都以 SessionManager 的规范视图为准，状态流向彻底单向可控。' },
+          { id: 'tools', x: 605, y: 225, w: 195, h: 108, title: '4 原语工具 + TypeBox', sub: 'read / write / edit / bash', status: 'active', desc: '保持稳定的最小工具内核。' },
+          { id: 'mcp', x: 835, y: 225, w: 175, h: 108, title: 'MCP（酝酿破冰）', sub: '等待沙箱化方案', status: 'omitted', desc: '此时尚未引入 Codemode，MCP 仍在酝酿如何低开销接入。' },
+          { id: 'gateway', x: 295, y: 455, w: 365, h: 92, title: '模型网关 (@earendil-works/pi-ai)', sub: '纯净实例化主入口 · 跨厂商流式路由', status: 'changed', desc: 'v0.80 净化了主包导出，避免全局隐式状态污染。' },
+          { id: 'compat_rem', x: 700, y: 455, w: 260, h: 92, title: 'pi-ai 根全局函数 → /compat', sub: 'stream / complete / getModel 移出根包', status: 'removed', desc: 'Breaking Change：全局辅助函数从根入口移除，隔离进 @earendil-works/pi-ai/compat 兼容子路径。' }
+        ],
+        edges: [
+          { from: 'user', to: 'ui', label: '交互', type: 'flow' },
+          { from: 'ui', to: 'core', label: '驱动循环', type: 'flow' },
+          { from: 'ext', to: 'core', label: 'jiti 兼容加载', type: 'normal' },
+          { from: 'session', to: 'core', label: '唯一上下文来源', type: 'added' },
+          { from: 'mutate_rem', to: 'core', label: '已切断直改', type: 'removed' },
+          { from: 'core', to: 'tools', label: '执行工具', type: 'flow' },
+          { from: 'core', to: 'gateway', label: '规范化调用', type: 'flow' },
+          { from: 'gateway', to: 'compat_rem', label: '剥离旧接口', type: 'removed' }
+        ]
+      },
+      {
+        id: 'e3',
+        date: '2026.08–09',
+        ver: 'v0.90–0.99',
+        name: 'Codemode 与 MCP',
+        tagline: 'JS 沙箱编排 · 原生支持 MCP',
+        title: '阶段 4（v0.90 – v0.99）：引入 Codemode 沙箱，正式破冰支持 MCP',
+        repo: 'earendil-works/pi · Pre-1.0',
+        storyTitle: '如何既支持 MCP 生态，又不让上下文爆炸？',
+        storyBody: 'Pi 给出了极具创造力的答案——Codemode（QuickJS-WASM 沙箱）。模型不再一问一答地逐个调工具，而是写一小段 JS 代码丢进沙箱，在沙箱里并行调用多个 MCP 与本地工具、过滤掉无用数据，只把最终结果返回给主循环。',
+        bullets: [
+          { type: 'add', nodeId: 'codemode', text: '新增 pi-codemode（QuickJS-WASM 沙箱，支持本地 Worker / Cloudflare DO）' },
+          { type: 'add', nodeId: 'mcp', text: '正式原生支持 MCP 客户端与安全鉴权（经由 Codemode 接入）' },
+          { type: 'chg', nodeId: 'core', text: 'Agent 循环升级：支持单轮脚本批处理，大幅减少多步往返延迟与噪音' }
+        ],
+        nodes: [
+          { id: 'user', x: 30, y: 55, w: 150, h: 66, title: '开发者', sub: '复杂多工具任务', status: 'active', desc: '可以自然地把跨数据库、API、文件系统的复杂任务交给 Pi。' },
+          { id: 'ui', x: 230, y: 45, w: 230, h: 84, title: 'pi-tui & 多模式 CLI', sub: 'Interactive / Print / RPC', status: 'active', desc: '展示沙箱脚本执行过程与精简后的结果。' },
+          { id: 'ext', x: 515, y: 45, w: 265, h: 84, title: 'extensions / skills / packages', sub: '成熟社区生态', status: 'active', desc: '扩展与 MCP 形成互补：扩展改写 Agent 自身，MCP 连接外部世界。' },
+          { id: 'session', x: 30, y: 225, w: 195, h: 108, title: 'SessionManager + /tree', sub: '免受中间工具噪音污染', status: 'active', desc: '因为中间数据都在 Codemode 沙箱内被过滤掉了，会话历史保持高度干净。' },
+          { id: 'core', x: 280, y: 225, w: 225, h: 108, title: '核心循环 (pi-agent-core)', sub: '支持单轮沙箱批处理编排', status: 'changed', desc: '不必为了查 10 个接口跑 10 轮大模型对话，一轮生成脚本即可在沙箱中全部搞定。' },
+          { id: 'codemode', x: 555, y: 205, w: 225, h: 145, title: 'pi-codemode 沙箱', sub: 'QuickJS-WASM 隔离虚拟机\n并行调工具 · 循环过滤 · 仅回终值', status: 'added', desc: '核心架构转折点！在 Node/Bun Worker 线程或 Cloudflare Durable Objects 中运行隔离 JS，彻底解决工具调用风暴和 Token 膨胀。' },
+          { id: 'tools', x: 830, y: 180, w: 180, h: 82, title: '4 原语工具', sub: 'read / write / edit / bash', status: 'active', desc: '本地文件与 Shell 原语，也可被沙箱按需协同。' },
+          { id: 'mcp', x: 830, y: 285, w: 180, h: 92, title: '原生 MCP 客户端', sub: '突破旧教条 · 安全 OAuth 接入', status: 'added', desc: '从“不支持 MCP”正式演进为“原生支持 MCP”！通过 Codemode 沙箱消化掉 MCP 的上下文开销问题。' },
+          { id: 'gateway', x: 280, y: 465, w: 495, h: 90, title: '统一模型网关 (pi-ai)', sub: '多厂商流式协议 · 跨厂商热切', status: 'active', desc: '稳定支撑高频率代码生成与工具编排请求。' }
+        ],
+        edges: [
+          { from: 'user', to: 'ui', label: '任务', type: 'flow' },
+          { from: 'ui', to: 'core', label: '驱动', type: 'flow' },
+          { from: 'ext', to: 'core', label: '扩展插槽', type: 'normal' },
+          { from: 'session', to: 'core', label: '纯净上下文', type: 'both' },
+          { from: 'core', to: 'codemode', label: '下发 JS / 仅收结果', type: 'added' },
+          { from: 'codemode', to: 'tools', label: '编排调用', type: 'flow' },
+          { from: 'codemode', to: 'mcp', label: '批量调 MCP', type: 'added' },
+          { from: 'core', to: 'gateway', label: '模型推理', type: 'flow' }
+        ]
+      },
+      {
+        id: 'e4',
+        date: '2026.10',
+        ver: 'v1.0.0–1.1',
+        name: 'v1.0 与持久化',
+        tagline: 'Pi Durable · 全屏 TUI · 延迟加载',
+        title: '阶段 5（v1.0.0 – v1.1）：正式版发布，推出 Pi Durable 走向常驻智能体',
+        repo: 'earendil-works/pi · v1.0.0 GA',
+        storyTitle: '从“单机终端助手”跨越到“可崩溃恢复的常驻智能体底座”',
+        storyBody: '2026 年 10 月 1 日发布 v1.0.0 里程碑：推出 @earendil-works/pi-durable，让 Agent 的每一步思考与工具执行都能持久化存盘、崩溃后断点续跑；同时默认启用全屏 TUI、延迟工具加载、对话中途动态系统消息，并将 Codemode 开销再砍 40%。',
+        bullets: [
+          { type: 'add', nodeId: 'durable', text: '推出 @earendil-works/pi-durable（SQLite / CF DO 检查点、崩溃重放、多端 Steering）' },
+          { type: 'chg', nodeId: 'ui', text: 'Fullscreen TUI 成为默认界面（取代旧版非全屏滚动默认模式）' },
+          { type: 'add', nodeId: 'core', text: '新增对话中途动态 System Messages + 延迟工具加载（Deferred Tool Loading）' },
+          { type: 'chg', nodeId: 'codemode', text: 'Codemode 瘦身（Token 降 ~40%）+ 生图 API；MCP OAuth 按 RFC 9207 加固' },
+          { type: 'add', nodeId: 'gateway', text: '新增 pi-telemetry 遥测契约、虚拟模型路由与 Anthropic 缓存预热' }
+        ],
+        nodes: [
+          { id: 'user', x: 30, y: 55, w: 150, h: 66, title: '多客户端并发接入', sub: '终端 / Web / 远程 Steering', status: 'changed', desc: '借助 Pi Durable，多个客户端可以同时观察并介入引导同一个长时运行的智能体。' },
+          { id: 'ui', x: 230, y: 45, w: 230, h: 84, title: 'Fullscreen TUI (默认)', sub: '全屏布局转正 · Radius 登录', status: 'changed', desc: 'v1.0 将全屏模式设为默认终端形态，旧的非全屏滚动模式退居次选。' },
+          { id: 'ext', x: 515, y: 45, w: 265, h: 84, title: 'extensions + 虚拟模型路由', sub: '支持注册 Virtual Models', status: 'added', desc: '扩展现在可以注册“虚拟模型”，在底层自定义路由策略并配合遥测精准统计费用。' },
+          { id: 'session', x: 30, y: 200, w: 195, h: 90, title: 'SessionManager + /tree', sub: '树形会话与检查点对齐', status: 'active', desc: '树形历史与持久化检查点协同工作。' },
+          { id: 'durable', x: 30, y: 330, w: 195, h: 105, title: 'pi-durable 持久层', sub: 'SQLite / Cloudflare DO\n步步存盘 · 崩溃无损续跑', status: 'added', desc: 'v1.0 最重磅的架构延伸：把单机 CLI 变成可跑数小时甚至常驻的 Durable Agent，宕机重启不重跑已完成工具。' },
+          { id: 'core', x: 280, y: 215, w: 225, h: 122, title: '核心循环 (v1.0 GA)', sub: '中途动态 System Msg\nDeferred Tool Loading', status: 'added', desc: '支持在会话中途按需调整系统提示词，并延迟加载工具定义，进一步节省初始上下文。' },
+          { id: 'codemode', x: 555, y: 215, w: 225, h: 122, title: 'Leaner Codemode', sub: 'Token 开销直降 ~40%\n新增 models.generateImages()', status: 'changed', desc: '大幅精简沙箱提示词开销，并支持在脚本中直接调用图像生成能力。' },
+          { id: 'tools', x: 830, y: 180, w: 180, h: 78, title: '4 原语工具', sub: '按需延迟载入', status: 'active', desc: '基础工具维持极简。' },
+          { id: 'mcp', x: 830, y: 282, w: 180, h: 88, title: 'MCP (RFC 9207 加固)', sub: '逐服务器严格 iss 校验', status: 'changed', desc: '加固 MCP OAuth 凭证流安全性，满足生产与企业级要求。' },
+          { id: 'gateway', x: 280, y: 465, w: 495, h: 92, title: 'pi-ai + pi-telemetry + 缓存预热', sub: '厂商中立遥测契约 · Anthropic Cache Warming', status: 'added', desc: '新增独立遥测层追踪执行路径与路由费用，并引入缓存预热降低长上下文延迟。' }
+        ],
+        edges: [
+          { from: 'user', to: 'ui', label: '多端协同', type: 'flow' },
+          { from: 'ui', to: 'core', label: '实时 Steering', type: 'flow' },
+          { from: 'ext', to: 'core', label: '扩展 & 虚拟模型', type: 'added' },
+          { from: 'session', to: 'core', label: '上下文读写', type: 'both' },
+          { from: 'durable', to: 'core', label: '检查点 / 崩溃重放', type: 'added' },
+          { from: 'core', to: 'codemode', label: '精简 JS 编排', type: 'flow' },
+          { from: 'codemode', to: 'tools', label: '调本地工具', type: 'flow' },
+          { from: 'codemode', to: 'mcp', label: '安全调 MCP', type: 'flow' },
+          { from: 'core', to: 'gateway', label: '带遥测/缓存调用', type: 'added' }
+        ]
+      },
+      {
+        id: 'e5',
+        date: '2026.11',
+        ver: 'v1.5.0–1.6.0',
+        name: '去重依赖与极速化',
+        tagline: '删 TypeBox · 换 pi-schema · 缓存保温',
+        title: '阶段 6（v1.5.0 – v1.6.0）：彻底剥离 TypeBox 重依赖，性能与模型全面进化',
+        repo: 'earendil-works/pi · v1.6.0 Latest',
+        storyTitle: '越成熟越克制：继续砍掉重依赖与历史包袱',
+        storyBody: '最新的 v1.5–1.6 展现了 Pi 对“轻量化”的极致坚持：核心包彻底删除 TypeBox 改用自研 pi-schema，废弃低效的 Grep 回调与可变渲染数组；同时补齐独立鉴权命令、30 分钟空闲缓存保温、pi-remote 后台任务与 GPT-6.2 / DeepSeek-v4.1 等新一代模型。',
+        bullets: [
+          { type: 'rem', nodeId: 'typebox_rem', text: '核心包彻底移除 TypeBox 依赖 + 废弃 GrepOperations.readFile 回调' },
+          { type: 'add', nodeId: 'schema', text: '自研 @earendil-works/pi-schema，统一纯 JSON Schema 与 MCP 强转校验' },
+          { type: 'add', nodeId: 'ui', text: '新增 pi auth login/logout、pi-remote 后台任务；render() 改只读缓存数组' },
+          { type: 'add', nodeId: 'gateway', text: '新增 30min 空闲 Cache 保温 + GPT-6.2 Astra/Sol / DeepSeek-v4.1；移除空 tools[]' }
+        ],
+        nodes: [
+          { id: 'user', x: 30, y: 45, w: 165, h: 78, title: '开发者 / pi-remote', sub: 'pi auth 独立鉴权\n远程后台任务', status: 'added', desc: 'v1.5 新增免启动会话的 pi auth login/logout 与 device-code 自动复制，pi-remote 支持后台长任务。' },
+          { id: 'ui', x: 240, y: 45, w: 230, h: 84, title: 'Fullscreen TUI (缓存只读)', sub: 'render() → readonly string[]', status: 'changed', desc: 'v1.6 性能优化：子节点不变时直接复用缓存数组，禁止扩展原地修改返回值。' },
+          { id: 'ext', x: 520, y: 45, w: 260, h: 84, title: 'extensions (自动播报更新)', sub: 'pi.changelogPath · 自定义自更新', status: 'added', desc: 'v1.5 扩展更新后冷启动自动展示变更日志，并支持自定义企业自更新命令。' },
+          { id: 'session', x: 30, y: 200, w: 195, h: 88, title: 'SessionManager + /tree', sub: '超大上下文无栈溢出压缩', status: 'active', desc: '加固极长对话的自动 Compaction 稳定性。' },
+          { id: 'durable', x: 30, y: 328, w: 195, h: 96, title: 'pi-durable 持久层', sub: '检查点 · 崩溃重放', status: 'active', desc: '持续支撑长时运行与多客户端协作。' },
+          { id: 'core', x: 275, y: 215, w: 215, h: 118, title: '核心循环 (v1.6)', sub: 'pi.exec() maxBuffer 保护\n极速轻量核心', status: 'active', desc: '新增 exec 缓冲区上限与 truncated 截断诊断，防止超大命令输出撑爆内存。' },
+          { id: 'schema', x: 535, y: 185, w: 235, h: 90, title: 'pi-schema + Codemode', sub: '自研轻量校验 · 统一 MCP 强转', status: 'added', desc: 'v1.5 推出的轻量内部 JSON Schema 校验器，让普通工具与 MCP 工具共享一致的参数强转和报错格式。' },
+          { id: 'typebox_rem', x: 535, y: 300, w: 235, h: 78, title: 'TypeBox & Grep 回调', sub: '已彻底移除 / 改由 ripgrep 直出', status: 'removed', desc: 'v1.5 Breaking Change：剥离重型 TypeBox 核心依赖（停用 Type.Refine/BigInt 等非标准特性），废弃 GrepOperations.readFile。' },
+          { id: 'mcp', x: 820, y: 215, w: 190, h: 118, title: '4 工具 + MCP 生态', sub: 'ripgrep 直出上下文\n统一 pi-schema 校验', status: 'active', desc: '本地 4 工具与外部 MCP 在轻量校验与沙箱保护下高效运转。' },
+          { id: 'gateway', x: 275, y: 455, w: 540, h: 96, title: 'pi-ai (30min 空闲缓存保温 + 前沿模型)', sub: 'GPT-6.2 Astra/Sol · DeepSeek-v4.1 · 移除空 "tools": [] 兼容 vLLM', status: 'changed', desc: 'v1.5–1.6 引入 30 分钟空闲 Prompt Cache 保温，适配新一代旗舰模型，并移除禁用工具时的空 tools[] 负载避免代理 400 报错。' }
+        ],
+        edges: [
+          { from: 'user', to: 'ui', label: '鉴权 / 后台任务', type: 'added' },
+          { from: 'ui', to: 'core', label: '只读缓存渲染', type: 'flow' },
+          { from: 'ext', to: 'core', label: '热重载 + 更新播报', type: 'normal' },
+          { from: 'session', to: 'core', label: '树形上下文', type: 'both' },
+          { from: 'durable', to: 'core', label: '持久检查点', type: 'flow' },
+          { from: 'core', to: 'schema', label: '校验 + 沙箱编排', type: 'added' },
+          { from: 'typebox_rem', to: 'schema', label: '移除并替换', type: 'removed' },
+          { from: 'schema', to: 'mcp', label: '执行工具 / MCP', type: 'flow' },
+          { from: 'core', to: 'gateway', label: '缓存保温请求', type: 'added' }
+        ]
+      }
+    ];
+
+    let curIdx = 0;
+    let selectedId = null;
+    let timer = null;
+
+    const svgEl = document.getElementById('archSvg');
+    const eraStepsEl = document.getElementById('eraSteps');
+    const btnPlay = document.getElementById('btnPlay');
+
+    function renderSteps() {
+      eraStepsEl.innerHTML = '';
+      ERAS.forEach((era, i) => {
+        const b = document.createElement('button');
+        b.className = `era-btn ${i === curIdx ? 'active' : ''}`;
+        b.innerHTML = `
+          <div class="era-top"><span>${era.date}</span><span>${era.ver}</span></div>
+          <div class="era-label">${era.name}</div>
+          <div class="era-tagline">${era.tagline}</div>
+        `;
+        b.onclick = () => { stopPlay(); curIdx = i; selectedId = null; render(); };
+        eraStepsEl.appendChild(b);
+      });
+    }
+
+    function getAnchor(a, b) {
+      const acx = a.x + a.w / 2, acy = a.y + a.h / 2;
+      const bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
+      const dx = bcx - acx, dy = bcy - acy;
+
+      let x1, y1, x2, y2;
+      if (Math.abs(dx) > Math.abs(dy) * 1.15) {
+        // Horizontal connection
+        if (dx > 0) { x1 = a.x + a.w; y1 = acy; x2 = b.x; y2 = bcy; }
+        else        { x1 = a.x; y1 = acy; x2 = b.x + b.w; y2 = bcy; }
+      } else {
+        // Vertical connection
+        if (dy > 0) { x1 = acx; y1 = a.y + a.h; x2 = bcx; y2 = b.y; }
+        else        { x1 = acx; y1 = a.y; x2 = bcx; y2 = b.y + b.h; }
+      }
+      return { x1, y1, x2, y2 };
+    }
+
+    function showInspector(node) {
+      selectedId = node.id;
+      const st = STATUS_STYLE[node.status];
+      document.getElementById('inspTitle').innerHTML = `
+        <span>${node.title}</span>
+        <span style="font-size:11px;padding:2px 7px;border-radius:999px;background:${st.fill};color:${st.stroke};border:1px solid ${st.stroke};">${st.badge}</span>
+      `;
+      document.getElementById('inspDesc').textContent = node.desc;
+      document.querySelectorAll('.svg-node').forEach(el => {
+        el.classList.toggle('selected', el.dataset.id === node.id);
+      });
+    }
+
+    function renderDiagram() {
+      const era = ERAS[curIdx];
+      document.getElementById('diagramTitle').textContent = era.title;
+      document.getElementById('diagramRepo').textContent = era.repo;
+      document.getElementById('storyTitle').textContent = era.storyTitle;
+      document.getElementById('storyBody').textContent = era.storyBody;
+
+      // Render side bullets
+      const bulletsEl = document.getElementById('changeBullets');
+      bulletsEl.innerHTML = '';
+      era.bullets.forEach(b => {
+        const div = document.createElement('div');
+        div.className = `cb-item cb-${b.type}`;
+        const sign = b.type === 'add' ? '+' : b.type === 'rem' ? '−' : '~';
+        div.innerHTML = `<span class="cb-sign">${sign}</span><span>${b.text}</span>`;
+        div.onclick = () => {
+          const target = era.nodes.find(n => n.id === b.nodeId);
+          if (target) showInspector(target);
+        };
+        bulletsEl.appendChild(div);
+      });
+
+      // Build SVG
+      const nodeMap = {};
+      era.nodes.forEach(n => nodeMap[n.id] = n);
+
+      let svg = `
+        <defs>
+          <marker id="mFlow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M0,1 L9,5 L0,9 z" fill="#2358C7"/>
+          </marker>
+          <marker id="mAdd" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M0,1 L9,5 L0,9 z" fill="#0E8A5F"/>
+          </marker>
+          <marker id="mRem" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M0,1 L9,5 L0,9 z" fill="#D93848"/>
+          </marker>
+          <marker id="mNorm" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M0,1 L9,5 L0,9 z" fill="#64748B"/>
+          </marker>
+        </defs>
+
+        <!-- Subtle architectural zone bands -->
+        <rect x="14" y="16" width="1012" height="132" rx="14" fill="#F4F3EE" stroke="#E5E3DB" stroke-dasharray="4 4"/>
+        <text x="26" y="34" font-size="10.5" font-weight="700" fill="#8C95A4" font-family="IBM Plex Mono">SURFACE &amp; EXTENSIONS · 交互入口与扩展插槽</text>
+
+        <rect x="14" y="162" width="1012" height="276" rx="14" fill="#F8F7F3" stroke="#E5E3DB" stroke-dasharray="4 4"/>
+        <text x="26" y="180" font-size="10.5" font-weight="700" fill="#8C95A4" font-family="IBM Plex Mono">CORE ENGINE, STATE &amp; EXECUTION · 状态记忆 / 核心循环 / 工具与沙箱</text>
+
+        <rect x="14" y="446" width="1012" height="118" rx="14" fill="#F4F3EE" stroke="#E5E3DB" stroke-dasharray="4 4"/>
+        <text x="26" y="464" font-size="10.5" font-weight="700" fill="#8C95A4" font-family="IBM Plex Mono">MODEL GATEWAY &amp; TELEMETRY · 多厂商模型网关与缓存底座</text>
+      `;
+
+      // Render edges first
+      era.edges.forEach(e => {
+        const a = nodeMap[e.from], b = nodeMap[e.to];
+        if (!a || !b) return;
+        const { x1, y1, x2, y2 } = getAnchor(a, b);
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+
+        // Smooth orthogonal-ish curve
+        let d;
+        if (Math.abs(x2 - x1) > Math.abs(y2 - y1)) {
+          d = `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+        } else {
+          d = `M ${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}`;
+        }
+
+        let stroke = '#64748B', marker = 'url(#mNorm)', cls = '', dash = '';
+        if (e.type === 'flow' || e.type === 'both') { stroke = '#2358C7'; marker = 'url(#mFlow)'; cls = 'flow-animated'; }
+        else if (e.type === 'added') { stroke = '#0E8A5F'; marker = 'url(#mAdd)'; cls = 'flow-animated'; }
+        else if (e.type === 'removed' || e.type === 'blocked') { stroke = '#D93848'; marker = 'url(#mRem)'; dash = '5 4'; }
+
+        svg += `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${e.type === 'added' ? 2.4 : 1.9}" stroke-dasharray="${dash}" class="${cls}" marker-end="${marker}" opacity="0.88"/>`;
+
+        if (e.label) {
+          const lw = e.label.length * 10.5 + 14;
+          svg += `
+            <rect x="${mx - lw / 2}" y="${my - 10}" width="${lw}" height="20" rx="5" fill="#FFFFFF" stroke="${stroke}" stroke-width="0.9" opacity="0.95"/>
+            <text x="${mx}" y="${my + 3.5}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${stroke}">${e.label}</text>
+          `;
+        }
+      });
+
+      // Render nodes
+      era.nodes.forEach(n => {
+        const st = STATUS_STYLE[n.status];
+        const lines = n.sub.split('\n');
+        const badgeW = 50;
+        const isSel = selectedId === n.id;
+
+        svg += `
+          <g class="svg-node ${isSel ? 'selected' : ''}" data-id="${n.id}">
+            <rect class="node-rect" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="11"
+              fill="${st.fill}" stroke="${st.stroke}" stroke-width="${n.status === 'added' || n.status === 'changed' ? 2 : 1.5}"
+              stroke-dasharray="${st.dash}" />
+            <!-- Status badge pill -->
+            <rect x="${n.x + n.w - badgeW - 8}" y="${n.y - 10}" width="${badgeW}" height="19" rx="9.5" fill="${st.badgeBg}"/>
+            <text x="${n.x + n.w - badgeW / 2 - 8}" y="${n.y + 3}" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">${st.badge}</text>
+            <!-- Title -->
+            <text x="${n.x + 13}" y="${n.y + 28}" font-size="13" font-weight="700" fill="${st.text}" ${st.strike ? 'text-decoration="line-through"' : ''}>${n.title}</text>
+            <!-- Sub lines -->
+            ${lines.map((line, idx) => `
+              <text x="${n.x + 13}" y="${n.y + 49 + idx * 17}" font-size="11.2" fill="${st.sub}">${line}</text>
+            `).join('')}
+          </g>
+        `;
+      });
+
+      svgEl.innerHTML = svg;
+
+      // Bind node clicks
+      svgEl.querySelectorAll('.svg-node').forEach(el => {
+        el.addEventListener('click', () => {
+          const node = nodeMap[el.dataset.id];
+          if (node) showInspector(node);
+        });
+      });
+
+      // Default select the most notable node in this era
+      const defaultNode = era.nodes.find(n => n.status === 'added' || n.status === 'changed') || era.nodes[0];
+      if (!selectedId && defaultNode) showInspector(defaultNode);
+    }
+
+    function render() {
+      renderSteps();
+      renderDiagram();
+    }
+
+    function stopPlay() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        btnPlay.classList.remove('playing');
+        btnPlay.classList.add('primary');
+        btnPlay.textContent = '▶ 自动播放演进';
+      }
+    }
+
+    document.getElementById('btnPrev').onclick = () => {
+      stopPlay();
+      curIdx = (curIdx - 1 + ERAS.length) % ERAS.length;
+      selectedId = null;
+      render();
+    };
+
+    document.getElementById('btnNext').onclick = () => {
+      stopPlay();
+      curIdx = (curIdx + 1) % ERAS.length;
+      selectedId = null;
+      render();
+    };
+
+    btnPlay.onclick = () => {
+      if (timer) {
+        stopPlay();
+      } else {
+        btnPlay.classList.remove('primary');
+        btnPlay.classList.add('playing');
+        btnPlay.textContent = '⏸ 暂停播放';
+        timer = setInterval(() => {
+          curIdx = (curIdx + 1) % ERAS.length;
+          selectedId = null;
+          render();
+        }, 3200);
+      }
+    };
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { stopPlay(); curIdx = (curIdx + 1) % ERAS.length; selectedId = null; render(); }
+      if (e.key === 'ArrowLeft')  { stopPlay(); curIdx = (curIdx - 1 + ERAS.length) % ERAS.length; selectedId = null; render(); }
+    });
+
+    render();
+  </script>
+</body>
+</html>

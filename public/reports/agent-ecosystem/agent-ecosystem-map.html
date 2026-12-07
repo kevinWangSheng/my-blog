@@ -1,0 +1,2713 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Agent Infra 生态全景：功能领域、子系统、组件及社区与云端实现，按需展开的一手资料研究报告。">
+<title>Agent Infra 生态全景 · 2026</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f1e9;--paper:#fffdf7;--soft:#ece8dd;--text:#202d34;--muted:#53666d;--border:#d1d1c5;--accent:#21536b;--accent-soft:#e2edf0;--green:#336a57;--gold:#985e1f;--rose:#8b4851;--shadow:0 16px 45px #22333d19;--sans:"IBM Plex Sans","PingFang SC","Microsoft YaHei",sans-serif;--serif:"Noto Serif SC","Songti SC",serif;--mono:"IBM Plex Mono","SFMono-Regular",monospace;color-scheme:light}
+:root[data-theme=dark]{--bg:#131d22;--paper:#1b272e;--soft:#23343c;--text:#e4edea;--muted:#abc0c5;--border:#40545c;--accent:#9fcee0;--accent-soft:#29414c;--green:#93c9ab;--gold:#e6be7e;--rose:#e5a3ab;--shadow:0 16px 45px #0005;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scrollbar-gutter:stable}body{margin:0;font:15px/1.7 var(--sans);color:var(--text);background:radial-gradient(ellipse at 20% 0%,#86aeb815,transparent 55%),var(--bg)}body.modal-open{overflow:hidden}button,input,select{font:inherit}button{cursor:pointer;color:inherit}button,a,input,select{touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button{border:1px solid var(--border);background:var(--paper);border-radius:5px;padding:8px 12px}button:hover{border-color:var(--accent)}a{color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}h1,h2,h3,h4,p{margin:0}h1,h2{font-family:var(--serif)}h1{font-size:clamp(28px,3.3vw,44px);letter-spacing:-.03em;line-height:1.25}h2{font-size:25px;line-height:1.4}h3{font-size:18px;line-height:1.45}p{max-width:85ch}small,.muted{color:var(--muted)}[hidden]{display:none!important}.mono{font-family:var(--mono)}.kicker{font:12px var(--mono);letter-spacing:.08em;color:var(--accent)}.tag{display:inline-block;font-size:11px;padding:2px 7px;background:var(--soft);border-radius:4px;color:var(--muted)}.badge{color:var(--accent);background:var(--accent-soft)}
+.top{position:sticky;top:0;z-index:15;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--border)}.top-inner{max-width:1460px;margin:auto;display:flex;gap:20px;align-items:center;padding:11px 24px}.brand{font:500 12px var(--mono);letter-spacing:.05em;white-space:nowrap}.nav{display:flex;gap:5px;flex:1}.nav button{border-color:transparent;background:transparent;font-size:13px;padding:7px 11px;white-space:nowrap}.nav button[aria-selected=true]{background:var(--accent);color:var(--paper)}.actions{display:flex;gap:8px}.actions button{font-size:12px;white-space:nowrap}.wrap{max-width:1460px;margin:auto;padding:26px 24px 60px}.hero{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;margin-bottom:23px}.hero p{color:var(--muted);font-size:14px;max-width:78ch;margin-top:10px}.stamp{text-align:right;font:11px/1.9 var(--mono);color:var(--muted)}.micro-stats{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.micro-stats span{font-size:12px;color:var(--muted)}.micro-stats b{color:var(--text);font:500 15px var(--mono);padding-right:4px}.micro-stats span+span:before{content:"/";padding-right:9px;color:var(--border)}
+.view{animation:appear .18s ease}@keyframes appear{from{opacity:.6}to{opacity:1}}.note{padding:14px 17px;border-left:3px solid var(--gold);background:var(--paper);font-size:13px;color:var(--muted);margin:14px 0}.note strong{color:var(--text)}.view-heading{display:flex;justify-content:space-between;gap:14px;align-items:end;margin:0 0 18px}.view-heading p{font-size:13px;color:var(--muted);margin-top:6px}
+.atlas{padding:20px;background:var(--paper);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);position:relative}.atlas-label{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:15px}.atlas-label p{font-size:12px;color:var(--muted)}.app-band{display:grid;grid-template-columns:180px 1fr auto;gap:12px;align-items:center;padding:12px 17px;background:var(--soft);border:1px solid var(--border);border-radius:6px;font-size:13px}.app-band strong{font-size:15px}.app-band span{color:var(--muted)}.app-band button{font-size:12px}.core-frame{margin-top:16px;padding:12px 16px 15px;border:1px solid var(--accent);border-radius:6px;background:linear-gradient(100deg,var(--accent-soft),transparent)}.frame-label{display:flex;gap:12px;align-items:baseline;margin-bottom:10px;font-size:13px}.frame-label b{color:var(--accent)}.frame-label span{color:var(--muted);font-size:12px}.core-grid{display:grid;grid-template-columns:1fr 30px 1fr;align-items:center;gap:12px}.core-grid .plus{text-align:center;font:24px var(--mono);color:var(--accent)}.core-card{display:block;width:100%;text-align:left;border-color:var(--border);padding:12px 15px;border-radius:4px}.core-card strong{font-size:16px}.core-card small{display:block;font-size:12px;margin-top:3px}.infra-frame{position:relative;margin-top:20px;padding:0 0 4px}.infra-heading{display:flex;align-items:center;gap:10px;margin-bottom:18px}.infra-heading b{font-size:14px;color:var(--green)}.infra-heading span{color:var(--muted);font-size:12px}.infra-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 13px;position:relative}.infra-grid:before{content:"";position:absolute;top:-10px;left:12%;right:12%;height:1px;background:var(--border)}.domain-card{position:relative;border:1px solid var(--border);border-top:3px solid var(--green);border-radius:4px;padding:12px 13px;background:var(--paper)}.domain-card:nth-child(-n+4):before{content:"";position:absolute;top:-12px;left:50%;height:9px;width:1px;background:var(--border)}.domain-card:nth-child(2n){border-top-color:var(--accent)}.domain-card:nth-child(3n){border-top-color:var(--gold)}.domain-card:nth-child(4n){border-top-color:var(--rose)}.domain-title{border:0;background:none;border-radius:0;padding:0;text-align:left;width:100%;display:flex;gap:8px;align-items:baseline}.domain-title .code{font:11px var(--mono);color:var(--muted)}.domain-title strong{font-size:16px}.domain-title .chevron{margin-left:auto;color:var(--accent)}.domain-card .question{color:var(--muted);font-size:11px;line-height:1.55;margin:4px 0 9px}.branch-list{display:grid;gap:3px;border-left:1px solid var(--border);margin:0 0 0 4px;padding-left:11px}.branch-list button{position:relative;text-align:left;border:0;background:none;font-size:12px;padding:2px 0;display:flex;align-items:center;justify-content:space-between;line-height:1.5;min-height:24px}.branch-list button:before{content:"";position:absolute;left:-12px;top:14px;width:7px;height:1px;background:var(--border)}.branch-list button span:last-child{font:10px var(--mono);color:var(--muted)}.map-footer{margin-top:13px;display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted)}.supply-strip{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:14px;margin-top:14px;border-top:1px dashed var(--border)}.supply-strip b{font-size:12px;margin-right:5px}.supply-strip button{padding:4px 8px;font-size:11px}.scope-note{font-size:12px;color:var(--muted);margin-top:17px}
+.cross-section{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-top:22px}.annotation{border:1px solid var(--border);padding:20px;background:var(--paper)}.annotation h3{margin-bottom:9px}.annotation p{font-size:13px;color:var(--muted)}.location-chain{margin-top:13px;display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:12px}.location-chain button{font-size:12px}.location-chain .connector{color:var(--gold)}.small-callout{font-size:12px;margin-top:13px;color:var(--muted)}
+.catalog-controls{display:flex;gap:10px;flex-wrap:wrap;padding:13px;background:var(--paper);border:1px solid var(--border);margin-bottom:16px}.catalog-controls input{flex:1;min-width:180px}.catalog-controls input,.catalog-controls select{border:1px solid var(--border);background:var(--bg);padding:9px 11px;border-radius:4px;color:var(--text);font-size:13px}.catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.component-card{display:flex;flex-direction:column;gap:7px;text-align:left;padding:15px;background:var(--paper);border:1px solid var(--border);border-radius:5px}.component-card .path{font-size:10px;color:var(--muted)}.component-card strong{font-size:14px;line-height:1.5}.component-card p{font-size:12px;color:var(--muted)}.component-card .bottom{margin-top:auto;padding-top:5px;display:flex;justify-content:space-between;font-size:11px;color:var(--accent)}.result-count{font:12px var(--mono);color:var(--muted);margin-bottom:12px}
+.matrix-wrap{overflow:auto;border:1px solid var(--border);background:var(--paper)}table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:11px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}th{background:var(--soft);font-weight:500;font-size:11px;color:var(--muted);white-space:nowrap}td:first-child{min-width:220px}td:first-child button{border:0;padding:0;background:none;text-align:left;font-size:13px;font-weight:600;color:var(--accent)}.matrix-cell{text-align:center;width:52px}.matrix-cell button{padding:4px 6px;min-width:34px;min-height:28px;border:0;color:var(--green);background:var(--soft);font-size:11px;white-space:nowrap}.empty-mark{color:var(--border)}.matrix-foot{font-size:12px;color:var(--muted);padding:13px;background:var(--paper);border:1px solid var(--border);border-top:0}.cloud-shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:19px}.cloud-shapes article{background:var(--paper);border:1px solid var(--border);padding:17px}.cloud-shapes h3{font-size:16px;margin:7px 0}.cloud-shapes p{font-size:12px;color:var(--muted)}
+.boundary-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.boundary-card{background:var(--paper);border:1px solid var(--border);padding:18px}.boundary-card p{font-size:13px;color:var(--muted);margin-top:7px}.boundary-card button{font-size:12px;margin-top:10px}.source-list{display:grid;gap:8px;margin-top:20px}.source-row{padding:12px 14px;border:1px solid var(--border);background:var(--paper);display:grid;grid-template-columns:50px 1fr auto;gap:12px;align-items:center;text-align:left}.source-row small{font:11px var(--mono)}.source-row strong{font-size:13px;font-weight:500}.source-row span:last-child{font-size:11px;color:var(--muted)}
+dialog{padding:0;border:0;border-left:1px solid var(--border);margin:0 0 0 auto;inset:0;width:min(620px,100%);max-width:100%;height:100dvh;max-height:100dvh;color:var(--text);background:var(--paper);box-shadow:-16px 0 70px #13252b2e;overflow:hidden}dialog::backdrop{background:#15262e30}dialog[open]{display:flex;flex-direction:column;animation:drawer-in .18s ease}@keyframes drawer-in{from{transform:translateX(18px);opacity:.6}to{transform:translateX(0);opacity:1}}.drawer-head{padding:14px 21px 11px;border-bottom:1px solid var(--border);background:var(--paper);flex-shrink:0}.drawer-controls{display:flex;align-items:center;gap:8px;min-height:38px}.drawer-controls button{font-size:12px;padding:7px 10px}.drawer-controls .close{margin-left:auto;width:36px;height:36px;font-size:19px;line-height:1}.crumb{font-size:11px;color:var(--muted);display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:9px}.crumb button{border:0;background:transparent;color:var(--accent);padding:2px;font-size:11px}.drawer-body{padding:21px 24px 35px;overflow-y:auto;overscroll-behavior:contain;flex:1}.drawer-body h2{font-size:26px;margin:8px 0 10px}.drawer-body h3{font-size:17px;margin:22px 0 8px}.drawer-body h4{font-size:14px;margin-bottom:6px}.drawer-body p{font-size:14px;color:var(--muted)}.drawer-body .lead{font-size:16px;color:var(--text);line-height:1.75}.drawer-body .section-title{color:var(--accent);font:11px var(--mono);letter-spacing:.07em;margin:24px 0 8px}.drawer-footer{padding:11px 21px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;color:var(--muted);background:var(--paper)}.drawer-footer button{font-size:12px;padding:6px 9px}.tree-root{padding:13px 15px;border:1px solid var(--accent);background:var(--accent-soft);border-radius:4px;margin:17px 0 0;font-weight:600;font-size:14px}.tree-children{border-left:1px solid var(--border);margin-left:18px;padding:12px 0 0 19px;display:grid;gap:9px}.tree-item{position:relative;padding:13px;border:1px solid var(--border);border-radius:4px;background:var(--paper);text-align:left}.tree-item:before{content:"";position:absolute;left:-20px;width:18px;top:24px;border-top:1px solid var(--border)}.tree-item strong{font-size:14px;display:block}.tree-item small{font-size:11px;display:block;margin-top:3px}.tree-item .count{float:right;font:11px var(--mono);color:var(--accent)}.relations{display:grid;gap:7px}.relation{display:grid;grid-template-columns:1fr 22px 1.1fr;align-items:center;gap:5px}.relation>span{font-size:12px;color:var(--muted)}.relation button{font-size:12px;text-align:left;padding:7px 9px}.detail-block{padding:15px 16px;background:var(--soft);border-radius:5px;margin:14px 0}.detail-block p{font-size:14px;color:var(--text)}.evidence-block{padding:12px 0;border-bottom:1px solid var(--border)}.evidence-block:last-child{border:0}.evidence-block .source-action{border:0;background:none;padding:0;color:var(--accent);text-align:left;font-size:12px}.evidence-block p{font-size:12px;margin-top:5px}.evidence-block a{display:inline-block;margin-top:4px;font-size:11px}.mini-diagram{margin:18px 0;background:var(--soft);padding:15px;border-radius:5px;font-size:12px}.mini-diagram .line{display:flex;gap:8px;align-items:center;margin:7px 0}.mini-diagram b{padding:5px 8px;border:1px solid var(--border);background:var(--paper);font-weight:500}.mini-diagram i{font-style:normal;color:var(--gold);font-size:11px}.search-field{width:100%;padding:11px 12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:5px;margin:10px 0 13px}.search-results{display:grid;gap:8px}.search-results button{text-align:left;padding:11px 12px}.search-results strong{display:block;font-size:14px}.search-results small{display:block;font-size:11px;margin-top:3px}.foot{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:24px}.foot button{background:none;border:0;padding:0;font-size:11px;text-decoration:underline;color:var(--accent)}
+.orientation{display:flex;align-items:center;justify-content:center;gap:13px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:12px;background:var(--soft);border-radius:4px}.orientation i{font-style:normal;font-size:11px}.orientation b{color:var(--accent)}.orientation button{font-size:11px;padding:4px 8px}.pyramid-root{max-width:490px;margin:18px auto 0;padding:12px 20px;border:1px solid var(--accent);background:var(--accent-soft);text-align:center;border-radius:5px}.pyramid-root h3{font-size:23px;margin:2px 0}.pyramid-root p{font-size:12px;color:var(--muted)}.pyramid-trunk{height:22px;width:1px;background:var(--border);margin:auto}.direction-grid{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding-top:14px}.direction-grid:before{content:"";position:absolute;left:12.5%;right:12.5%;top:0;height:1px;background:var(--border)}.direction-card{position:relative}.direction-card:before{content:"";width:1px;height:14px;background:var(--border);position:absolute;left:50%;top:-14px}.direction-title{width:100%;padding:12px;text-align:left;background:var(--soft);border:1px solid var(--border);border-top:3px solid var(--accent)}.direction-card:nth-child(2) .direction-title{border-top-color:var(--green)}.direction-card:nth-child(3) .direction-title{border-top-color:var(--gold)}.direction-card:nth-child(4) .direction-title{border-top-color:var(--rose)}.direction-title strong{display:block;font-size:18px;margin:3px 0}.direction-title strong span{float:right;font-size:14px;color:var(--muted)}.direction-title small{display:block;font-size:11px}.domain-branches{padding:10px 0 0 10px;margin-left:9px;border-left:1px solid var(--border);display:grid;gap:8px}.domain-leaf{position:relative;text-align:left;padding:9px 12px;width:100%;background:var(--paper);border:1px solid var(--border);border-radius:4px}.domain-leaf:before{content:"";position:absolute;left:-12px;width:11px;border-top:1px solid var(--border);top:37px}.domain-leaf strong{display:block;font-size:15px}.domain-leaf small{display:block;font-size:11px;margin-top:2px}.leaf-level{font-size:10px;color:var(--muted)}.branch-count{display:block;font-size:10px;color:var(--accent);margin-top:4px}.domain-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.directory-title{display:block;border:0;background:none;padding:5px 0 8px;font-size:18px;font-weight:600;color:var(--text);text-align:left}.optional-catalog{margin-top:28px;background:var(--paper);border:1px solid var(--border);padding:17px}.optional-catalog>summary{cursor:pointer;font-size:15px;color:var(--accent);font-weight:600}.optional-catalog[open] .catalog-controls{margin-top:13px}
+@media(max-width:1100px){.direction-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.direction-grid:before,.direction-card:before,.pyramid-trunk{display:none}}
+@media(max-width:650px){.direction-grid{grid-template-columns:1fr;gap:16px}.domain-directory{grid-template-columns:1fr}.pyramid-root{padding:11px}.orientation{justify-content:flex-start;gap:7px}.direction-title{padding:11px}.direction-title strong{font-size:17px}.domain-leaf{padding:10px}.optional-catalog{padding:12px}}
+@media(min-width:1550px){.domain-card{padding:15px}.branch-list button{min-height:26px}}
+@media(max-width:1100px){.brand{display:none}.infra-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.infra-grid:before,.domain-card:before{display:none}.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-band{grid-template-columns:140px 1fr}.app-band button{grid-column:1/-1;justify-self:start}.hero{grid-template-columns:1fr}.stamp{text-align:left;display:none}}
+@media(max-width:650px){.top-inner{padding:9px 12px;gap:8px;flex-wrap:wrap}.nav{order:2;flex-basis:100%;overflow:auto;gap:3px}.actions{margin-left:auto}.nav button{font-size:12px;padding:6px 10px}.wrap{padding:19px 13px 40px}.hero{margin-bottom:18px}.hero p{font-size:13px}.atlas{padding:12px}.atlas-label{display:block}.atlas-label p{margin-top:5px}.app-band{grid-template-columns:1fr;padding:10px}.core-frame{padding:10px}.core-grid{grid-template-columns:1fr;gap:6px}.core-grid .plus{line-height:1}.core-card{padding:10px}.frame-label,.infra-heading{display:block}.frame-label span,.infra-heading span{display:block;margin-top:4px}.infra-grid{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}.domain-card{padding:10px 8px}.domain-title strong{font-size:14px}.domain-title .code{display:none}.domain-card .question{font-size:10px}.branch-list{padding-left:7px;margin-left:2px}.branch-list button{font-size:11px;min-height:31px}.branch-list button:before{left:-8px;width:5px}.branch-list button span:last-child{display:none}.map-footer{display:block}.cross-section,.boundary-grid,.cloud-shapes{grid-template-columns:1fr}.catalog-grid{grid-template-columns:1fr}.catalog-controls input,.catalog-controls select{width:100%;flex-basis:100%}.source-row{grid-template-columns:42px 1fr}.source-row span:last-child{grid-column:2}.view-heading{align-items:start;display:block}.drawer-head{padding:12px 16px}.drawer-body{padding:17px 18px 25px}.drawer-body h2{font-size:24px}.drawer-footer{padding:10px 15px}.drawer-controls button{min-height:38px}.matrix-wrap table{min-width:900px}.note{font-size:12px}.annotation{padding:16px}.scope-note{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.top,.actions,.foot,dialog{display:none!important}.wrap{max-width:none;padding:0}.view{display:block!important;break-after:page}.domain-card{break-inside:avoid}.catalog-grid{display:block}.component-card{margin:8px 0}.atlas{box-shadow:none}.stamp{display:block}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner"><div class="brand">AGENT / INFRA ATLAS</div><nav class="nav" role="tablist" aria-label="报告视图"><button role="tab" aria-selected="true" aria-controls="view-map" id="tab-map" data-tab="map">总览金字塔</button><button role="tab" aria-selected="false" aria-controls="view-catalog" id="tab-catalog" data-tab="catalog">分支目录</button><button role="tab" aria-selected="false" aria-controls="view-cloud" id="tab-cloud" data-tab="cloud">云端如何封装</button><button role="tab" aria-selected="false" aria-controls="view-reading" id="tab-reading" data-tab="reading">边界与来源</button></nav><div class="actions"><button id="search-open" aria-haspopup="dialog">查找组件 <span class="mono">/</span></button><button id="theme" aria-label="切换深浅主题">深色</button></div></div></header>
+<main class="wrap">
+<div class="hero"><div><div class="kicker">ECOSYSTEM RESEARCH · 2026.11.10</div><h1>Agent Infra，先看全貌，再逐层展开</h1><p>从 <b>Agent ≈ Model + Harness</b> 出发，先认识基础设施的四个大方向，再看十个功能领域；了解这一层后，再决定是否继续深入。</p><div class="micro-stats" id="stats"></div></div><div class="stamp">一手文档与官方仓库<br>分类是本文的研究归纳<br>功能存在 ≠ 效果与成熟度已验证</div></div>
+
+<section class="view" id="view-map" role="tabpanel" aria-labelledby="tab-map">
+<div class="atlas"><div class="atlas-label"><h2>一张逐级展开的生态地图</h2><p>连线表示“包含哪些分支”；层级表示认识的粒度。</p></div>
+<div class="orientation"><span>应用产品</span><i>使用</i><span>Agent：Model + Harness</span><i>依托</i><b>可复用的基础能力</b><button data-open="delivery">怎样理解 Infra？</button></div>
+<div class="pyramid-root"><span class="kicker">第 1 级 · 总体</span><h3>Agent Infra</h3><p>支撑 Agent 构建、运行、交互和改进的基础设施生态</p></div>
+<div class="pyramid-trunk" aria-hidden="true"></div>
+<div class="direction-grid" id="directions"></div>
+<div class="map-footer"><span>第 4 级：每个功能领域还会分成若干子系统。点击一个领域后再展开。</span><span>弹窗内逐层返回；关闭后保留原图位置。</span></div>
+<div class="supply-strip"><b>交付方式是另一条轴</b><button data-open="delivery">社区 / 开源组件</button><button data-open="delivery">协议 / 可移植资产</button><button data-open="delivery">专项托管服务</button><button data-tab="cloud">跨域云平台 →</button></div></div>
+<div class="cross-section"><article class="annotation"><div class="kicker">定位一项技术</div><h3>“Memory 属于 Context，也属于 Infra”可以同时成立</h3><p>前者按功能分组，后者按基础设施角色分组。不要把功能、存储形式和交付方式排成互斥的层。</p><div class="location-chain"><button data-domain="context">Agent Infra</button><span class="connector">⊃</span><button data-domain="context">Context / Data</button><span class="connector">⊃</span><button data-group="context:memory">Memory</button></div><p class="small-callout">它可以用文件、SQL、向量或图实现，也可以包装成本地库或云服务。</p></article><article class="annotation"><div class="kicker">看关系，而不是产品堆叠</div><h3>一个产品跨多个领域很正常</h3><p>Harness 可以内置上下文管理；云平台可以同时卖运行服务、Memory、网关和浏览器。产品边界不决定知识分类。</p><div class="location-chain"><button data-domain="harness">框架 / Harness</button><span class="connector">连接</span><button data-domain="context">Context</button><button data-domain="tools">Tools</button><button data-domain="execution">Execution</button></div><p class="small-callout">“提供了这个组件”与“组件独有、优于其它实现”是两种证据要求。</p></article></div>
+<p class="scope-note">范围：以软件 Agent 为中心，覆盖模型服务到运行、交互、评测及开发时改进。GPU/芯片、基础模型预训练、机器人控制与行业专用业务系统只标出相邻边界；这是一份代表性全景采样，不是全市场穷举清单。</p>
+</section>
+
+<section class="view" id="view-catalog" role="tabpanel" aria-labelledby="tab-catalog" hidden><div class="view-heading"><div><h2>从功能领域往下看</h2><p>每个领域先展示分支；细节和项目实现都可在同一个弹窗里继续展开。</p></div></div><div class="domain-directory" id="domain-directory"></div>
+<details class="optional-catalog"><summary>可选：查看具体组件索引</summary><p class="small-callout">这是补充资料。理解上层分类不需要先读完这些条目。</p><div class="catalog-controls"><input id="catalog-query" type="search" placeholder="搜组件或项目，例如 snapshot、rerank、gateway" aria-label="搜索组件索引"><select id="domain-filter" aria-label="功能域筛选"><option value="">全部功能域</option></select><select id="kind-filter" aria-label="交付形态筛选"><option value="">全部交付形态</option></select></div><div class="result-count" id="catalog-count" aria-live="polite"></div><div class="catalog-grid" id="catalog-grid"></div></details></section>
+
+<section class="view" id="view-cloud" role="tabpanel" aria-labelledby="tab-cloud" hidden><div class="view-heading"><div><h2>云端平台如何封装这些能力</h2><p>按官方文档标出代表能力的封装方式，区分自带代码、平台托管、配套服务和接口接入。</p></div></div><div class="cloud-shapes"><article><div class="kicker">形态 A</div><h3>你写 loop，云端负责运行</h3><p>平台接收代码或容器，负责运行、扩缩容和会话设施。应用的决策逻辑由你提供。</p></article><article><div class="kicker">形态 B</div><h3>平台维护 Harness</h3><p>你提供模型、指令和工具配置；平台连循环、压缩与恢复等一起封装。</p></article><article><div class="kicker">形态 C</div><h3>只提供一个专项能力</h3><p>Sandbox、Memory、Browser、网关、评测服务可以被任意框架调用，不等于完整 Agent。</p></article></div><div class="matrix-wrap"><table id="cloud-table"></table></div><div class="matrix-foot"><b>自带 / 另接</b>：调用方维护代码或接入；<b>托管 / 内置 / 配置</b>：平台提供运行或能力；<b>配套</b>：组合服务；其余文字标明具体范围。<b>—</b>：本轮未标注，不代表不支持。这里只对照文档中的封装关系，不统计覆盖率。</div><div class="note">功能可以组合，但不能把 <strong>自托管 Sandbox</strong> 等同于整个 Harness 本地运行，也不能把某个模块的 GA / Beta 状态推广到整个套件。点击平台名可在弹窗中看核查依据。</div></section>
+
+<section class="view" id="view-reading" role="tabpanel" aria-labelledby="tab-reading" hidden><div class="view-heading"><div><h2>怎样读这张生态图</h2><p>先建立功能位置，再对照产品与实现；避免把“层”“类型”“供应商”混成一个维度。</p></div></div><div class="boundary-grid">
+<article class="boundary-card"><h3>01 · 分类边界是分析工具</h3><p>Model + Harness 是本报告的理解入口，不宣称是唯一行业定义。Harness 常常内置 Context、工具和状态；图中分开是为看清职责。</p><button data-domain="harness">展开 Harness 分支</button></article>
+<article class="boundary-card"><h3>02 · 文件、记忆、缓存、检查点</h3><p>文件是载体，Memory 是跨任务信息策略，KV cache 复用计算，checkpoint 保存执行状态。四者能协作，不能互相替代。</p><button data-open="distinctions">用关系图区分</button></article>
+<article class="boundary-card"><h3>03 · 协议不是框架</h3><p>MCP 连接工具与资源；A2A 连接独立 Agent；AG-UI 连接前端事件；ACP 连接编辑器与 Agent。相邻协议可以共存。</p><button data-domain="tools">看协议、目录与连接器</button></article>
+<article class="boundary-card"><h3>04 · Snapshot 不是一种东西</h3><p>镜像模板、文件快照、进程/内存快照、挂载卷、会话记录各自保存不同状态。不能用“支持快照”推断完整恢复。</p><button data-group="execution:sandbox">看专项执行服务</button></article>
+<article class="boundary-card"><h3>05 · 有实现，不等于已证明好用</h3><p>本轮验证“官方公开了什么能力与边界”。没有做部署复现、受控效果对比、市场份额统计或性能榜单。</p><button data-domain="quality">看证据如何产生</button></article>
+<article class="boundary-card"><h3>06 · 版本变化会改变位置判断</h3><p>已重新核查 MCP 当前规范、Letta 当前 MemFS 与 V1、Mem0 OSS/Platform、Zep/Graphiti，以及云端托管边界。旧研究页不作为当前事实直接复用。</p><button data-open="versions">查看本轮版本纠正</button></article></div>
+<div class="note"><strong>证据标签：</strong>组件页的来源用于确认公开能力；“归属哪个领域”“应与什么区分”是本文对多个资料的工程归纳。示例用于解释职责，不是本次实测结果。文档为滚动页面，核查日期为 2026-11-10。</div><div class="view-heading" style="margin-top:28px"><h2>来源目录</h2><span class="result-count" id="source-count"></span></div><div class="source-list" id="sources"></div></section>
+<footer class="foot"><span>本地单文件 · 无运行依赖 · 资料核查 2026-11-10</span><button data-open="method">研究方法 / 范围</button><span>正文、图表和数据都在当前 HTML 中；外部来源会另开标签页。</span></footer>
+</main>
+
+<dialog id="drawer" aria-labelledby="drawer-title"><header class="drawer-head"><div class="drawer-controls"><button id="drawer-back">← 返回上级</button><span class="kicker" id="drawer-type">生态分支</span><button class="close" id="drawer-close" aria-label="关闭详情">×</button></div><nav class="crumb" id="crumb" aria-label="详情路径"></nav></header><div class="drawer-body" id="drawer-body"></div><footer class="drawer-footer"><span id="drawer-note">关闭后回到原图和原位置</span><div><button id="prev-node" aria-label="查看上一项">← 上一项</button> <button id="next-node" aria-label="查看下一项">下一项 →</button></div></footer></dialog>
+<noscript><p>请启用 JavaScript 阅读交互式地图；可在同目录 atlas-data.json 查看完整研究数据。</p></noscript>
+<script id="atlas-data" type="application/json">{
+  "date": "2026-11-10",
+  "sources": [
+    {
+      "id": "rt01",
+      "title": "vLLM — Automatic Prefix Caching",
+      "url": "https://docs.vllm.ai/en/stable/features/automatic_prefix_caching/",
+      "checked": "2026-11-10",
+      "claim": "共享输入前缀可复用 KV cache，减少重复 prefill；这是推理缓存，不是语义记忆。"
+    },
+    {
+      "id": "rt02",
+      "title": "SGLang — Serving framework",
+      "url": "https://docs.sglang.io/",
+      "checked": "2026-11-10",
+      "claim": "支持大语言/多模态模型推理服务、RadixAttention、prefix caching 和多GPU并行。"
+    },
+    {
+      "id": "rt03",
+      "title": "vLLM — Structured Outputs",
+      "url": "https://docs.vllm.ai/en/stable/features/structured_outputs/",
+      "checked": "2026-11-10",
+      "claim": "提供 JSON schema、regex、choice、grammar 等结构化生成约束，后端包括 XGrammar 与 Guidance。"
+    },
+    {
+      "id": "rt04",
+      "title": "Harbor — Official documentation",
+      "url": "https://docs.harborframework.com/",
+      "checked": "2026-11-10",
+      "claim": "组合 agent、model、task、sandbox 执行评测，任务包含 verifier 和 artifacts。"
+    },
+    {
+      "id": "rt05",
+      "title": "DSPy — Official repository",
+      "url": "https://github.com/stanfordnlp/dspy",
+      "checked": "2026-11-10",
+      "claim": "模块化 LM 程序以及 prompts/weights 优化；官方列出 GEPA 等优化研究。"
+    },
+    {
+      "id": "rt06",
+      "title": "verl — Official repository",
+      "url": "https://github.com/verl-project/verl",
+      "checked": "2026-11-10",
+      "claim": "RL post-training 框架，连接生成/rollout、训练及推理引擎；不等于应用侧长期记忆。"
+    },
+    {
+      "id": "rt07",
+      "title": "LiveKit Agents — Introduction",
+      "url": "https://docs.livekit.io/agents/",
+      "checked": "2026-11-10",
+      "claim": "实时音视频 Agent 框架：STT/LLM/TTS、turn detection、interruptions、WebRTC、agent dispatch；可自建或用云。"
+    },
+    {
+      "id": "rt08",
+      "title": "Deep Agents — Filesystem backends",
+      "url": "https://docs.langchain.com/oss/python/deepagents/backends",
+      "checked": "2026-11-10",
+      "claim": "文件工具经可插拔 backend 实现；thread state、本地FS、跨thread store、sandbox 是不同后端。"
+    },
+    {
+      "id": "rt09",
+      "title": "AgentFS — Official repository",
+      "url": "https://github.com/tursodatabase/agentfs",
+      "checked": "2026-11-10",
+      "claim": "SQLite-based agent filesystem，保存文件/状态/工具调用；SDK及挂载接口；README明确 BETA。"
+    },
+    {
+      "id": "ex01",
+      "title": "OpenAI Agents SDK",
+      "url": "https://developers.openai.com/api/docs/guides/agents/sdk",
+      "checked": "2026-11-10",
+      "claim": "SDK 在应用进程内运行 agent loop；应用仍负责部署、工具实现、状态存储和批准。与 OpenAI 托管 Agents API 是两个执行选项。"
+    },
+    {
+      "id": "ex02",
+      "title": "Claude Agent SDK overview",
+      "url": "https://code.claude.com/docs/en/agent-sdk/overview",
+      "checked": "2026-11-10",
+      "claim": "Python/TypeScript 库封装 Claude Code binary，提供内建工具、agent loop、上下文、权限、session、hooks；开发者运营所在进程。"
+    },
+    {
+      "id": "ex03",
+      "title": "LangGraph overview",
+      "url": "https://docs.langchain.com/oss/python/langgraph/overview",
+      "checked": "2026-11-10",
+      "claim": "LangGraph 是 state/nodes/edges 的编排 runtime；支持 persistence、interrupt、streaming。Deep Agents 是其上的 planning/subagents/filesystem/context harness。"
+    },
+    {
+      "id": "ex04",
+      "title": "Temporal Task Queues",
+      "url": "https://docs.temporal.io/task-queue",
+      "checked": "2026-11-10",
+      "claim": "Worker 通过轮询 Task Queue 领取任务；Workflow/Activity task 持久化，支持负载分派、路由和 Activity dispatch 限速；Nexus/Query task 不持久化。"
+    },
+    {
+      "id": "ex05",
+      "title": "ADK Artifacts",
+      "url": "https://adk.dev/artifacts/",
+      "checked": "2026-11-10",
+      "claim": "ArtifactService 提供按名称、版本和 session/user scope 保存读取文件；GcsArtifactService 将不同版本持久化为 GCS 对象。"
+    },
+    {
+      "id": "ex06",
+      "title": "Docker Engine security",
+      "url": "https://docs.docker.com/engine/security/",
+      "checked": "2026-11-10",
+      "claim": "namespaces 提供进程/网络等隔离，cgroups 做资源计量与限制；Docker daemon 和 host mount 是额外攻击面。"
+    },
+    {
+      "id": "ex07",
+      "title": "What is gVisor?",
+      "url": "https://gvisor.dev/docs/",
+      "checked": "2026-11-10",
+      "claim": "用户态 application kernel 实现 Linux-like interface，OCI runtime runsc 可接 Docker/Kubernetes；不等于普通 syscall filter 或完整传统 VM。"
+    },
+    {
+      "id": "ex08",
+      "title": "Firecracker",
+      "url": "https://firecracker-microvm.github.io/",
+      "checked": "2026-11-10",
+      "claim": "开源 VMM 使用 KVM 创建 microVM；提供 API、网络/磁盘 rate limits、jailer。开源 Firecracker 与托管 Lambda MicroVMs 是不同交付物。"
+    },
+    {
+      "id": "ex09",
+      "title": "Playwright Isolation",
+      "url": "https://playwright.dev/docs/browser-contexts",
+      "checked": "2026-11-10",
+      "claim": "BrowserContext 是 incognito-like 的浏览会话，分开 cookies/local storage/session storage，多个 context 可共用一个 browser。"
+    },
+    {
+      "id": "ex10",
+      "title": "Claude Computer use tool",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool",
+      "checked": "2026-11-10",
+      "claim": "Computer use client toolset 生成截图/鼠标/键盘动作，由开发者提供环境并执行；当前页面明确 Managed Agents 不支持此 toolset。"
+    },
+    {
+      "id": "ex11",
+      "title": "Cloudflare Agents capabilities",
+      "url": "https://developers.cloudflare.com/agents/runtime/capabilities/",
+      "checked": "2026-11-10",
+      "claim": "Agent 类是 Durable Object + Lifecycle + capabilities 的 preset；Scheduler/State/WebSockets/MCPClientManager 标 stable，Queue/Tasks/Browser 等标 experimental。"
+    },
+    {
+      "id": "ex12",
+      "title": "AgentCore harness vs. Runtime",
+      "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-vs-runtime.html",
+      "checked": "2026-11-10",
+      "claim": "Runtime 托管自带代码；Harness 提供 Strands 驱动的 loop。Memory、Gateway、Browser、Code Interpreter、Identity、Observability 在 Harness 与 Runtime 中分别通过配置或用户代码接入；两者支持会话文件与挂载。"
+    },
+    {
+      "id": "ex13",
+      "title": "Google Cloud Scale your agents",
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale",
+      "checked": "2026-11-10",
+      "claim": "当前 Agent Platform 中，Agent Runtime 与 Sessions、Memory Bank、Code Execution/Computer Use、Evaluation、Trace/Logging/Monitoring 等服务组合，并提供 Agent Identity/Gateway 与框架接入说明。"
+    },
+    {
+      "id": "ex14",
+      "title": "Agents in Microsoft Foundry",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/overview",
+      "checked": "2026-11-10",
+      "claim": "Foundry Agent Service 区分 prompt、voice-based prompt、hosted agent；同页列出 Runtime、Toolboxes、Models、Observability/Evaluation、Identity/Security、Publishing。托管类型决定应用与平台责任。"
+    },
+    {
+      "id": "ex15",
+      "title": "OpenAI Agents API",
+      "url": "https://developers.openai.com/api/docs/guides/agents-api/overview",
+      "checked": "2026-11-10",
+      "claim": "托管 Codex harness 管理 sessions/orchestration/compaction/recovery；环境可选 OpenAI hosted/self-hosted。当前仅美国 data residency，不支持 ZDR，自托管 sandbox 不改变此边界。"
+    },
+    {
+      "id": "ex16",
+      "title": "Claude Managed Agents overview",
+      "url": "https://platform.claude.com/docs/en/managed-agents/overview",
+      "checked": "2026-11-10",
+      "claim": "托管 harness 的 Agent/Environment/Session/Events 模型；当前 beta header managed-agents-2026-04-01，支持云或自托管 sandbox，保留事件/文件状态，不支持 ZDR/HIPAA。"
+    },
+    {
+      "id": "ex17",
+      "title": "Amazon Bedrock AgentCore Browser",
+      "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-tool.html",
+      "checked": "2026-11-10",
+      "claim": "托管容器化 browser sessions 提供 automation endpoint、Live View、录制/回放；Playwright 等驱动可连接，session 结束清除临时状态。"
+    },
+    {
+      "id": "ex18",
+      "title": "AgentCore release notes",
+      "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/release-notes.html",
+      "checked": "2026-11-10",
+      "claim": "记录 AgentCore Harness 已 Generally Available；还记录 session storage、交互 shell、BYO EFS/S3 Files 与 Step Functions 集成等发布事项。GA 标签不证明可靠性。"
+    },
+    {
+      "id": "ex19",
+      "title": "E2B Sandbox persistence",
+      "url": "https://docs.e2b.dev/sandbox/persistence",
+      "checked": "2026-11-10",
+      "claim": "Pause 默认保存内存与文件系统；filesystem-only 模式恢复时重启。paused retention、连续运行时限和 timeout 是不同约束；外部网络客户端需要重连。"
+    },
+    {
+      "id": "ex20",
+      "title": "Daytona Persistence",
+      "url": "https://www.daytona.io/docs/en/persistence/",
+      "checked": "2026-11-10",
+      "claim": "区分文件系统、内存和外部存储；container stop/start 保留文件但不支持 pause/resume；VM 可热快照/暂停恢复；snapshot/volume 独立于 sandbox 生命周期。"
+    },
+    {
+      "id": "ex21",
+      "title": "Modal Sandbox Snapshots",
+      "url": "https://modal.com/docs/guide/sandbox-snapshots",
+      "checked": "2026-11-10",
+      "claim": "filesystem、directory、memory 是三种 snapshot；前两者为 Image，默认 30 日可调整；memory snapshot 标 Alpha，7 日且有网络/进程/实例约束；root filesystem snapshot 不包含 mounted volumes。"
+    },
+    {
+      "id": "ex22",
+      "title": "Modal Sandbox Filesystem Access",
+      "url": "https://modal.com/docs/guide/sandbox-files",
+      "checked": "2026-11-10",
+      "claim": "Filesystem API 做显式上传、下载和读写；Volumes 与 CloudBucketMounts 的持久化/同步语义另行定义，不等同 snapshot。"
+    },
+    {
+      "id": "ex23",
+      "title": "Modal Sandboxes",
+      "url": "https://modal.com/docs/guide/sandboxes",
+      "checked": "2026-11-10",
+      "claim": "Sandbox 从 Image 创建，默认最大运行 5 分钟，可配置 timeout 到 24 小时；idle timeout 与 snapshot retention 分开。"
+    },
+    {
+      "id": "cx01",
+      "title": "LlamaIndex — Ingestion Pipeline",
+      "url": "https://developers.llamaindex.ai/python/framework/module_guides/loading/ingestion_pipeline/",
+      "checked": "2026-11-10",
+      "claim": "输入经 transformations 变为 nodes；示例组合 SentenceSplitter、TitleExtractor、embedding；可写向量库、缓存转换并按文档 ID/hash 管理重复。"
+    },
+    {
+      "id": "cx02",
+      "title": "Unstructured — Partitioning",
+      "url": "https://docs.unstructured.io/open-source/core-functionality/partitioning",
+      "checked": "2026-11-10",
+      "claim": "分区把原始文档解析为标题、正文、列表等元素；PDF/图像支持布局、OCR 与表格相关策略。"
+    },
+    {
+      "id": "cx03",
+      "title": "Weaviate — Query and search",
+      "url": "https://docs.weaviate.io/weaviate/search",
+      "checked": "2026-11-10",
+      "claim": "区分 keyword、vector、hybrid、boost、rerank、filters；后两种重排不能补回首阶段漏召回的对象。"
+    },
+    {
+      "id": "cx04",
+      "title": "Graphiti — Overview and Graphiti vs Zep",
+      "url": "https://help.getzep.com/graphiti/getting-started/overview",
+      "checked": "2026-11-10",
+      "claim": "Graphiti 是开源 temporal knowledge graph framework，支持 episodes、实体关系、双时态/事实失效及混合检索；Zep 在其上提供管理式 ingestion/retrieval/governance。"
+    },
+    {
+      "id": "cx05",
+      "title": "Zep — v4 Overview",
+      "url": "https://help.getzep.com/overview",
+      "checked": "2026-11-10",
+      "claim": "当前默认文档为 v4；产品定位 unified enterprise context layer，Context Lake 在 Konig 上管理 temporal Context Graphs；非等同开源 Graphiti。"
+    },
+    {
+      "id": "cx06",
+      "title": "Anthropic — Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+      "checked": "2026-11-10",
+      "claim": "上下文管理涵盖指令、工具、外部数据、历史；介绍按需检索、压缩、结构化笔记及多 agent 的 context 分工。"
+    },
+    {
+      "id": "cx07",
+      "title": "Claude Platform — Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+      "checked": "2026-11-10",
+      "claim": "缓存相同 prompt prefix 的计算，支持自动缓存/显式断点及 5 分钟或 1 小时 TTL；属于推理成本/延迟优化。"
+    },
+    {
+      "id": "cx08",
+      "title": "Letta — MemFS",
+      "url": "https://docs.letta.com/concepts/memfs",
+      "checked": "2026-11-10",
+      "claim": "当前 MemFS 是 agent 自有 git memory repository 的本地 checkout；根层常驻，带索引的目录按需加载；默认没有向量索引；commit/push 与本地未提交编辑分开。"
+    },
+    {
+      "id": "cx09",
+      "title": "Letta — V1 SDK legacy memory blocks",
+      "url": "https://docs.letta.com/v1-sdk/memory/memory-blocks",
+      "checked": "2026-11-10",
+      "claim": "导航明确把 memory blocks 放在 V1 SDK (legacy)；blocks 是持续进入上下文的结构化记忆抽象，不能当作当前主产品的完整架构。"
+    },
+    {
+      "id": "cx10",
+      "title": "Mem0 — How it works",
+      "url": "https://github.com/mem0ai/mem0/blob/main/docs/core-concepts/how-it-works.mdx",
+      "checked": "2026-11-10",
+      "claim": "add 抽取可复用事实，search 后由应用选择上下文；scope 使用 user/agent/run 等 filters；自动抽取为 additive；显式 update/delete；OSS 与 Platform 图能力不同。"
+    },
+    {
+      "id": "cx11",
+      "title": "Mem0 — OSS v2 to v3 migration",
+      "url": "https://github.com/mem0ai/mem0/blob/main/docs/migration/oss-v2-to-v3.mdx",
+      "checked": "2026-11-10",
+      "claim": "当前 main 迁移文档写明 OSS 新算法单次 ADD-only 抽取、semantic/BM25/entity 混合检索；外部 graph_store 移除，Graph Memory 在 Platform。未把 main 文档当安装版本。"
+    },
+    {
+      "id": "cx12",
+      "title": "Anthropic — The components of agent memory",
+      "url": "https://www.anthropic.com/research/components-of-agent-memory",
+      "checked": "2026-11-10",
+      "claim": "2026-11-06 官方研究把 transcripts、notes、representations、injected context 分层；dreaming 做离线整理；指出错误提升与共享写覆盖风险。"
+    },
+    {
+      "id": "cx13",
+      "title": "LangGraph — Persistence",
+      "url": "https://docs.langchain.com/oss/python/langgraph/persistence",
+      "checked": "2026-11-10",
+      "claim": "checkpointer 持久化 thread graph state；Store 持久化跨 thread 的应用数据；RAM saver 不跨进程重启持久，checkpoint 可需保留策略。"
+    },
+    {
+      "id": "cx14",
+      "title": "Agent Skills — Specification",
+      "url": "https://agentskills.io/specification",
+      "checked": "2026-11-10",
+      "claim": "Skill 是至少含 SKILL.md 的目录，可带 scripts/references/assets；metadata、instructions、resources 渐进加载；allowed-tools 仍为实验字段，支持依实现而异。"
+    },
+    {
+      "id": "cx15",
+      "title": "Langfuse — Prompt Management",
+      "url": "https://langfuse.com/docs/prompt-management/overview",
+      "checked": "2026-11-10",
+      "claim": "提示资产集中存储、版本化、检索；版本/labels 可关联 traces；SDK 侧 prompt cache 与模型 prompt-prefix cache 是不同层。"
+    },
+    {
+      "id": "cx16",
+      "title": "Weaviate — Time to live",
+      "url": "https://docs.weaviate.io/weaviate/manage-collections/time-to-live",
+      "checked": "2026-11-10",
+      "claim": "TTL 按 collection 配置，支持创建/更新/日期字段基准；后台清理过期对象，查询可先过滤过期项，删除调度须配置。"
+    },
+    {
+      "id": "cq01",
+      "title": "MCP Specification 2026-07-28",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28",
+      "checked": "2026-11-10",
+      "claim": "当前 latest 入口重定向到 2026-07-28。规范定义 tools/resources/prompts、JSON-RPC 2.0、自包含无状态请求及按请求的能力协商；Apps、Tasks 等为可选扩展。"
+    },
+    {
+      "id": "cq02",
+      "title": "The MCP Registry",
+      "url": "https://modelcontextprotocol.io/registry/about",
+      "checked": "2026-11-10",
+      "claim": "官方 Registry 是公开 MCP server 的元数据目录，提供命名空间、server.json 和发现 API；包仍由 npm/PyPI/镜像仓库等托管；页面明确标记 preview。"
+    },
+    {
+      "id": "cq03",
+      "title": "MCP Authorization 2026-07-28",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization",
+      "checked": "2026-11-10",
+      "claim": "MCP HTTP 授权基于 OAuth；server 是资源服务器，client 代表资源所有者访问；授权服务器发现使用 Protected Resource Metadata。此流程不适用于 STDIO 凭据获取。"
+    },
+    {
+      "id": "cq04",
+      "title": "A2A Protocol Specification 1.0.0",
+      "url": "https://a2a-protocol.org/latest/specification/",
+      "checked": "2026-11-10",
+      "claim": "页面标记 latest released version 1.0.0；协议覆盖独立 Agent 的发现、消息、任务、产物、流式和异步更新，不要求共享内部状态、记忆或工具。"
+    },
+    {
+      "id": "cq05",
+      "title": "Amazon Bedrock AgentCore Gateway",
+      "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html",
+      "checked": "2026-11-10",
+      "claim": "托管网关可把 OpenAPI/Smithy/Lambda 等接成 MCP 工具，提供工具语义搜索、入站及出站认证，也覆盖 passthrough 与模型路由；此处仅采纳功能描述。"
+    },
+    {
+      "id": "cq06",
+      "title": "Features of AgentCore Identity",
+      "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/key-features-and-benefits.html",
+      "checked": "2026-11-10",
+      "claim": "服务提供 Agent/workload identity 目录、token vault、API key/OAuth 凭据管理，以及 client credentials 和用户委托 authorization code 两类 OAuth 流程。"
+    },
+    {
+      "id": "cq07",
+      "title": "LiteLLM AI Gateway",
+      "url": "https://docs.litellm.ai/docs/simple_proxy",
+      "checked": "2026-11-10",
+      "claim": "自托管网关提供统一模型调用入口、负载均衡/fallback/retry、虚拟 key、模型访问限制、budget/rate limit 和消费归因，也提供 MCP/A2A 入口。"
+    },
+    {
+      "id": "cq08",
+      "title": "Open Policy Agent: Agent Tool Calling",
+      "url": "https://www.openpolicyagent.org/docs/agent-tool-calling",
+      "checked": "2026-11-10",
+      "claim": "OPA 对结构化工具调用和参数执行 Rego 策略决策；Agent harness 是执行点 PEP，OPA 是决策点 PDP；实际阻止调用由 harness 负责。"
+    },
+    {
+      "id": "cq09",
+      "title": "OpenTelemetry GenAI Semantic Conventions",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai",
+      "checked": "2026-11-10",
+      "claim": "官方 GenAI semantic conventions 已迁至独立仓库，覆盖 GenAI/MCP/provider-specific 的 spans、metrics、events，并扩展核心 OTel conventions；本次未逐字段核验稳定性等级。"
+    },
+    {
+      "id": "cq10",
+      "title": "OpenInference official repository",
+      "url": "https://github.com/Arize-ai/openinference",
+      "checked": "2026-11-10",
+      "claim": "OpenInference 提供语义约定及面向模型 SDK、Agent 框架和 MCP 的 instrumentation 包；span 可发送给 Phoenix、Arize AX 或兼容 OTel 的 collector。"
+    },
+    {
+      "id": "cq11",
+      "title": "What is Arize Phoenix?",
+      "url": "https://arize.com/docs/phoenix",
+      "checked": "2026-11-10",
+      "claim": "Phoenix 接收 OTLP traces，提供轨迹查看、span/trace 评估、人工标注、datasets/experiments、prompt versioning 和 replay；建立于 OTel/OpenInference。"
+    },
+    {
+      "id": "cq12",
+      "title": "Langfuse Overview",
+      "url": "https://langfuse.com/docs",
+      "checked": "2026-11-10",
+      "claim": "Langfuse 是可自托管的开源平台，支持 OTel 轨迹、sessions/agent graphs、成本延迟、prompt 版本、在线评估、数据集实验、人工反馈和标注队列。"
+    },
+    {
+      "id": "cq13",
+      "title": "Inspect: Tasks",
+      "url": "https://inspect.aisi.org.uk/tasks.html",
+      "checked": "2026-11-10",
+      "claim": "Inspect Task 组合 dataset、solver、scorer；可配置 sandbox、重复运行、运行限额、错误处理和 grader model，scorer 可独立替换。"
+    },
+    {
+      "id": "cq14",
+      "title": "Promptfoo LLM red teaming",
+      "url": "https://www.promptfoo.dev/docs/red-team/",
+      "checked": "2026-11-10",
+      "claim": "Promptfoo 的 red teaming 工作流生成/组织对抗输入、调用被测应用并评价响应；覆盖提示注入等攻击方法及 Agent 外部工具误用风险。"
+    },
+    {
+      "id": "cq15",
+      "title": "AG-UI Events",
+      "url": "https://docs.ag-ui.com/concepts/events",
+      "checked": "2026-11-10",
+      "claim": "AG-UI 以流式事件连接 Agent 与前端，定义 run/text/tool/state/activity/subagent 等事件；文档给出中断 outcome 与 resume 语义，并单列 draft events。"
+    },
+    {
+      "id": "cq16",
+      "title": "MCP Apps overview",
+      "url": "https://modelcontextprotocol.io/extensions/apps/overview",
+      "checked": "2026-11-10",
+      "claim": "MCP Apps 以工具中的 UI 资源引用和 ui:// HTML 资源，让 host 在受限 iframe 中呈现交互界面；支持工具结果与 UI 双向交互及 CSP/权限声明。"
+    },
+    {
+      "id": "cq17",
+      "title": "NVIDIA NeMo Guardrails Library overview",
+      "url": "https://docs.nvidia.com/nemo/guardrails/about-nemo-guardrails-library/overview",
+      "checked": "2026-11-10",
+      "claim": "开源 Python 库通过 YAML、Colang 与自定义动作实现 input/retrieval/dialog/execution/output rails，可接安全模型、PII 检测及工具输入输出检查；另有容器微服务形态。"
+    },
+    {
+      "id": "cq18",
+      "title": "LangGraph Interrupts",
+      "url": "https://docs.langchain.com/oss/python/langgraph/interrupts",
+      "checked": "2026-11-10",
+      "claim": "interrupt 与 checkpointer/thread_id 配合保存暂停状态，通过 Command(resume=...) 继续；恢复时所在节点从开头重跑，因此中断之前的副作用需正确处理。"
+    },
+    {
+      "id": "cq19",
+      "title": "Pydantic AI Overview",
+      "url": "https://pydantic.dev/docs/ai/overview/",
+      "checked": "2026-11-10",
+      "claim": "Pydantic AI 提供类型化依赖注入、工具及结构化输出，Capability 可组合指令/工具/hooks，支持模型调用、图工作流和 OTel 插桩。类型校验约束数据结构，并不证明业务事实正确。"
+    },
+    {
+      "id": "cq20",
+      "title": "Microsoft Agent Framework Overview",
+      "url": "https://learn.microsoft.com/en-us/agent-framework/overview/",
+      "checked": "2026-11-10",
+      "claim": "官方分为 Agents、Harness Agent、Workflows 和 Integrations，并提供模型客户端、sessions、context providers、middleware 与 MCP clients；文档明确不同语言/集成的能力存在差异。"
+    },
+    {
+      "id": "cq21",
+      "title": "Dify: Use Dify",
+      "url": "https://docs.dify.ai/en/cloud/use-dify/getting-started/introduction",
+      "checked": "2026-11-10",
+      "claim": "Dify 将可视化 workflow/chatflow、Agent、知识数据导入、模型/工具/外部服务集成、应用发布及日志监控集成在同一工作区。"
+    },
+    {
+      "id": "cq22",
+      "title": "Agent Client Protocol Introduction",
+      "url": "https://agentclientprotocol.com/get-started/introduction",
+      "checked": "2026-11-10",
+      "claim": "ACP 统一编辑器/IDE 与 coding agent 的通信；本地模式采用子进程及 JSON-RPC/stdIO，并包含 diff 等编码交互类型；官方称完整远程支持仍在进行中，导航区分 v1 Latest 与 v2 Draft。"
+    }
+  ],
+  "components": [
+    {
+      "domain": "model",
+      "name": "模型推理服务 / Serving engine",
+      "role": "把模型权重变成可调用的推理服务。",
+      "mechanism": "处理模型加载、请求调度、GPU并行与生成；Agent harness 是它的调用方。",
+      "example": "SGLang；vLLM",
+      "kind": "open-source",
+      "scope": "推理基础设施，可独立于 Agent 使用",
+      "sourceIds": [
+        "rt02",
+        "rt01"
+      ],
+      "boundary": "模型 serving runtime 与 Agent session runtime 不是同一个运行时。",
+      "id": "supplement-00",
+      "group": "serving",
+      "deliveryDetail": "open-source"
+    },
+    {
+      "domain": "model",
+      "name": "前缀与 KV 缓存",
+      "role": "复用相同前缀的推理计算。",
+      "mechanism": "相同 token 前缀复用缓存的 key/value 状态，减少重复 prefill。",
+      "example": "vLLM APC；SGLang prefix caching",
+      "kind": "open-source",
+      "scope": "模型服务内部",
+      "sourceIds": [
+        "rt01",
+        "rt02"
+      ],
+      "boundary": "不产生新事实，不做长期记忆；输入摘要也不等于 KV cache。",
+      "id": "supplement-01",
+      "group": "cache",
+      "deliveryDetail": "open-source"
+    },
+    {
+      "domain": "model",
+      "name": "结构化输出 / 约束解码",
+      "role": "让输出遵守指定结构。",
+      "mechanism": "JSON schema、grammar、regex 等限制可生成 token；应用再检查业务语义。",
+      "example": "vLLM + XGrammar / Guidance",
+      "kind": "library",
+      "scope": "模型输出边界",
+      "sourceIds": [
+        "rt03"
+      ],
+      "boundary": "格式合法不能保证参数正确、授权有效或任务完成。",
+      "id": "supplement-02",
+      "group": "decoding",
+      "deliveryDetail": "library"
+    },
+    {
+      "domain": "workspace",
+      "name": "文件系统抽象与后端路由",
+      "role": "给 Agent 统一的读写、搜索与目录接口。",
+      "mechanism": "同一文件工具映射到 thread state、本地目录、持久化 store 或 sandbox；可按路径选后端。",
+      "example": "Deep Agents FilesystemBackend / StoreBackend / CompositeBackend",
+      "kind": "library",
+      "scope": "Harness 与数据/执行环境之间的适配层",
+      "sourceIds": [
+        "rt08"
+      ],
+      "boundary": "文件接口不代表实际 OS 文件系统；可读写文件也不代表隔离执行。",
+      "id": "supplement-03",
+      "group": "filesystem",
+      "deliveryDetail": "library"
+    },
+    {
+      "domain": "workspace",
+      "name": "可审计 Agent 文件状态",
+      "role": "把工作区内容和状态组织成可携带的存储。",
+      "mechanism": "AgentFS 使用 SQLite 保存文件、KV 和工具调用记录，提供 SDK 与挂载接口。",
+      "example": "Turso AgentFS（官方标注 Beta）",
+      "kind": "open-source",
+      "scope": "工作空间与状态存储",
+      "sourceIds": [
+        "rt09"
+      ],
+      "boundary": "文件快照不自动撤销外部 SaaS/API 已完成的操作；Beta 不作成熟度背书。",
+      "id": "supplement-04",
+      "group": "persistent",
+      "deliveryDetail": "open-source"
+    },
+    {
+      "domain": "quality",
+      "name": "环境型评测 Harness",
+      "role": "把任务、Agent、执行环境与验证器放在同一试验中。",
+      "mechanism": "任务包规定 instruction、environment、verifier、artifacts；runner 执行并收集结果。",
+      "example": "Harbor",
+      "kind": "open-source",
+      "scope": "开发/评测阶段的基础设施",
+      "sourceIds": [
+        "rt04"
+      ],
+      "boundary": "评测 harness 与生产 agent loop 不同；可复现执行不证明基准有效。",
+      "id": "supplement-05",
+      "group": "evaluation",
+      "deliveryDetail": "open-source"
+    },
+    {
+      "domain": "quality",
+      "name": "Prompt / Program 优化器",
+      "role": "根据评价反馈迭代模型程序的参数和提示。",
+      "mechanism": "将 LM 调用组合为模块，用数据与指标搜索更好的 prompt/示例或权重配置。",
+      "example": "DSPy；GEPA 相关优化路线",
+      "kind": "open-source",
+      "scope": "开发时优化，不是每次线上必经步骤",
+      "sourceIds": [
+        "rt05"
+      ],
+      "boundary": "训练样本上的提升需要独立验证集复核，不能直接当泛化能力。",
+      "id": "supplement-06",
+      "group": "improvement",
+      "deliveryDetail": "open-source"
+    },
+    {
+      "domain": "quality",
+      "name": "Rollout 与强化学习后训练",
+      "role": "把交互轨迹和奖励用于改变模型参数。",
+      "mechanism": "协调 rollout/推理、奖励和训练计算；可连接 vLLM、SGLang 等推理引擎。",
+      "example": "verl / HybridFlow",
+      "kind": "open-source",
+      "scope": "邻接的模型训练基础设施，本报告仅给入口",
+      "sourceIds": [
+        "rt06"
+      ],
+      "boundary": "与保存偏好、整理 memory 或更新 skill 文件是不同的学习机制。",
+      "id": "supplement-07",
+      "group": "improvement",
+      "deliveryDetail": "open-source"
+    },
+    {
+      "domain": "ux",
+      "name": "实时语音、轮次与打断",
+      "role": "把 Agent 接入实时音视频交互。",
+      "mechanism": "WebRTC 传输、STT/LLM/TTS 管线、轮次检测、用户打断和 agent session 配合。",
+      "example": "LiveKit Agents / LiveKit Cloud",
+      "kind": "open-source",
+      "scope": "开源框架 + 可选托管服务",
+      "sourceIds": [
+        "rt07"
+      ],
+      "boundary": "实时交互既含用户界面，也依赖模型、网络和任务分发，不是普通聊天 UI 的换皮。",
+      "id": "supplement-08",
+      "group": "realtime",
+      "deliveryDetail": "open-source"
+    },
+    {
+      "domain": "harness",
+      "name": "应用内 Agent loop SDK",
+      "role": "承担模型调用与工具结果之间的持续回路。",
+      "mechanism": "在用户应用里执行循环，并把工具、会话续接与批准接到应用代码。",
+      "example": "OpenAI Agents SDK：客服 Agent 查订单后继续判断是否需要人工。",
+      "kind": "library",
+      "scope": "运行与编排 / SDK / 模型与工具回路",
+      "sourceIds": [
+        "ex01"
+      ],
+      "boundary": "不代管整个服务；部署、工具副作用和存储仍由应用负责。",
+      "id": "execution-cloud-00",
+      "group": "loop",
+      "deliveryDetail": "library"
+    },
+    {
+      "domain": "harness",
+      "name": "预组装 Agent harness",
+      "role": "把工具、上下文、权限和子任务机制打包成可用执行体。",
+      "mechanism": "嵌入已有 agent binary 或在图 runtime 上组合 planning、filesystem、subagents。",
+      "example": "Claude Agent SDK；Deep Agents：收到修复请求后能读文件、编辑并调用测试。",
+      "kind": "library",
+      "scope": "运行与编排 / Harness / 预组装能力",
+      "sourceIds": [
+        "ex02",
+        "ex03"
+      ],
+      "boundary": "不是协议；Claude SDK 是运行 Claude Code binary 的库，不是单纯 Messages API client。",
+      "id": "execution-cloud-01",
+      "group": "loop",
+      "deliveryDetail": "library"
+    },
+    {
+      "domain": "harness",
+      "name": "图与状态机编排",
+      "role": "显式控制条件分支、循环、并行节点与共享状态。",
+      "mechanism": "State + nodes + edges 混合确定性代码与 LLM 节点。",
+      "example": "LangGraph：资料搜集未达条件就回到检索，否则进入审查。",
+      "kind": "open-source",
+      "scope": "运行与编排 / Workflow / 图控制流",
+      "sourceIds": [
+        "ex03"
+      ],
+      "boundary": "图不会保证模型判断正确，也不要求每个节点都是 Agent。",
+      "id": "execution-cloud-02",
+      "group": "workflow",
+      "deliveryDetail": "open-source"
+    },
+    {
+      "domain": "harness",
+      "name": "检查点与中断恢复",
+      "role": "把运行现场保存下来，支持失败后恢复和人工介入。",
+      "mechanism": "持久化图状态，interrupt 暂停，补充输入后继续。",
+      "example": "LangGraph persistence/interrupt：审批暂停一天后恢复同一个任务。",
+      "kind": "library",
+      "scope": "运行与编排 / Durable execution / Checkpoint",
+      "sourceIds": [
+        "ex03",
+        "cx13"
+      ],
+      "boundary": "恢复 state 不等于外部支付、邮件或数据库写入具有 exactly-once 语义。",
+      "id": "execution-cloud-03",
+      "group": "recovery",
+      "deliveryDetail": "library"
+    },
+    {
+      "domain": "hosting",
+      "name": "Worker 任务分派队列",
+      "role": "让执行者按容量领取后台任务，并分摊流量。",
+      "mechanism": "轮询 task queue、task routing、Activity dispatch 限速；已持久化任务等待 worker 恢复。",
+      "example": "Temporal Task Queues：把报告计算交给有空闲容量的 worker。",
+      "kind": "open-source",
+      "scope": "调度与后台执行 / Queue / Worker dispatch",
+      "sourceIds": [
+        "ex04"
+      ],
+      "boundary": "队列不是推理 planner；Temporal 明确 Nexus/Query task 与 Workflow/Activity task 的持久化语义不同。",
+      "id": "execution-cloud-04",
+      "group": "schedule",
+      "deliveryDetail": "open-source"
+    },
+    {
+      "domain": "hosting",
+      "name": "定时唤醒与后台回调",
+      "role": "在指定日期、间隔或 cron 触发工作。",
+      "mechanism": "Scheduler 记录未来回调；Queue/Tasks 支持顺序后台或带 journal 的步骤。",
+      "example": "Cloudflare Scheduler：每天 8 点触发 Agent；Queue 把同步任务排队。",
+      "kind": "library",
+      "scope": "调度与后台执行 / Scheduler / Cron 与 background jobs",
+      "sourceIds": [
+        "ex11"
+      ],
+      "boundary": "Cloudflare Scheduler 标 stable，但 Queue/Tasks 标 experimental；不能把二者状态混写。",
+      "id": "execution-cloud-05",
+      "group": "schedule",
+      "deliveryDetail": "library"
+    },
+    {
+      "domain": "workspace",
+      "name": "文件工作空间与 shell 工具",
+      "role": "让 Agent 操作项目文件及运行命令。",
+      "mechanism": "read/write/edit/search 和 shell 作为工具，受进程工作目录与权限约束。",
+      "example": "Claude Agent SDK：读取代码、写补丁，再运行编译命令。",
+      "kind": "library",
+      "scope": "工作空间与制品 / Workspace / 文件操作",
+      "sourceIds": [
+        "ex02"
+      ],
+      "boundary": "有读写工具不代表工作目录隔离，也不代表重启后持久化。",
+      "id": "execution-cloud-06",
+      "group": "filesystem",
+      "deliveryDetail": "library"
+    },
+    {
+      "domain": "workspace",
+      "name": "会话持久文件系统与共享挂载",
+      "role": "保留中间文件，并接入跨会话数据。",
+      "mechanism": "session storage 配合 EFS/S3 Files access point 挂载，支持标准文件读写。",
+      "example": "AgentCore Runtime/Harness：分析数据时保留 CSV 和中间结果。",
+      "kind": "managed-service",
+      "scope": "工作空间与制品 / Persistence / Session storage 与 mounts",
+      "sourceIds": [
+        "ex12",
+        "ex18"
+      ],
+      "boundary": "文件持久化不是 LLM 长期记忆；共享挂载需另管权限、并发写和生命周期。",
+      "id": "execution-cloud-07",
+      "group": "persistent",
+      "deliveryDetail": "managed-service"
+    },
+    {
+      "domain": "workspace",
+      "name": "版本化 Artifact 服务",
+      "role": "管理 Agent 生成的文件、图片和报告，而非把所有字节塞进对话。",
+      "mechanism": "按 filename、version、session/user scope 保存与读取，后端可为内存或对象存储。",
+      "example": "ADK ArtifactService / GcsArtifactService：输出 report.pdf v0、v1 并保留版本。",
+      "kind": "library",
+      "scope": "工作空间与制品 / Artifacts / 对象与版本",
+      "sourceIds": [
+        "ex05"
+      ],
+      "boundary": "InMemory 服务不会跨进程持久化；artifact 文件不同于可执行 workspace。",
+      "id": "execution-cloud-08",
+      "group": "artifact",
+      "deliveryDetail": "library"
+    },
+    {
+      "domain": "execution",
+      "name": "OS 容器隔离与资源配额",
+      "role": "隔开进程/网络视图并限制 CPU、内存和 I/O。",
+      "mechanism": "Linux namespaces、cgroups、capabilities 与安全配置。",
+      "example": "Docker Engine：给一次代码分析分配容器和内存上限。",
+      "kind": "open-source",
+      "scope": "隔离与计算 / Container / Namespace 与 cgroup",
+      "sourceIds": [
+        "ex06"
+      ],
+      "boundary": "容器仍依赖宿主内核；挂载宿主目录或开放 Docker daemon 会改变隔离边界。",
+      "id": "execution-cloud-09",
+      "group": "isolation",
+      "deliveryDetail": "open-source"
+    },
+    {
+      "domain": "execution",
+      "name": "用户态内核沙箱",
+      "role": "减少应用直接接触宿主内核接口的范围。",
+      "mechanism": "gVisor application kernel 在用户态实现 Linux-like API，runsc 对接 OCI。",
+      "example": "gVisor runsc：在 Kubernetes 中为不可信代码执行增加隔离层。",
+      "kind": "open-source",
+      "scope": "隔离与计算 / Sandbox primitive / Application kernel",
+      "sourceIds": [
+        "ex07"
+      ],
+      "boundary": "不是完整 VM，也不是简单 seccomp 过滤器；兼容性与性能需按负载验证。",
+      "id": "execution-cloud-10",
+      "group": "isolation",
+      "deliveryDetail": "open-source"
+    },
+    {
+      "domain": "execution",
+      "name": "MicroVM 隔离",
+      "role": "用虚拟机边界承载轻量工作负载。",
+      "mechanism": "KVM + 精简 VMM + guest kernel，配合 jailer 和资源限速。",
+      "example": "Firecracker：为不同租户的代码执行创建 microVM。",
+      "kind": "open-source",
+      "scope": "隔离与计算 / Sandbox primitive / MicroVM",
+      "sourceIds": [
+        "ex08"
+      ],
+      "boundary": "Firecracker 是基础构件；镜像、调度、网络、持久卷和运维需要自行建设或购买托管服务。",
+      "id": "execution-cloud-11",
+      "group": "isolation",
+      "deliveryDetail": "open-source"
+    },
+    {
+      "domain": "execution",
+      "name": "浏览器驱动与 Context",
+      "role": "执行网页动作并分隔登录态/本地存储。",
+      "mechanism": "创建 BrowserContext、Page，使用浏览器自动化 API。",
+      "example": "Playwright：为两个用户分别创建 context 后操作同一系统。",
+      "kind": "library",
+      "scope": "浏览器与计算机执行 / Browser driver / 会话上下文",
+      "sourceIds": [
+        "ex09"
+      ],
+      "boundary": "BrowserContext 是浏览数据隔离，不是抵御恶意进程的 OS sandbox。",
+      "id": "execution-cloud-12",
+      "group": "interaction",
+      "deliveryDetail": "library"
+    },
+    {
+      "domain": "execution",
+      "name": "截图—动作桌面接口",
+      "role": "让模型通过画面操作没有业务 API 的桌面。",
+      "mechanism": "模型产生 screenshot/mouse/keyboard tool calls，由应用执行并反馈截图。",
+      "example": "Claude computer toolset：读取屏幕并点击桌面软件按钮。",
+      "kind": "managed-service",
+      "scope": "浏览器与计算机执行 / Computer use / Client action tools",
+      "sourceIds": [
+        "ex10"
+      ],
+      "boundary": "模型接口不赠送桌面环境；当前文档明确这一 client toolset 不在 Claude Managed Agents 中提供。",
+      "id": "execution-cloud-13",
+      "group": "interaction",
+      "deliveryDetail": "managed-service"
+    },
+    {
+      "domain": "execution",
+      "name": "托管浏览器会话",
+      "role": "提供远程浏览器、生命周期与可观察的人工接管入口。",
+      "mechanism": "容器化 session + automation WebSocket + Live View；可配置录制到对象存储。",
+      "example": "AgentCore Browser：Agent 填表时用户实时查看或接管。",
+      "kind": "managed-service",
+      "scope": "浏览器与计算机执行 / Browser cloud / Session hosting",
+      "sourceIds": [
+        "ex17"
+      ],
+      "boundary": "不是模型或规划器；临时 browser session、持久 profile、录制文件需分别管理。",
+      "id": "execution-cloud-14",
+      "group": "interaction",
+      "deliveryDetail": "managed-service"
+    },
+    {
+      "domain": "hosting",
+      "name": "Durable Object 上的 Agent runtime",
+      "role": "提供有身份、有状态、可被事件唤醒的执行实体。",
+      "mechanism": "Cloudflare Agent 类组合 Durable Object、Lifecycle、State、WebSockets 与 Scheduler。",
+      "example": "Cloudflare Agents：每个用户一个状态实体，收到事件时处理任务。",
+      "kind": "library",
+      "scope": "云端运行平台 / Stateful actor / Cloudflare Agents",
+      "sourceIds": [
+        "ex11"
+      ],
+      "boundary": "SDK 与 Cloudflare 托管底座应区分；能力按模块发布，不能说整套 runtime 都是相同稳定性。",
+      "id": "execution-cloud-15",
+      "group": "stateful",
+      "deliveryDetail": "library"
+    },
+    {
+      "domain": "hosting",
+      "name": "自带代码的托管 Runtime",
+      "role": "托管开发者写好的 Agent 或工具服务。",
+      "mechanism": "用户带 agent code/framework；平台提供 isolation、scaling、sessions、auth 和 telemetry plumbing。",
+      "example": "Amazon Bedrock AgentCore Runtime：部署自写 LangGraph 服务。",
+      "kind": "managed-service",
+      "scope": "云端运行平台 / BYO code hosting / AWS Runtime",
+      "sourceIds": [
+        "ex12"
+      ],
+      "boundary": "Runtime 不替你设计 agent loop；不能将它和 AgentCore harness 当同一个产品能力。",
+      "id": "execution-cloud-16",
+      "group": "managed",
+      "deliveryDetail": "managed-service"
+    },
+    {
+      "domain": "hosting",
+      "name": "声明式托管 Harness",
+      "role": "通过模型、提示、工具配置运行平台提供的 loop。",
+      "mechanism": "AgentCore harness 由 Strands 驱动，作为托管抽象运行在 Runtime 内。",
+      "example": "Amazon Bedrock AgentCore harness：配置模型和工具后调用 InvokeHarness。",
+      "kind": "managed-service",
+      "scope": "云端运行平台 / Managed harness / AWS Harness",
+      "sourceIds": [
+        "ex12",
+        "ex18"
+      ],
+      "boundary": "官方发布记录为 GA；GA 仅是供应商发布状态，不是任务可靠性或效果证据。",
+      "id": "execution-cloud-17",
+      "group": "managed",
+      "deliveryDetail": "managed-service"
+    },
+    {
+      "domain": "hosting",
+      "name": "Agent Runtime 与配套云服务",
+      "role": "托管 agent 部署，并配套会话、长期记忆及隔离执行。",
+      "mechanism": "Agent Runtime 负责部署运行；Sessions、Memory Bank、Code Execution/Computer Use 分为配套服务。",
+      "example": "Gemini Enterprise Agent Platform：托管 ADK 或 LangGraph agent。",
+      "kind": "managed-service",
+      "scope": "云端运行平台 / Agent hosting suite / Google Cloud",
+      "sourceIds": [
+        "ex13"
+      ],
+      "boundary": "旧 Agent Engine overview 已重定向；报告使用当前品牌 Agent Platform 与服务名 Agent Runtime，不把全部服务当成一个 harness。",
+      "id": "execution-cloud-18",
+      "group": "managed",
+      "deliveryDetail": "managed-service"
+    },
+    {
+      "domain": "hosting",
+      "name": "配置式与代码式 Agent Hosting",
+      "role": "用不同托管边界覆盖声明式 Agent 与自带代码服务。",
+      "mechanism": "prompt agents 由配置定义；hosted agents 接受容器/源码 zip，平台提供 endpoint、scaling、identity 和 session persistence。",
+      "example": "Microsoft Foundry Agent Service：简单客服用 prompt agent；自定义逻辑用 hosted agent。",
+      "kind": "managed-service",
+      "scope": "云端运行平台 / Prompt 与 hosted agents / Microsoft Foundry",
+      "sourceIds": [
+        "ex14"
+      ],
+      "boundary": "voice-based prompt agents 和 Copilot harness 有各自 preview 标记；不能将整个平台标成统一 GA 或统一 preview。",
+      "id": "execution-cloud-19",
+      "group": "managed",
+      "deliveryDetail": "managed-service"
+    },
+    {
+      "domain": "hosting",
+      "name": "托管 Codex Harness API",
+      "role": "由平台管理跨轮工作及恢复，并让应用选择工具执行环境。",
+      "mechanism": "Agent/Environment/Session/Events，提供 orchestration、compaction、recovery 与 artifacts。",
+      "example": "OpenAI Agents API：会话在沙箱中修改文件并返回制品。",
+      "kind": "managed-service",
+      "scope": "云端运行平台 / Managed harness / OpenAI",
+      "sourceIds": [
+        "ex15"
+      ],
+      "boundary": "与 Agents SDK、Responses API 不同；自托管 sandbox 只改变执行环境，不把托管 harness 迁到本地；不推断 GA。",
+      "id": "execution-cloud-20",
+      "group": "managed",
+      "deliveryDetail": "managed-service"
+    },
+    {
+      "domain": "hosting",
+      "name": "托管 Claude Harness API",
+      "role": "以持久会话运行长任务，支持过程引导。",
+      "mechanism": "Agent/Environment/Session/Events；云或 self-hosted sandbox，持久事件和文件。",
+      "example": "Claude Managed Agents：持续分析文件，接收新增用户输入后继续。",
+      "kind": "managed-service",
+      "scope": "云端运行平台 / Managed harness / Anthropic",
+      "sourceIds": [
+        "ex16"
+      ],
+      "boundary": "当前是 beta；cloud sandbox 和 self-hosted 均不改变服务端状态保留；不将其与本地 Claude Agent SDK 混同。",
+      "id": "execution-cloud-21",
+      "group": "managed",
+      "deliveryDetail": "managed-service"
+    },
+    {
+      "domain": "execution",
+      "name": "可暂停恢复的托管 Sandbox",
+      "role": "把交互式代码执行现场留到下一轮，并控制运行/暂停/销毁生命周期。",
+      "mechanism": "E2B pause/connect 保存并恢复文件系统与内存；可显式改为 filesystem-only，恢复时重新启动进程。",
+      "example": "E2B：暂停分析会话，稍后继续；只需要文件时使用 filesystem-only 模式。",
+      "kind": "managed-service",
+      "scope": "沙箱与交互执行 / Sandbox service / Pause 与 resume",
+      "sourceIds": [
+        "ex19"
+      ],
+      "boundary": "暂停保留、运行 timeout、连续运行时限不是同一件事；外部连接需重连，kill 后不能 resume。不要据此推断所有暂停都完整保住内存。",
+      "id": "execution-cloud-22",
+      "group": "sandbox",
+      "deliveryDetail": "managed-service"
+    },
+    {
+      "domain": "execution",
+      "name": "持久开发环境与冷/热快照",
+      "role": "保存项目环境并克隆分支，同时区分文件现场与运行内存。",
+      "mechanism": "Daytona container stop/start 保留文件；VM pause/resume 与 hot snapshot 保存内存；cold snapshot 保存文件，volume 提供外部持久存储。",
+      "example": "Daytona：以项目文件快照创建多个测试环境，或在 VM 上暂停后恢复执行现场。",
+      "kind": "managed-service",
+      "scope": "沙箱与交互执行 / Sandbox service / Persistent workspace 与 snapshot",
+      "sourceIds": [
+        "ex20"
+      ],
+      "boundary": "从 image/Dockerfile 构建初始环境不等于捕获正在运行的状态；container 不支持 pause/resume，GPU 默认生命周期又不同。",
+      "id": "execution-cloud-23",
+      "group": "sandbox",
+      "deliveryDetail": "managed-service"
+    },
+    {
+      "domain": "execution",
+      "name": "镜像、快照与文件传输组合的 Sandbox",
+      "role": "将基础环境、当前文件/内存状态和沙箱外数据分开管理。",
+      "mechanism": "Modal Image 定义初始环境；filesystem/directory snapshot 保存文件状态；filesystem API 显式传文件，Volumes 另管持久化；memory snapshot 是独立 Alpha 能力。",
+      "example": "Modal Sandboxes：从 Image 启动，上传项目，执行后导出结果；用文件快照创建下一次会话。",
+      "kind": "managed-service",
+      "scope": "沙箱与交互执行 / Sandbox service / Image 与 snapshot 与 file I/O",
+      "sourceIds": [
+        "ex21",
+        "ex22",
+        "ex23"
+      ],
+      "boundary": "root filesystem snapshot 不包含 mounted volumes；运行 timeout、idle timeout 和 snapshot TTL 分开；memory snapshot 有额外限制，不等同通用无损 pause/resume。",
+      "id": "execution-cloud-24",
+      "group": "sandbox",
+      "deliveryDetail": "managed-service"
+    },
+    {
+      "domain": "context",
+      "name": "数据源连接器与摄取流水线",
+      "role": "把外部材料持续送入知识系统",
+      "mechanism": "reader/connector → 标准文档 → transformations",
+      "example": "LlamaIndex readers + IngestionPipeline",
+      "kind": "multiple",
+      "scope": "数据与知识接入；批次或增量处理",
+      "sourceIds": [
+        "cx01"
+      ],
+      "boundary": "连接器解决可访问性；来源授权、变更同步和删除传播仍需单独设计。",
+      "id": "context-data-00",
+      "group": "ingest",
+      "deliveryDetail": "库 / 托管数据服务"
+    },
+    {
+      "domain": "context",
+      "name": "文档解析、版面理解与 OCR",
+      "role": "把文件内容变成可用语义元素",
+      "mechanism": "文档分区；文本/OCR/布局及表格策略",
+      "example": "Unstructured partition_pdf / partition_image",
+      "kind": "multiple",
+      "scope": "知识加工；多种文件格式",
+      "sourceIds": [
+        "cx02"
+      ],
+      "boundary": "解析不等于检索；扫描噪声、表格和阅读顺序会影响下游事实。",
+      "id": "context-data-01",
+      "group": "ingest",
+      "deliveryDetail": "库 / 解析服务"
+    },
+    {
+      "domain": "context",
+      "name": "切块与元数据加工",
+      "role": "确定检索的最小信息单元",
+      "mechanism": "句子或结构切分、overlap、标题等元数据抽取",
+      "example": "LlamaIndex SentenceSplitter + TitleExtractor",
+      "kind": "capability",
+      "scope": "知识加工；document → nodes",
+      "sourceIds": [
+        "cx01"
+      ],
+      "boundary": "chunk 大小是任务取舍；过细会断开限定条件，过粗会占满上下文。",
+      "id": "context-data-02",
+      "group": "ingest",
+      "deliveryDetail": "流水线组件"
+    },
+    {
+      "domain": "context",
+      "name": "Embedding、索引与增量更新",
+      "role": "让加工后的资料可快速定位",
+      "mechanism": "embedding + 向量写入；doc ID/hash 去重；转换缓存",
+      "example": "LlamaIndex ingestion cache + vector store",
+      "kind": "managed-service",
+      "scope": "知识持久化与索引维护",
+      "sourceIds": [
+        "cx01"
+      ],
+      "boundary": "索引是派生表示；索引更新与源文档版本必须匹配，embedding 不是记忆策略。",
+      "id": "context-data-03",
+      "group": "ingest",
+      "deliveryDetail": "库 / 数据库 / 托管索引"
+    },
+    {
+      "domain": "context",
+      "name": "关键词 / 稀疏检索",
+      "role": "召回字面精确的实体和标识符",
+      "mechanism": "倒排索引及 BM25/BM25F 排序",
+      "example": "Weaviate BM25F 搜错误码、订单号",
+      "kind": "capability",
+      "scope": "知识或记忆读取",
+      "sourceIds": [
+        "cx03"
+      ],
+      "boundary": "适合精确词；改写或隐含语义可能漏召回。",
+      "id": "context-data-04",
+      "group": "retrieve",
+      "deliveryDetail": "检索能力"
+    },
+    {
+      "domain": "context",
+      "name": "向量 / 稠密检索",
+      "role": "召回表达不同但语义相近的内容",
+      "mechanism": "query embedding 与对象向量相似度",
+      "example": "Weaviate vector search 找近义描述",
+      "kind": "capability",
+      "scope": "文本及多模态知识读取",
+      "sourceIds": [
+        "cx03"
+      ],
+      "boundary": "相似不等于真实、适用或已授权。",
+      "id": "context-data-05",
+      "group": "retrieve",
+      "deliveryDetail": "检索能力 / 向量数据库"
+    },
+    {
+      "domain": "context",
+      "name": "混合检索",
+      "role": "组合精确词与语义信号",
+      "mechanism": "keyword/vector 候选或分数融合",
+      "example": "Weaviate hybrid search",
+      "kind": "capability",
+      "scope": "首阶段召回与融合",
+      "sourceIds": [
+        "cx03"
+      ],
+      "boundary": "融合需要权重和任务评估；并非一种新的 memory 内容类型。",
+      "id": "context-data-06",
+      "group": "retrieve",
+      "deliveryDetail": "检索策略"
+    },
+    {
+      "domain": "context",
+      "name": "Reranker 与相关性后处理",
+      "role": "改善候选列表顶部的命中质量",
+      "mechanism": "模型重排、去重、多样性或规则重打分",
+      "example": "Weaviate reranking / boost",
+      "kind": "capability",
+      "scope": "首阶段召回之后",
+      "sourceIds": [
+        "cx03"
+      ],
+      "boundary": "重排无法补回未被召回的资料；会增加延迟或模型成本。",
+      "id": "context-data-07",
+      "group": "retrieve",
+      "deliveryDetail": "模型 / 检索组件"
+    },
+    {
+      "domain": "context",
+      "name": "实体图、关系图与时态检索",
+      "role": "回答关系、多跳与过去/现在状态问题",
+      "mechanism": "episodes → 实体/边；图遍历结合时间、词法、向量",
+      "example": "Graphiti；Zep Context Graph",
+      "kind": "multiple",
+      "scope": "知识与记忆的结构化表示",
+      "sourceIds": [
+        "cx04",
+        "cx05"
+      ],
+      "boundary": "Graphiti 与 Zep 不是同一部署产品；图构建引入抽取成本与错误。",
+      "id": "context-data-08",
+      "group": "retrieve",
+      "deliveryDetail": "开源框架 / 托管上下文服务"
+    },
+    {
+      "domain": "context",
+      "name": "Context assembly 与 token budget",
+      "role": "决定本次模型调用真正看到什么",
+      "mechanism": "按目标选择指令、工具、历史、检索与文件；控制输入预算",
+      "example": "harness 内 context assembler；Zep context 服务",
+      "kind": "capability",
+      "scope": "每次推理；连接知识、记忆与模型",
+      "sourceIds": [
+        "cx06",
+        "cx05"
+      ],
+      "boundary": "数据库里存在不代表已进入 context；这是本报告对职责的归类，不是统一标准接口。",
+      "id": "context-data-09",
+      "group": "assemble",
+      "deliveryDetail": "运行时模块 / 方法 / 服务"
+    },
+    {
+      "domain": "context",
+      "name": "压缩、裁剪与渐进披露",
+      "role": "让长任务在有限上下文内继续",
+      "mechanism": "trim、compaction、摘要、按需展开文件或参考资料",
+      "example": "Anthropic compaction 策略；Skills 按需加载",
+      "kind": "capability",
+      "scope": "当前任务的工作上下文",
+      "sourceIds": [
+        "cx06",
+        "cx14"
+      ],
+      "boundary": "压缩可能遗失约束；跨窗口续跑与跨任务长期 memory 应分开衡量。",
+      "id": "context-data-10",
+      "group": "assemble",
+      "deliveryDetail": "运行时策略"
+    },
+    {
+      "domain": "model",
+      "name": "平台 Prompt cache 接口",
+      "role": "避免重复计算稳定上下文",
+      "mechanism": "相同 prompt prefix 命中缓存；自动或显式 cache breakpoints",
+      "example": "Claude prompt caching",
+      "kind": "managed-service",
+      "scope": "短期计算复用；可跨相邻请求",
+      "sourceIds": [
+        "cx07"
+      ],
+      "boundary": "既不新增事实，也不做语义召回；缓存命中不扩大上下文容量。",
+      "id": "context-data-11",
+      "group": "cache",
+      "deliveryDetail": "模型平台能力 / 推理优化"
+    },
+    {
+      "domain": "context",
+      "name": "跨会话记忆存储",
+      "role": "保存以后可重复使用的用户/任务信息",
+      "mechanism": "Store、profile/事实集合或文件；按需读取",
+      "example": "LangGraph Store；Mem0；Letta MemFS",
+      "kind": "multiple",
+      "scope": "跨 thread 的事实、偏好、经验或程序性规则",
+      "sourceIds": [
+        "cx13",
+        "cx10",
+        "cx08"
+      ],
+      "boundary": "semantic/episodic/procedural 是内容轴；向量/图/文件是介质轴，两者不能并排当同级产品分类。",
+      "id": "context-data-13",
+      "group": "memory",
+      "deliveryDetail": "库 / 数据存储 / 记忆服务"
+    },
+    {
+      "domain": "context",
+      "name": "记忆写入、抽取与去重",
+      "role": "从交互中选出值得保留的信息",
+      "mechanism": "LLM 抽取事实、关联既有记录、去重；显式写入 API",
+      "example": "Mem0 add；当前 OSS 新算法为 ADD-only",
+      "kind": "capability",
+      "scope": "当前请求或后台写入",
+      "sourceIds": [
+        "cx10",
+        "cx11"
+      ],
+      "boundary": "当前文档不再支持把 OSS 描述成自动 ADD/UPDATE/DELETE 决策器；更正/删除需显式操作。",
+      "id": "context-data-14",
+      "group": "memory",
+      "deliveryDetail": "记忆生命周期组件"
+    },
+    {
+      "domain": "context",
+      "name": "Consolidation / dreaming",
+      "role": "把多次经历整理为更可复用的记忆",
+      "mechanism": "后台回看日志；合并笔记、修正错误、构建表示、提升常用内容",
+      "example": "Anthropic dreaming 研究；Letta memory subagents",
+      "kind": "research",
+      "scope": "跨 session 整理和记忆层级维护",
+      "sourceIds": [
+        "cx12",
+        "cx08"
+      ],
+      "boundary": "整理不自动等于可靠学习；错误推广、覆盖写和摘要失真需要审阅与评估。",
+      "id": "context-data-15",
+      "group": "memory",
+      "deliveryDetail": "后台任务 / 研究与产品机制"
+    },
+    {
+      "domain": "context",
+      "name": "冲突、事实有效期与历史保留",
+      "role": "区分旧事实、当前事实和相互矛盾的记忆",
+      "mechanism": "有效时间/记录时间、fact invalidation、显式 update",
+      "example": "Graphiti 双时态及事实失效；Mem0 update",
+      "kind": "capability",
+      "scope": "会变化的关系、用户状态与业务事实",
+      "sourceIds": [
+        "cx04",
+        "cx10"
+      ],
+      "boundary": "时间更新解决历史状态，不保证自动裁定哪个来源可信；失效不等于物理删除。",
+      "id": "context-data-16",
+      "group": "memory",
+      "deliveryDetail": "生命周期 / 数据模型"
+    },
+    {
+      "domain": "context",
+      "name": "衰减、保留期与删除",
+      "role": "控制过时内容影响与存储生命周期",
+      "mechanism": "recency 降权；TTL 过期过滤/后台删除；显式 delete",
+      "example": "Weaviate boost + TTL；Mem0 delete",
+      "kind": "capability",
+      "scope": "知识、记忆、索引及 checkpoint 的保留",
+      "sourceIds": [
+        "cx03",
+        "cx16",
+        "cx10"
+      ],
+      "boundary": "降权、不可检索和物理删除是三件事；Weaviate TTL 清理依赖后台调度。",
+      "id": "context-data-17",
+      "group": "memory",
+      "deliveryDetail": "检索策略 / 存储生命周期"
+    },
+    {
+      "domain": "context",
+      "name": "知识作用域、来源与共享上下文",
+      "role": "在正确用户/组织/任务范围使用资料",
+      "mechanism": "user/agent/run filters；来源元数据；治理式 Context Graph",
+      "example": "Mem0 scoped filters；Zep enterprise context",
+      "kind": "multiple",
+      "scope": "Context 的读取边界；与 Control 交叉",
+      "sourceIds": [
+        "cx10",
+        "cx05",
+        "cx04"
+      ],
+      "boundary": "metadata/namespace 不是完整鉴权；调用方仍需把身份绑定到授权范围。",
+      "id": "context-data-18",
+      "group": "memory",
+      "deliveryDetail": "跨层治理能力 / 托管服务"
+    },
+    {
+      "domain": "workspace",
+      "name": "文件型记忆与版本化 context repository",
+      "role": "让长期材料可被普通文件工具读取、编辑和回滚",
+      "mechanism": "Markdown + 索引；git checkout/commit/push；根层注入、深层按需",
+      "example": "Letta 当前 MemFS",
+      "kind": "capability",
+      "scope": "Workspace 为主；承载 Context/Memory/Skills",
+      "sourceIds": [
+        "cx08",
+        "cx09"
+      ],
+      "boundary": "MemFS 默认无向量索引；当前主文档与 V1 legacy memory blocks 分开；普通工作文件不自动成为记忆。",
+      "id": "context-data-19",
+      "group": "persistent",
+      "deliveryDetail": "文件后端 / 工作区能力"
+    },
+    {
+      "domain": "tools",
+      "name": "Skill 包与渐进加载的程序资产",
+      "role": "分发可重复执行的任务方法和配套资源",
+      "mechanism": "SKILL.md + scripts/references/assets；metadata → instructions → resources",
+      "example": "Agent Skills 规范；MemFS agent-owned skills",
+      "kind": "protocol",
+      "scope": "能力资产为主；与 Context/程序性记忆交叉",
+      "sourceIds": [
+        "cx14",
+        "cx08"
+      ],
+      "boundary": "Skill 不等于工具 API 或执行器；allowed-tools 的支持仍依客户端，不是通用权限证明。",
+      "id": "context-data-20",
+      "group": "assets",
+      "deliveryDetail": "开放格式 / 内容包"
+    },
+    {
+      "domain": "tools",
+      "name": "工具与上下文协议 · MCP",
+      "role": "统一 Agent 应用怎样发现和调用外部能力。",
+      "mechanism": "用 JSON-RPC 表达 tools、resources、prompts 等；2026-07-28 核心采用自包含请求和按请求能力协商。",
+      "example": "同一个助手接入文档搜索 server 与工单 server。",
+      "kind": "protocol",
+      "scope": "LLM 应用与工具/数据之间",
+      "sourceIds": [
+        "cq01"
+      ],
+      "boundary": "协议约定接口；不提供业务工具实现、统一授权策略或任务正确性。不能把旧版 session/initialize 图当作当前规范。",
+      "id": "control-quality-00",
+      "group": "protocol",
+      "deliveryDetail": "开放协议"
+    },
+    {
+      "domain": "tools",
+      "name": "工具目录与注册表 · MCP Registry",
+      "role": "回答有哪些 server、从哪里安装或连接。",
+      "mechanism": "server.json 元数据、命名空间验证和发现 API 指向包或远程端点。",
+      "example": "客户端从目录找到工单 server 的安装配置。",
+      "kind": "capability",
+      "scope": "公开 server 发现；私有目录可采用同类接口",
+      "sourceIds": [
+        "cq02"
+      ],
+      "boundary": "注册表不托管实际工具执行，不等于安全背书；官方目录页面仍标 preview。",
+      "id": "control-quality-01",
+      "group": "protocol",
+      "deliveryDetail": "元数据目录服务及目录接口"
+    },
+    {
+      "domain": "tools",
+      "name": "工具网关与 API 适配 · AgentCore Gateway",
+      "role": "把分散的业务能力集中成可访问的 Agent 工具入口。",
+      "mechanism": "将 OpenAPI/Smithy/Lambda 等目标映射为 MCP 工具，并在请求路径上处理认证及转发。",
+      "example": "已有订单 API 被包装为查单和退款工具。",
+      "kind": "managed-service",
+      "scope": "传统 API 网关能力的 Agent 适配",
+      "sourceIds": [
+        "cq05"
+      ],
+      "boundary": "网关负责接入与转发；底层 API 的业务语义、数据权限和幂等仍由目标服务与应用共同决定。",
+      "id": "control-quality-02",
+      "group": "connect",
+      "deliveryDetail": "托管服务"
+    },
+    {
+      "domain": "tools",
+      "name": "工具发现与检索 · Gateway semantic search",
+      "role": "在工具集合较大时选出与当前任务相关的候选工具。",
+      "mechanism": "网关提供对工具目录的上下文/语义搜索。",
+      "example": "“查这个客户未支付的账单”先检索到账单工具。",
+      "kind": "managed-service",
+      "scope": "工具集合检索，区别于业务文档 RAG",
+      "sourceIds": [
+        "cq05"
+      ],
+      "boundary": "找出候选工具不保证模型一定正确调用，也不代替工具访问控制。",
+      "id": "control-quality-03",
+      "group": "connect",
+      "deliveryDetail": "托管服务中的发现能力"
+    },
+    {
+      "domain": "control",
+      "name": "连接器授权协议 · MCP OAuth",
+      "role": "让 MCP client 代表用户访问受保护 server。",
+      "mechanism": "HTTP 层 OAuth、授权服务器发现、resource server 与 access token 校验。",
+      "example": "用户同意助手访问自己的企业文档账户。",
+      "kind": "protocol",
+      "scope": "MCP HTTP 连接；不是所有工具传输的统一认证",
+      "sourceIds": [
+        "cq03"
+      ],
+      "boundary": "STDIO 凭据走环境等机制；MCP 授权也不自动授予下游 SaaS 任意权限。",
+      "id": "control-quality-04",
+      "group": "identity",
+      "deliveryDetail": "协议中的授权规范"
+    },
+    {
+      "domain": "control",
+      "name": "Agent 身份目录 · AgentCore Identity",
+      "role": "标识是哪一个 Agent/workload 在发起请求。",
+      "mechanism": "集中管理带 ARN、元数据和访问控制的 workload identities。",
+      "example": "研究 Agent 和财务 Agent 使用不同工作负载身份。",
+      "kind": "managed-service",
+      "scope": "传统 workload identity 的 Agent 适配",
+      "sourceIds": [
+        "cq06"
+      ],
+      "boundary": "Agent 身份不是用户身份；拥有身份不意味着获得用户的委托授权。",
+      "id": "control-quality-05",
+      "group": "identity",
+      "deliveryDetail": "托管身份服务"
+    },
+    {
+      "domain": "control",
+      "name": "委托授权与凭据托管 · token vault",
+      "role": "管理 Agent 访问第三方服务所需的用户 token 和服务凭据。",
+      "mechanism": "存储 OAuth token/client credentials/API key，并支持机器授权与用户 authorization-code 授权流程。",
+      "example": "助手代表已同意的用户读取其日历，token 保存在 vault。",
+      "kind": "managed-service",
+      "scope": "传统 OAuth/secret management 的 Agent 适配",
+      "sourceIds": [
+        "cq06"
+      ],
+      "boundary": "凭据托管降低散落凭据的管理负担；实际 token scope 和业务授权仍须与目标服务一致。",
+      "id": "control-quality-06",
+      "group": "identity",
+      "deliveryDetail": "托管凭据服务"
+    },
+    {
+      "domain": "tools",
+      "name": "Agent 间任务协议 · A2A",
+      "role": "连接独立、内部实现不透明的 Agent 服务。",
+      "mechanism": "Agent Card 发现能力，消息/任务/产物模型管理同步、流式及异步交互。",
+      "example": "采购 Agent 委托供应商 Agent 形成报价，接收任务状态与报价产物。",
+      "kind": "protocol",
+      "scope": "Agent 与 Agent 的远程互操作",
+      "sourceIds": [
+        "cq04"
+      ],
+      "boundary": "不规定内部规划和记忆算法，也不保证合作方的结果可信；官方当前发布标记为 1.0.0。",
+      "id": "control-quality-07",
+      "group": "protocol",
+      "deliveryDetail": "开放协议"
+    },
+    {
+      "domain": "control",
+      "name": "模型访问网关与路由 · LiteLLM",
+      "role": "统一应用访问多个模型提供商的入口。",
+      "mechanism": "兼容调用入口、负载均衡、失败回退和重试。",
+      "example": "某个模型部署暂不可用时转发到预设替代部署。",
+      "kind": "open-source",
+      "scope": "LLM/Agent 共用的模型访问基础设施",
+      "sourceIds": [
+        "cq07"
+      ],
+      "boundary": "路由服务不等于 Agent planner；不同模型的语义与工具能力差异不能由统一 API 自动消除。",
+      "id": "control-quality-08",
+      "group": "gateway",
+      "deliveryDetail": "开源可自托管服务"
+    },
+    {
+      "domain": "control",
+      "name": "预算、限流与消费归因 · virtual keys",
+      "role": "按用户、团队或项目控制和解释模型消费。",
+      "mechanism": "虚拟 key 绑定模型允许列表、budget、rate limit，并记录 request 成本。",
+      "example": "给试验项目单独额度，并按团队查看调用费用。",
+      "kind": "capability",
+      "scope": "传统 API key/rate limit 的模型调用适配",
+      "sourceIds": [
+        "cq07"
+      ],
+      "boundary": "只覆盖经过该入口的流量；模型账单预算不等于整个 Agent 的工具、沙箱和人工作业总成本。",
+      "id": "control-quality-09",
+      "group": "gateway",
+      "deliveryDetail": "网关中的计量与访问控制能力"
+    },
+    {
+      "domain": "control",
+      "name": "确定性策略决策 · OPA/Rego",
+      "role": "对工具名称、参数和上下文执行可审查的规则。",
+      "mechanism": "harness 在执行工具前把结构化请求交给 OPA；OPA 返回决定，harness 执行或拒绝。",
+      "example": "禁止 Bash，或只允许 WebFetch 请求 HTTPS 域名。",
+      "kind": "open-source",
+      "scope": "传统 policy-as-code 基础设施",
+      "sourceIds": [
+        "cq08"
+      ],
+      "boundary": "OPA 是决策点，不是自动拦截一切调用的执行点；未经过 harness 检查的路径不会被规则覆盖。",
+      "id": "control-quality-10",
+      "group": "policy",
+      "deliveryDetail": "通用策略引擎的 Agent 适配"
+    },
+    {
+      "domain": "control",
+      "name": "语义安全与行为检查 · NeMo Guardrails",
+      "role": "检查输入、检索内容、工具调用及模型输出是否符合规则。",
+      "mechanism": "多阶段 rails 组合配置、Colang 流程、检测模型和自定义动作。",
+      "example": "遮蔽输出中的个人信息，并在工具执行前检查参数。",
+      "kind": "open-source",
+      "scope": "LLM/Agent 内容与交互行为控制",
+      "sourceIds": [
+        "cq17"
+      ],
+      "boundary": "语义检测和工作负载身份授权是不同职责；检测能力的存在不构成无漏报保证。",
+      "id": "control-quality-11",
+      "group": "policy",
+      "deliveryDetail": "开源库；另有微服务分发形态"
+    },
+    {
+      "domain": "quality",
+      "name": "遥测语义约定 · OTel GenAI",
+      "role": "让不同组件对遥测字段和信号有共同表达。",
+      "mechanism": "为 GenAI、MCP 和提供商定义 span、metric、event 约定，扩展核心 OTel 语义。",
+      "example": "把模型调用与 MCP 请求记录接入同一遥测链路。",
+      "kind": "protocol",
+      "scope": "传统可观测性标准的 AI 扩展",
+      "sourceIds": [
+        "cq09"
+      ],
+      "boundary": "约定不是采集 SDK、数据库或可视化平台；本次未宣称所有 GenAI 字段均已稳定。",
+      "id": "control-quality-12",
+      "group": "telemetry",
+      "deliveryDetail": "开放语义约定"
+    },
+    {
+      "domain": "quality",
+      "name": "框架插桩与导出 · OpenInference",
+      "role": "从真实 SDK/框架调用中生成可分析的 trace 数据。",
+      "mechanism": "instrumentation 包包装模型、工具、框架调用，使用语义属性并导出到兼容 OTel 的 collector。",
+      "example": "为 OpenAI Agents 或 Claude Agent SDK 调用自动生成 span。",
+      "kind": "protocol",
+      "scope": "AI 调用采集层",
+      "sourceIds": [
+        "cq10"
+      ],
+      "boundary": "采集什么取决于集成覆盖和配置；能接 OTel collector 不代表各平台对所有字段的解释相同。",
+      "id": "control-quality-13",
+      "group": "telemetry",
+      "deliveryDetail": "开源插桩库与语义约定"
+    },
+    {
+      "domain": "quality",
+      "name": "轨迹存储与分析 · Phoenix",
+      "role": "查看一次 Agent 运行的模型、检索、工具和自定义步骤。",
+      "mechanism": "接收 OTLP traces，呈现步骤及耗时，把评价和人工标注关联到 trace/span。",
+      "example": "定位报告失败是检索未命中还是工具结果处理错误。",
+      "kind": "open-source",
+      "scope": "LLM/Agent 运行记录分析",
+      "sourceIds": [
+        "cq11"
+      ],
+      "boundary": "可见记录依赖插桩；trace 说明发生了什么，正确性还需要评价标准或外部事实。",
+      "id": "control-quality-14",
+      "group": "telemetry",
+      "deliveryDetail": "开源观测与评测平台"
+    },
+    {
+      "domain": "quality",
+      "name": "会话与运营观测 · Langfuse",
+      "role": "跨运行查看会话、Agent 图、成本、延迟和评价结果。",
+      "mechanism": "基于 OTel/SDK 接入，把 observations 关联为 traces 和 sessions，提供查询与展示。",
+      "example": "查看某个用户多轮研究任务的慢步骤和模型成本。",
+      "kind": "multiple",
+      "scope": "LLM/Agent 观测与质量数据平台",
+      "sourceIds": [
+        "cq12"
+      ],
+      "boundary": "观测平台与模型网关可在同一产品内，但运行记录本身不负责授权或执行工具。",
+      "id": "control-quality-15",
+      "group": "telemetry",
+      "deliveryDetail": "开源可自托管平台及云服务"
+    },
+    {
+      "domain": "quality",
+      "name": "Prompt 资产与版本管理",
+      "role": "管理运行时使用的提示模板及其版本关联。",
+      "mechanism": "版本、环境 label、模板变量与 trace 关联；代表实现为 Langfuse/Phoenix。",
+      "example": "比较退款提示模板第 3 版与第 4 版的表现。",
+      "kind": "capability",
+      "scope": "LLM/Agent 行为配置资产",
+      "sourceIds": [
+        "cq12",
+        "cq11",
+        "cx15"
+      ],
+      "boundary": "模板版本不是完整 Agent 版本；模型、工具、代码和数据变化仍影响行为。",
+      "id": "control-quality-16",
+      "group": "improvement",
+      "deliveryDetail": "平台能力及 SDK/API"
+    },
+    {
+      "domain": "quality",
+      "name": "评测执行框架 · Inspect",
+      "role": "把任务、被测 Agent、评分与运行条件组合成可执行评测。",
+      "mechanism": "Task 组合 dataset、solver 和 scorer，并配置 sandbox、epochs、限额和错误策略。",
+      "example": "对固定工单集运行两个 Agent 实现，记录每题结果。",
+      "kind": "open-source",
+      "scope": "模型及 Agent 的离线实验运行",
+      "sourceIds": [
+        "cq13"
+      ],
+      "boundary": "harness 提供执行机制；测试集代表性和实验结论有效性不是框架自动赋予的。",
+      "id": "control-quality-17",
+      "group": "evaluation",
+      "deliveryDetail": "开源评测库与 CLI"
+    },
+    {
+      "domain": "quality",
+      "name": "数据集与实验管理",
+      "role": "保存案例并在相同输入上比较不同方案。",
+      "mechanism": "将 traces/样本组成 datasets，运行版本化实验并汇总评价；代表为 Phoenix/Langfuse。",
+      "example": "把线上失败的 20 条查询纳入后续回归集。",
+      "kind": "capability",
+      "scope": "离线评测与线上反馈之间",
+      "sourceIds": [
+        "cq11",
+        "cq12"
+      ],
+      "boundary": "能保存数据集不等于它是独立 holdout；采样、泄漏和版本控制仍需研究设计。",
+      "id": "control-quality-18",
+      "group": "evaluation",
+      "deliveryDetail": "平台中的数据与实验能力"
+    },
+    {
+      "domain": "quality",
+      "name": "评分器与裁判 · scorer/grader",
+      "role": "把输出或轨迹转成可比较的评价结果。",
+      "mechanism": "规则代码、模型裁判、人工标签作为可替换评分方式；Inspect scorer 与 Phoenix evaluator 是例子。",
+      "example": "规则查金额，模型判解释完整度，人工复核争议。",
+      "kind": "capability",
+      "scope": "评测的判定层",
+      "sourceIds": [
+        "cq13",
+        "cq11"
+      ],
+      "boundary": "grader 自身也可能错；分数代表已定义标准，不直接等于业务价值。",
+      "id": "control-quality-19",
+      "group": "evaluation",
+      "deliveryDetail": "评测库接口与平台执行能力"
+    },
+    {
+      "domain": "quality",
+      "name": "对抗评测与红队 · Promptfoo",
+      "role": "用恶意或边界输入探查系统失败面。",
+      "mechanism": "组织/生成对抗输入，调用真实目标应用并评价响应。",
+      "example": "在检索资料中放入诱导指令，检查 Agent 是否违规调用外部工具。",
+      "kind": "open-source",
+      "scope": "AI 应用的安全测试",
+      "sourceIds": [
+        "cq14"
+      ],
+      "boundary": "已执行探测集上的结果不能证明所有攻击都被防住；它不是运行时授权层。",
+      "id": "control-quality-20",
+      "group": "evaluation",
+      "deliveryDetail": "开源测试工具及服务生态"
+    },
+    {
+      "domain": "ux",
+      "name": "人工介入与暂停恢复 · LangGraph interrupt",
+      "role": "把等待人类判断表示为可保存的执行状态。",
+      "mechanism": "interrupt 发出 payload，checkpointer 保存线程状态，Command(resume=...) 带回人类输入。",
+      "example": "生成退款方案后暂停，收到批准再继续。",
+      "kind": "capability",
+      "scope": "人机流程与持久化执行的连接点",
+      "sourceIds": [
+        "cq18"
+      ],
+      "boundary": "中断不自动提供审批 UI 或审批者身份认证；恢复时节点开头会重跑，需注意副作用。",
+      "id": "control-quality-21",
+      "group": "human",
+      "deliveryDetail": "运行时库能力"
+    },
+    {
+      "domain": "ux",
+      "name": "前端事件协议 · AG-UI",
+      "role": "让前端理解 Agent 当前在做什么，以及如何交互。",
+      "mechanism": "流式 run/text/tool/state/activity/subagent 事件及 interrupt/resume 表达。",
+      "example": "同一界面显示工具进度、同步表单状态并收集补充输入。",
+      "kind": "protocol",
+      "scope": "Agent backend 与用户界面之间",
+      "sourceIds": [
+        "cq15"
+      ],
+      "boundary": "不是 Agent-to-Agent 协议，也不是 UI 组件渲染器；文档单列 draft 事件，不把所有设想视为稳定能力。",
+      "id": "control-quality-22",
+      "group": "events",
+      "deliveryDetail": "开放事件协议及实现生态"
+    },
+    {
+      "domain": "ux",
+      "name": "对话内嵌应用 · MCP Apps",
+      "role": "在 Agent host 内提供可操作的图表、表单和工具界面。",
+      "mechanism": "MCP 工具声明 UI resource，host 获取 ui:// HTML 并在受限 iframe 中渲染，双方交换工具数据。",
+      "example": "查到订单后直接在对话中显示可筛选、可选择的订单表。",
+      "kind": "protocol",
+      "scope": "MCP host 内的工具 UI",
+      "sourceIds": [
+        "cq16"
+      ],
+      "boundary": "需要 host 支持；iframe/CSP 是 UI 边界，后端业务操作仍需认证和权限校验。",
+      "id": "control-quality-23",
+      "group": "events",
+      "deliveryDetail": "MCP 协议扩展及 SDK"
+    },
+    {
+      "domain": "harness",
+      "name": "类型化 Agent 开发框架 · Pydantic AI",
+      "role": "把模型、工具、依赖和输出约束组织成可编程 Agent。",
+      "mechanism": "类型化 dependencies/tools/output 与可组合 Capability，配合运行循环、图工作流及遥测集成。",
+      "example": "客服 Agent 通过注入的数据库接口查订单，返回符合 RefundDecision 结构的结果。",
+      "kind": "open-source",
+      "scope": "Agent 开发与 harness 组合；可接多个模型和外部基础设施",
+      "sourceIds": [
+        "cq19"
+      ],
+      "boundary": "类型与 schema 校验限制数据形状；内容事实、工具权限和业务正确性仍须分别验证。这里展示一种框架取向，不做框架排名。",
+      "id": "control-quality-24",
+      "group": "loop",
+      "deliveryDetail": "开源 Python 框架及配套库"
+    },
+    {
+      "domain": "harness",
+      "name": "Agent 与工作流框架 · Microsoft Agent Framework",
+      "role": "组织单 Agent、多步骤 harness 和显式工作流。",
+      "mechanism": "Agents、Harness Agent、Workflows、Integrations 四组能力，连接 sessions、context providers、middleware 和 MCP clients。",
+      "example": "分析 Agent 输出交给审批函数，再由显式工作流决定是否继续。",
+      "kind": "open-source",
+      "scope": "跨模型与集成的 Agent 开发；同时覆盖编排和运行时",
+      "sourceIds": [
+        "cq20"
+      ],
+      "boundary": "框架、云端 Agent 服务与模型服务是不同对象；各语言及 provider 的功能并不完全相同，不能由总览推定全部对等。",
+      "id": "control-quality-25",
+      "group": "workflow",
+      "deliveryDetail": "开源开发框架及语言 SDK"
+    },
+    {
+      "domain": "tools",
+      "name": "可视化低代码集成平台 · Dify",
+      "role": "把编排、知识、连接器和应用管理集中为一个产品工作区。",
+      "mechanism": "visual canvas 组合 workflow/chatflow，并连接数据、模型、工具与外部服务，提供发布和日志界面。",
+      "example": "知识检索和工单工具作为同一客服应用内的步骤。",
+      "kind": "cross-layer",
+      "scope": "跨 harness/context/tools/hosting/quality；此处按集成入口归 tools",
+      "sourceIds": [
+        "cq21"
+      ],
+      "boundary": "低代码是构建交互形态，不是独立底层协议或一个单层组件；本报告描述生态位置，不讲如何搭建，也不把流程节点等同于自主 Agent。",
+      "id": "control-quality-26",
+      "group": "connect",
+      "deliveryDetail": "跨层可视化应用与集成平台"
+    },
+    {
+      "domain": "ux",
+      "name": "编辑器与编码 Agent 协议 · ACP",
+      "role": "降低每个编辑器与每个编码 Agent 两两适配的成本。",
+      "mechanism": "Agent Client Protocol 定义客户端与 coding agent 的消息交互；本地用 JSON-RPC/stdIO，并表达 diff 等编辑器交互内容。",
+      "example": "支持 ACP 的 IDE 接入一个实现 ACP 的 coding agent。",
+      "kind": "protocol",
+      "scope": "编辑器/IDE 与编码 Agent 之间",
+      "sourceIds": [
+        "cq22"
+      ],
+      "boundary": "此处 ACP 指 Agent Client Protocol，不是其他同名 Agent 协议；不取代 MCP 工具接入或 A2A 远程 Agent 协作。完整远程支持仍被官方标为进行中。",
+      "id": "control-quality-27",
+      "group": "events",
+      "deliveryDetail": "开放协议及 SDK 生态"
+    },
+    {
+      "id": "synthesis-0",
+      "domain": "model",
+      "name": "模型客户端与 Provider 适配",
+      "role": "把模型调用接口接入应用或 Harness。",
+      "mechanism": "组织消息、工具定义、输出数据类型和流式结果；在不同接口之间做适配。",
+      "example": "Agents SDK / Pydantic AI 的模型接入；SGLang 的兼容接口。",
+      "kind": "library",
+      "deliveryDetail": "SDK / 框架中的通用能力",
+      "scope": "多个实现的功能归纳",
+      "sourceIds": [
+        "ex01",
+        "cq19",
+        "rt02"
+      ],
+      "boundary": "兼容同一种请求格式不代表各模型的工具、推理、上下文行为完全相同。",
+      "group": "serving"
+    },
+    {
+      "id": "synthesis-1",
+      "domain": "harness",
+      "name": "子 Agent、Handoff 与委派",
+      "role": "让一个执行体调用或移交任务给另一个执行体。",
+      "mechanism": "子任务可以保留自己的上下文；handoff 改变当前控制方；编排器再汇总结果或续接。",
+      "example": "Agents SDK handoff；Deep Agents subagents。",
+      "kind": "library",
+      "deliveryDetail": "SDK / 框架中的通用能力",
+      "scope": "多个实现的功能归纳",
+      "sourceIds": [
+        "ex01",
+        "ex03"
+      ],
+      "boundary": "委派策略与 A2A 互操作是两个维度；本地子 Agent 不必使用 A2A。",
+      "group": "workflow"
+    },
+    {
+      "id": "synthesis-2",
+      "domain": "harness",
+      "name": "Hook 与 Middleware 扩展点",
+      "role": "在生命周期边界接入自定义行为。",
+      "mechanism": "在调用前后、状态更新或模型步骤周围运行钩子，处理日志、规则或上下文。",
+      "example": "Claude Agent SDK hooks；Microsoft Agent Framework middleware。",
+      "kind": "library",
+      "deliveryDetail": "SDK / 框架中的通用能力",
+      "scope": "多个实现的功能归纳",
+      "sourceIds": [
+        "ex02",
+        "cq20"
+      ],
+      "boundary": "钩子是扩展机制；是否能阻断调用、修改数据需看具体事件的契约。",
+      "group": "loop"
+    }
+  ],
+  "domains": [
+    {
+      "id": "model",
+      "num": "01",
+      "name": "模型接入与推理",
+      "en": "Model & inference",
+      "question": "生成能力如何被提供给 Agent",
+      "summary": "模型 API 适配、推理引擎、结构化输出、计算缓存。属于通用 AI Infra 与 Agent 的交界。",
+      "boundary": "不是持久会话，也不负责业务工具的实际执行。",
+      "groups": [
+        {
+          "id": "serving",
+          "title": "服务与模型适配",
+          "caption": "API / serving / provider adapter",
+          "components": [
+            "supplement-00",
+            "synthesis-0"
+          ]
+        },
+        {
+          "id": "decoding",
+          "title": "输出与解码",
+          "caption": "schema / grammar / tool-call parser",
+          "components": [
+            "supplement-02"
+          ]
+        },
+        {
+          "id": "cache",
+          "title": "推理计算缓存",
+          "caption": "prefix / KV cache",
+          "components": [
+            "supplement-01",
+            "context-data-11"
+          ]
+        }
+      ],
+      "related": [
+        "harness",
+        "control"
+      ]
+    },
+    {
+      "id": "harness",
+      "num": "02",
+      "name": "Harness 与任务编排",
+      "en": "Harness & orchestration",
+      "question": "把模型变成能持续行动的执行体",
+      "summary": "loop、工具分发、上下文装配接口、状态图、中断与委派。一个框架通常跨越多个域。",
+      "boundary": "“运行时”可能指进程内 loop，也可能指云托管，需看具体责任。",
+      "groups": [
+        {
+          "id": "loop",
+          "title": "Loop 与预组装框架",
+          "caption": "runner / hooks / agents SDK",
+          "components": [
+            "execution-cloud-00",
+            "execution-cloud-01",
+            "control-quality-24",
+            "synthesis-2"
+          ]
+        },
+        {
+          "id": "workflow",
+          "title": "流程与委派",
+          "caption": "graph / handoff / subagents",
+          "components": [
+            "execution-cloud-02",
+            "control-quality-25",
+            "synthesis-1"
+          ]
+        },
+        {
+          "id": "recovery",
+          "title": "状态与恢复",
+          "caption": "checkpoint / interrupt / replay",
+          "components": [
+            "execution-cloud-03"
+          ]
+        }
+      ],
+      "related": [
+        "model",
+        "context",
+        "tools",
+        "hosting"
+      ]
+    },
+    {
+      "id": "context",
+      "num": "03",
+      "name": "Context 与记忆",
+      "en": "Context & data",
+      "question": "决定模型现在看到什么、以后记得什么",
+      "summary": "从文档摄取、索引和检索，到上下文组装、压缩、跨会话记忆及其维护。",
+      "boundary": "Memory 是功能类别；本地库、自建服务和托管 API 都可提供 Memory 基础能力。",
+      "groups": [
+        {
+          "id": "ingest",
+          "title": "摄取与知识加工",
+          "caption": "parse / chunk / metadata / index",
+          "components": [
+            "context-data-00",
+            "context-data-01",
+            "context-data-02",
+            "context-data-03"
+          ]
+        },
+        {
+          "id": "retrieve",
+          "title": "检索与排序",
+          "caption": "BM25 / dense / hybrid / rerank / graph",
+          "components": [
+            "context-data-04",
+            "context-data-05",
+            "context-data-06",
+            "context-data-07",
+            "context-data-08"
+          ]
+        },
+        {
+          "id": "assemble",
+          "title": "上下文装配",
+          "caption": "budget / compaction / disclosure",
+          "components": [
+            "context-data-09",
+            "context-data-10"
+          ]
+        },
+        {
+          "id": "memory",
+          "title": "长期记忆生命周期",
+          "caption": "extract / consolidate / conflict / delete",
+          "components": [
+            "context-data-13",
+            "context-data-14",
+            "context-data-15",
+            "context-data-16",
+            "context-data-17",
+            "context-data-18"
+          ]
+        }
+      ],
+      "related": [
+        "harness",
+        "workspace",
+        "control",
+        "quality"
+      ]
+    },
+    {
+      "id": "tools",
+      "num": "04",
+      "name": "能力接入与互操作",
+      "en": "Tools & interoperability",
+      "question": "把系统能力、方法和 Agent 接起来",
+      "summary": "连接器、工具注册发现、MCP、A2A、Skills。协议、技能包与服务不是同一类交付物。",
+      "boundary": "MCP server 提供能力，不自动提供可靠业务判断；A2A 也不等于多 Agent 策略。",
+      "groups": [
+        {
+          "id": "connect",
+          "title": "连接器与工具网关",
+          "caption": "API wrapping / tool search",
+          "components": [
+            "control-quality-02",
+            "control-quality-03",
+            "control-quality-26"
+          ]
+        },
+        {
+          "id": "protocol",
+          "title": "协议与发现",
+          "caption": "MCP / A2A / registry / ACP",
+          "components": [
+            "control-quality-00",
+            "control-quality-01",
+            "control-quality-07"
+          ]
+        },
+        {
+          "id": "assets",
+          "title": "可复用能力资产",
+          "caption": "skills / prompts / resources",
+          "components": [
+            "context-data-20"
+          ]
+        }
+      ],
+      "related": [
+        "harness",
+        "context",
+        "control",
+        "ux"
+      ]
+    },
+    {
+      "id": "workspace",
+      "num": "05",
+      "name": "工作空间与文件",
+      "en": "Workspace & artifacts",
+      "question": "文件、状态、产物究竟放在哪里",
+      "summary": "虚拟文件后端、文件型记忆、持久卷、版本化制品和可审计工作区。",
+      "boundary": "持久文件不等于自动可见的记忆；文件快照不撤销外部系统副作用。",
+      "groups": [
+        {
+          "id": "filesystem",
+          "title": "文件接口与工作区",
+          "caption": "read / edit / virtual filesystem",
+          "components": [
+            "supplement-03",
+            "execution-cloud-06"
+          ]
+        },
+        {
+          "id": "persistent",
+          "title": "持久状态与版本",
+          "caption": "MemFS / mounts / audit store",
+          "components": [
+            "supplement-04",
+            "execution-cloud-07",
+            "context-data-19"
+          ]
+        },
+        {
+          "id": "artifact",
+          "title": "输出制品",
+          "caption": "versioned artifacts / object storage",
+          "components": [
+            "execution-cloud-08"
+          ]
+        }
+      ],
+      "related": [
+        "context",
+        "execution",
+        "hosting"
+      ]
+    },
+    {
+      "id": "execution",
+      "num": "06",
+      "name": "隔离与环境执行",
+      "en": "Sandbox & environment",
+      "question": "Agent 的动作在哪里真正发生",
+      "summary": "容器、用户态内核、microVM、浏览器/桌面驱动、远程 sandbox 及快照生命周期。",
+      "boundary": "BrowserContext、容器、microVM 是不同隔离边界；“sandbox”不是统一安全等级。",
+      "groups": [
+        {
+          "id": "isolation",
+          "title": "隔离原语",
+          "caption": "container / gVisor / microVM",
+          "components": [
+            "execution-cloud-09",
+            "execution-cloud-10",
+            "execution-cloud-11"
+          ]
+        },
+        {
+          "id": "interaction",
+          "title": "浏览器与桌面",
+          "caption": "driver / screenshot / remote browser",
+          "components": [
+            "execution-cloud-12",
+            "execution-cloud-13",
+            "execution-cloud-14"
+          ]
+        },
+        {
+          "id": "sandbox",
+          "title": "托管沙箱与生命周期",
+          "caption": "image / snapshot / pause / volume",
+          "components": [
+            "execution-cloud-22",
+            "execution-cloud-23",
+            "execution-cloud-24"
+          ]
+        }
+      ],
+      "related": [
+        "workspace",
+        "tools",
+        "control",
+        "hosting"
+      ]
+    },
+    {
+      "id": "hosting",
+      "num": "07",
+      "name": "运行服务与调度",
+      "en": "Hosting & operations",
+      "question": "让大量 Agent 作为服务持续运行",
+      "summary": "任务队列、定时唤醒、状态化执行实体、自带代码部署与托管 Harness。",
+      "boundary": "托管你的进程与替你维护 Agent loop，是两个不同产品边界。",
+      "groups": [
+        {
+          "id": "schedule",
+          "title": "任务调度",
+          "caption": "queue / worker / cron / event",
+          "components": [
+            "execution-cloud-04",
+            "execution-cloud-05"
+          ]
+        },
+        {
+          "id": "stateful",
+          "title": "状态化运行实体",
+          "caption": "actor / durable object / sessions",
+          "components": [
+            "execution-cloud-15"
+          ]
+        },
+        {
+          "id": "managed",
+          "title": "托管运行与 Harness",
+          "caption": "BYO code / managed loop / scaling",
+          "components": [
+            "execution-cloud-16",
+            "execution-cloud-17",
+            "execution-cloud-18",
+            "execution-cloud-19",
+            "execution-cloud-20",
+            "execution-cloud-21"
+          ]
+        }
+      ],
+      "related": [
+        "harness",
+        "workspace",
+        "control",
+        "quality"
+      ]
+    },
+    {
+      "id": "control",
+      "num": "08",
+      "name": "身份、权限与网关",
+      "en": "Identity & control",
+      "question": "谁在行动、可以访问什么、花多少",
+      "summary": "工作负载身份、用户委托、凭据托管、模型网关、预算配额、确定性策略和语义防护。",
+      "boundary": "提示词里的要求不等于实际授权；策略决策还需要执行点落实。",
+      "groups": [
+        {
+          "id": "identity",
+          "title": "身份与委托",
+          "caption": "OAuth / workload identity / token vault",
+          "components": [
+            "control-quality-04",
+            "control-quality-05",
+            "control-quality-06"
+          ]
+        },
+        {
+          "id": "gateway",
+          "title": "网关与资源控制",
+          "caption": "routing / fallback / budget / rate limit",
+          "components": [
+            "control-quality-08",
+            "control-quality-09"
+          ]
+        },
+        {
+          "id": "policy",
+          "title": "策略与语义防护",
+          "caption": "OPA / PEP / guardrails",
+          "components": [
+            "control-quality-10",
+            "control-quality-11"
+          ]
+        }
+      ],
+      "related": [
+        "model",
+        "tools",
+        "execution",
+        "hosting"
+      ]
+    },
+    {
+      "id": "quality",
+      "num": "09",
+      "name": "观测、评测与改进",
+      "en": "Observe · evaluate · improve",
+      "question": "知道发生了什么，检验结果并改进",
+      "summary": "遥测约定、插桩、轨迹平台、数据集、评测 runner、grader、红队，以及开发时优化。",
+      "boundary": "日志不等于评测；修改 prompt、整理 memory、训练权重是不同改进机制。",
+      "groups": [
+        {
+          "id": "telemetry",
+          "title": "遥测与轨迹平台",
+          "caption": "OTel / instrumentation / sessions",
+          "components": [
+            "control-quality-12",
+            "control-quality-13",
+            "control-quality-14",
+            "control-quality-15"
+          ]
+        },
+        {
+          "id": "evaluation",
+          "title": "评测与验证",
+          "caption": "dataset / runner / grader / red team",
+          "components": [
+            "supplement-05",
+            "control-quality-17",
+            "control-quality-18",
+            "control-quality-19",
+            "control-quality-20"
+          ]
+        },
+        {
+          "id": "improvement",
+          "title": "资产与优化",
+          "caption": "prompt versions / DSPy / rollout training",
+          "components": [
+            "supplement-06",
+            "supplement-07",
+            "control-quality-16"
+          ]
+        }
+      ],
+      "related": [
+        "harness",
+        "context",
+        "control",
+        "hosting"
+      ]
+    },
+    {
+      "id": "ux",
+      "num": "10",
+      "name": "人机界面与交付",
+      "en": "Human interaction",
+      "question": "把 Agent 过程接回人和业务界面",
+      "summary": "运行事件、状态同步、对话内应用、人工介入、实时语音、编辑器及多模态交互。",
+      "boundary": "界面协议不授予业务权限；人工确认也需要绑定真实工具参数和状态。",
+      "groups": [
+        {
+          "id": "events",
+          "title": "前端协议与界面",
+          "caption": "AG-UI / MCP Apps / client protocol",
+          "components": [
+            "control-quality-22",
+            "control-quality-23",
+            "control-quality-27"
+          ]
+        },
+        {
+          "id": "human",
+          "title": "人工控制",
+          "caption": "approval / interrupt / resume",
+          "components": [
+            "control-quality-21"
+          ]
+        },
+        {
+          "id": "realtime",
+          "title": "实时多模态",
+          "caption": "WebRTC / STT / TTS / turn detection",
+          "components": [
+            "supplement-08"
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "harness",
+        "control"
+      ]
+    }
+  ],
+  "platforms": [
+    {
+      "id": "p0",
+      "name": "AWS AgentCore Runtime",
+      "kind": "自带代码托管",
+      "sourceIds": [
+        "ex12"
+      ],
+      "domains": [
+        "harness",
+        "context",
+        "tools",
+        "workspace",
+        "execution",
+        "hosting",
+        "control",
+        "quality"
+      ],
+      "summary": "你提供 loop / framework；平台承接运行环境。",
+      "boundary": "AgentCore Runtime 与 Harness 要分开看。",
+      "cells": {
+        "harness": "自带",
+        "context": "另接",
+        "tools": "另接",
+        "workspace": "内置",
+        "execution": "隔离",
+        "hosting": "托管",
+        "control": "入口",
+        "quality": "接入"
+      }
+    },
+    {
+      "id": "p1",
+      "name": "AWS AgentCore Harness",
+      "kind": "托管 Harness",
+      "sourceIds": [
+        "ex12",
+        "ex18"
+      ],
+      "domains": [
+        "harness",
+        "context",
+        "tools",
+        "workspace",
+        "execution",
+        "hosting",
+        "control",
+        "quality"
+      ],
+      "summary": "平台提供 Strands 驱动的 loop，运行在 Runtime 内。",
+      "boundary": "发布记录标 GA；这只说明发布状态，不证明任务效果。",
+      "cells": {
+        "harness": "托管",
+        "context": "配置",
+        "tools": "配置",
+        "workspace": "内置",
+        "execution": "配套",
+        "hosting": "托管",
+        "control": "配置",
+        "quality": "内置"
+      }
+    },
+    {
+      "id": "p2",
+      "name": "Google Agent Platform · Runtime 路线",
+      "kind": "托管平台组合",
+      "sourceIds": [
+        "ex13"
+      ],
+      "domains": [
+        "harness",
+        "context",
+        "tools",
+        "execution",
+        "hosting",
+        "control",
+        "quality"
+      ],
+      "summary": "Agent Runtime 配合 Sessions、Memory Bank、Code Execution 等服务。",
+      "boundary": "旧 Agent Engine 文档已迁移到当前平台；各服务独立确认可用性。",
+      "cells": {
+        "harness": "自带",
+        "context": "配套",
+        "tools": "接入",
+        "execution": "配套",
+        "hosting": "托管",
+        "control": "配套",
+        "quality": "配套"
+      }
+    },
+    {
+      "id": "p3",
+      "name": "Microsoft Foundry Agent Service",
+      "kind": "配置式 + 代码式",
+      "sourceIds": [
+        "ex14"
+      ],
+      "domains": [
+        "harness",
+        "context",
+        "tools",
+        "execution",
+        "hosting",
+        "control",
+        "quality",
+        "ux"
+      ],
+      "summary": "Prompt agents 与 hosted agents 是不同托管边界。",
+      "boundary": "模块发布状态各异，不能给整个平台贴统一 GA 标签。",
+      "cells": {
+        "harness": "两种",
+        "context": "会话",
+        "tools": "配套",
+        "execution": "配套",
+        "hosting": "托管",
+        "control": "内置",
+        "quality": "内置",
+        "ux": "发布"
+      }
+    },
+    {
+      "id": "p4",
+      "name": "OpenAI Agents API",
+      "kind": "托管 Harness",
+      "sourceIds": [
+        "ex15"
+      ],
+      "domains": [
+        "harness",
+        "context",
+        "workspace",
+        "execution",
+        "hosting"
+      ],
+      "summary": "托管 Codex harness，管理会话与恢复，支持不同沙箱环境。",
+      "boundary": "与应用内 Agents SDK 区分；自托管 sandbox 不等于本地 harness。",
+      "cells": {
+        "harness": "托管",
+        "context": "压缩",
+        "workspace": "内置",
+        "execution": "环境",
+        "hosting": "托管"
+      }
+    },
+    {
+      "id": "p5",
+      "name": "Claude Managed Agents",
+      "kind": "托管 Harness / Beta",
+      "sourceIds": [
+        "ex16"
+      ],
+      "domains": [
+        "harness",
+        "workspace",
+        "execution",
+        "hosting"
+      ],
+      "summary": "托管持久会话，提供环境与事件模型。",
+      "boundary": "当前标 beta；不能把客户端 computer toolset 自动算成内置功能。",
+      "cells": {
+        "harness": "托管",
+        "workspace": "内置",
+        "execution": "环境",
+        "hosting": "托管"
+      }
+    },
+    {
+      "id": "p6",
+      "name": "Cloudflare Agents",
+      "kind": "SDK + 状态化托管底座",
+      "sourceIds": [
+        "ex11"
+      ],
+      "domains": [
+        "harness",
+        "tools",
+        "hosting",
+        "context"
+      ],
+      "summary": "Agent SDK 基于 Durable Objects 组合状态、WebSockets、调度等。",
+      "boundary": "Scheduler 等 stable；Queue/Tasks/Browser 等有 experimental 标记。",
+      "cells": {
+        "harness": "SDK",
+        "tools": "接入",
+        "hosting": "托管",
+        "context": "状态"
+      }
+    },
+    {
+      "id": "p7",
+      "name": "E2B / Daytona / Modal",
+      "kind": "专项执行服务",
+      "sourceIds": [
+        "ex19",
+        "ex20",
+        "ex21",
+        "ex22",
+        "ex23"
+      ],
+      "domains": [
+        "execution",
+        "workspace"
+      ],
+      "summary": "提供隔离环境与生命周期能力，Agent loop 由调用方提供或另行组合。",
+      "boundary": "镜像、磁盘快照、内存快照、持久卷和 TTL 不能相互替代。",
+      "cells": {
+        "execution": "专项",
+        "workspace": "文件"
+      }
+    },
+    {
+      "id": "p8",
+      "name": "LiveKit Agents + Cloud",
+      "kind": "实时交互框架与托管",
+      "sourceIds": [
+        "rt07"
+      ],
+      "domains": [
+        "harness",
+        "ux",
+        "hosting",
+        "quality"
+      ],
+      "summary": "将实时媒体、Agent server/dispatch 与云端观测组合。",
+      "boundary": "跨多个功能域；属于实时 Agent 生态，不是通用 Harness 的同义词。",
+      "cells": {
+        "harness": "SDK",
+        "ux": "实时",
+        "hosting": "托管",
+        "quality": "观测"
+      }
+    }
+  ]
+}</script>
+<script>
+'use strict';
+const DATA=JSON.parse(document.getElementById('atlas-data').textContent);
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const domains=Object.fromEntries(DATA.domains.map(d=>[d.id,d])), components=Object.fromEntries(DATA.components.map(c=>[c.id,c])), sources=Object.fromEntries(DATA.sources.map(s=>[s.id,s])), platforms=Object.fromEntries(DATA.platforms.map(p=>[p.id,p]));
+const kinds={'open-source':'开源软件','library':'开发库 / SDK','protocol':'协议 / 规范','managed-service':'托管服务','research':'研究 / 演进机制','standard':'标准 / 约定','multiple':'多种交付形态','cross-layer':'跨层应用平台','capability':'系统能力 / 策略'};
+const niceKind=k=>kinds[k]||k;
+const directions=[
+ {id:'build',name:'构建与决策',question:'Agent 的执行体从哪里来？',summary:'模型服务提供生成能力；Harness 和编排把它组织成可持续行动的执行体。',ids:['model','harness']},
+ {id:'information',name:'信息与能力连接',question:'它知道什么、能接入什么？',summary:'Context/Data 组织信息与记忆；工具协议与连接器接通外部能力。',ids:['context','tools']},
+ {id:'run',name:'环境与运行支撑',question:'它在哪里工作，怎样持续运行？',summary:'文件工作区保存内容，隔离环境执行动作，托管与调度负责生命周期。',ids:['workspace','execution','hosting']},
+ {id:'assurance',name:'控制、质量与交互',question:'谁约束它、验证它、使用它？',summary:'身份和策略控制权限，观测与评测提供证据，界面把过程与结果交回人。',ids:['control','quality','ux']}
+];
+const directionFor=id=>directions.find(x=>x.ids.includes(id));
+$('directions').innerHTML=directions.map((x,i)=>`<article class="direction-card"><button class="direction-title" data-direction="${x.id}" aria-haspopup="dialog"><span class="kicker">第 2 级 / ${String(i+1).padStart(2,'0')}</span><strong>${esc(x.name)} <span>↗</span></strong><small>${esc(x.question)}</small></button><div class="domain-branches">${x.ids.map(id=>{const d=domains[id];return `<button data-domain="${id}" class="domain-leaf" aria-haspopup="dialog"><span class="leaf-level">第 3 级</span><strong>${esc(d.name)} ↗</strong><small>${esc(d.question)}</small><span class="branch-count">往下 ${d.groups.length} 个子系统</span></button>`;}).join('')}</div></article>`).join('');
+$('domain-directory').innerHTML=DATA.domains.map(d=>`<article class="annotation"><span class="kicker">${esc(directionFor(d.id).name)} / ${d.num}</span><button class="directory-title" data-domain="${d.id}">${esc(d.name)} ↗</button><p>${esc(d.question)}</p><div class="tree-children">${d.groups.map(g=>`<button class="tree-item" data-group="${d.id}:${g.id}"><strong>${esc(g.title)} ↗</strong><small>${esc(g.caption)}</small></button>`).join('')}</div></article>`).join('');
+$('stats').innerHTML=`<span><b>4</b>大方向</span><span><b>${DATA.domains.length}</b>功能域</span><span><b>${DATA.domains.reduce((n,d)=>n+d.groups.length,0)}</b>下一层分支</span><span>具体实现按需查看</span>`;
+DATA.domains.forEach(d=>$('domain-filter').add(new Option(d.name,d.id)));
+[...new Set(DATA.components.map(c=>c.kind))].sort().forEach(k=>$('kind-filter').add(new Option(niceKind(k),k)));
+function searchText(c){return [c.name,c.role,c.mechanism,c.example,c.scope,c.boundary,domains[c.domain].name,c.domain,c.kind,niceKind(c.kind),...(c.sourceIds||[]).map(id=>sources[id].title)].join(' ').toLowerCase();}
+function catalog(){const q=$('catalog-query').value.trim().toLowerCase(),d=$('domain-filter').value,k=$('kind-filter').value;const list=DATA.components.filter(c=>(!d||d===c.domain)&&(!k||k===c.kind)&&(!q||searchText(c).includes(q)));$('catalog-count').textContent=`${list.length} / ${DATA.components.length} 条；点击打开完整组件说明`;$('catalog-grid').innerHTML=list.map(c=>`<button class="component-card" data-component="${c.id}" aria-haspopup="dialog"><span class="path">${esc(domains[c.domain].name)} / ${esc(domains[c.domain].groups.find(g=>g.id===c.group).title)}</span><strong>${esc(c.name)}</strong><p>${esc(c.role)}</p><div class="bottom"><span>${esc(niceKind(c.kind))}</span><span>机制 · 实现 · 证据 ↗</span></div></button>`).join('')||'<p class="muted">没有匹配结果。可清空关键词或放宽分类。</p>';}
+['catalog-query','domain-filter','kind-filter'].forEach(id=>$(id).addEventListener('input',catalog));catalog();
+const matrixDomains=DATA.domains.slice(1);$('cloud-table').innerHTML=`<thead><tr><th>交付物 / 责任边界</th>${matrixDomains.map(d=>`<th title="${esc(d.name)}">${esc(({harness:'Harness',context:'Context',tools:'接入',workspace:'文件',execution:'执行',hosting:'托管',control:'控制',quality:'观测评测',ux:'交互'})[d.id])}</th>`).join('')}</tr></thead><tbody>${DATA.platforms.map(p=>`<tr><td><button data-platform="${p.id}" aria-haspopup="dialog">${esc(p.name)} ↗</button><br><small>${esc(p.kind)}</small></td>${matrixDomains.map(d=>`<td class="matrix-cell">${p.cells[d.id]?`<button data-platform="${p.id}" title="${esc(p.name)}：${esc(d.name)} / ${esc(p.cells[d.id])}" aria-label="${esc(p.name)}：${esc(d.name)} / ${esc(p.cells[d.id])}">${esc(p.cells[d.id])}</button>`:'<span class="empty-mark">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody>`;
+$('source-count').textContent=DATA.sources.length+' 条核查记录 / '+new Set(DATA.sources.map(s=>new URL(s.url).hostname)).size+' 个来源站点（非独立厂商数）';
+$('sources').innerHTML=DATA.sources.map(s=>`<button class="source-row" data-source="${s.id}" aria-haspopup="dialog"><small>${esc(s.id)}</small><strong>${esc(s.title)}</strong><span>${esc(new URL(s.url).hostname)} ↗</span></button>`).join('');
+let activeTab='map';const tabY={map:0,catalog:0,cloud:0,reading:0};
+function selectTab(id){if(id===activeTab)return;tabY[activeTab]=scrollY;activeTab=id;document.querySelectorAll('[role=tabpanel]').forEach(e=>e.hidden=e.id!=='view-'+id);document.querySelectorAll('[role=tab]').forEach(e=>{e.setAttribute('aria-selected',e.dataset.tab===id);e.tabIndex=e.dataset.tab===id?0:-1;});window.scrollTo({top:tabY[id]||0,behavior:'instant'});}
+document.querySelector('.nav').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const ids=['map','catalog','cloud','reading'];let n=ids.indexOf(activeTab);n=e.key==='Home'?0:e.key==='End'?3:(n+(e.key==='ArrowRight'?1:3))%4;selectTab(ids[n]);$('tab-'+ids[n]).focus({preventScroll:true});});
+const drawer=$('drawer'),body=$('drawer-body');let stack=[],opener=null,savedY=0;
+function current(){return stack[stack.length-1];}
+function openState(state){if(drawer.open){current().scroll=body.scrollTop;current().focus=document.activeElement?.dataset?.component||null;}else{savedY=scrollY;opener=document.activeElement;stack=[];document.body.classList.add('modal-open');drawer.showModal();}stack.push({...state,scroll:0});renderState();}
+function back(){if(stack.length>1){stack.pop();renderState(true);}else closeDrawer();}
+function closeDrawer(){if(!drawer.open)return;drawer.close();document.body.classList.remove('modal-open');window.scrollTo({top:savedY,behavior:'instant'});if(opener?.isConnected)opener.focus({preventScroll:true});stack=[];}
+drawer.addEventListener('cancel',e=>{e.preventDefault();closeDrawer();});drawer.addEventListener('click',e=>{if(e.target===drawer){const r=drawer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right)closeDrawer();}});$('drawer-close').onclick=closeDrawer;$('drawer-back').onclick=back;
+function evidence(ids){return [...new Set(ids)].map(id=>{const s=sources[id];return `<div class="evidence-block"><button class="source-action" data-source="${id}">${esc(id)} · ${esc(s.title)} ↗</button><p>${esc(s.claim)}</p><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">打开一手原文（新标签） ↗</a></div>`;}).join('');}
+function groupOf(c){return domains[c.domain].groups.find(g=>g.id===c.group);}
+function treeItem(c){return `<button class="tree-item" data-component="${c.id}" aria-haspopup="dialog"><span class="count">↗</span><strong>${esc(c.name)}</strong><small>${esc(c.role)}</small><small>${esc(niceKind(c.kind))}</small></button>`;}
+const relationship={model:'调用与输出',harness:'运行与编排',context:'信息装配',tools:'能力接口',workspace:'状态载体',execution:'实际执行',hosting:'部署与调度',control:'权限与资源',quality:'验证与反馈',ux:'人机交互'};
+function domainView(d){return `<div class="kicker">${d.num} / ${esc(d.en)}</div><h2 id="drawer-title" tabindex="-1">${esc(d.name)}</h2><p class="lead">${esc(d.question)}</p><p style="margin-top:10px">${esc(d.summary)}</p><div class="tree-root">${esc(d.name)} · ${d.groups.reduce((n,g)=>n+g.components.length,0)} 个组件</div><div class="tree-children">${d.groups.map(g=>`<button class="tree-item" data-group="${d.id}:${g.id}"><span class="count">${g.components.length} ›</span><strong>${esc(g.title)}</strong><small>${esc(g.caption)}</small></button>`).join('')}</div><h3>和相邻领域的关系</h3><div class="relations">${d.related.map(id=>`<div class="relation"><span>${esc(relationship[id])}</span><span>↔</span><button data-domain="${id}">${esc(domains[id].name)} ↗</button></div>`).join('')}</div><div class="note"><strong>分类边界：</strong>${esc(d.boundary)}</div><p class="small-callout">本域拆分与关系是研究归纳；具体组件页提供官方文档支持。</p>`;}
+function componentView(c){return `<span class="tag badge">${esc(niceKind(c.kind))}</span><h2 id="drawer-title" tabindex="-1">${esc(c.name)}</h2><p class="lead">${esc(c.role)}</p><div class="mini-diagram"><div class="line"><b>${esc(domains[c.domain].name)}</b><i>包含</i><b>${esc(groupOf(c).title)}</b></div><div class="line"><i>└</i><b>${esc(c.name)}</b></div></div><div class="section-title">具体机制 / WHAT IT DOES</div><p>${esc(c.mechanism)}</p><div class="section-title">代表实现与说明性例子</div><div class="detail-block"><p>${esc(c.example)}</p></div><div class="section-title">交付形态与作用范围</div><p>${esc(c.deliveryDetail)} · ${esc(c.scope)}</p><div class="note"><strong>不要混同：</strong>${esc(c.boundary)}</div><div class="section-title">一手依据 / 功能与边界</div>${evidence(c.sourceIds)}<p class="small-callout">功能事实来自上列资料；分类、相邻关系和解释性例子为本文归纳。未对该组件做本地效果测试。</p>`;}
+function platformView(p){return `<span class="tag badge">${esc(p.kind)}</span><h2 id="drawer-title" tabindex="-1">${esc(p.name)}</h2><p class="lead">${esc(p.summary)}</p><div class="tree-root">这个交付物的代表封装关系</div><div class="tree-children">${p.domains.map(id=>`<button class="tree-item" data-domain="${id}"><strong>${esc(domains[id].name)} ↗</strong><small>${esc(p.cells[id])} · ${esc(domains[id].question)}</small></button>`).join('')}</div><div class="note"><strong>托管边界：</strong>${esc(p.boundary)}</div><p>文字标注区分平台提供、配套服务和调用方接入。未标注的领域不代表不支持；同一领域不保证 API 或责任相同。</p><h3>核查依据</h3>${evidence(p.sourceIds)}`;}
+function crumbFor(s){let bits=[`<button data-crumb-home>生态总图</button>`];let c=s.type==='component'?components[s.id]:null;let d=s.type==='domain'?domains[s.id]:s.type==='group'?domains[s.domain]:c?domains[c.domain]:null;if(s.type==='direction'){bits.push(`<span>${esc(directions.find(x=>x.id===s.id).name)}</span>`);}if(d){bits.push(`<button data-direction="${directionFor(d.id).id}">${esc(directionFor(d.id).name)}</button>`);bits.push(`<button data-domain="${d.id}">${esc(d.name)}</button>`);if(s.type==='group'||c){const g=c?groupOf(c):d.groups.find(g=>g.id===s.id);bits.push(`<button data-group="${d.id}:${g.id}">${esc(g.title)}</button>`);}if(c)bits.push(`<span>组件</span>`);}else bits.push(`<span>${({platform:'云端封装',source:'资料依据',search:'全局查找',info:'阅读说明'})[s.type]||'详情'}</span>`);return bits.join('<span> / </span>');}
+function siblings(s){if(s.type==='direction')return directions.map(x=>({type:'direction',id:x.id}));if(s.type==='domain')return DATA.domains.map(d=>({type:'domain',id:d.id}));if(s.type==='component')return groupOf(components[s.id]).components.map(id=>({type:'component',id}));if(s.type==='group')return domains[s.domain].groups.map(g=>({type:'group',domain:s.domain,id:g.id}));if(s.type==='platform')return DATA.platforms.map(p=>({type:'platform',id:p.id}));return [];}
+function renderState(restoring=false){const s=current();let html='';if(s.type==='direction'){const x=directions.find(d=>d.id===s.id);html=`<div class="kicker">第 2 级 / 大方向</div><h2 id="drawer-title" tabindex="-1">${esc(x.name)}</h2><p class="lead">${esc(x.question)}</p><p style="margin-top:12px">${esc(x.summary)}</p><div class="tree-root">包含 ${x.ids.length} 个功能领域</div><div class="tree-children">${x.ids.map(id=>`<button class="tree-item" data-domain="${id}"><strong>${esc(domains[id].name)} ↗</strong><small>${esc(domains[id].question)}</small></button>`).join('')}</div><div class="note">先了解这些领域各自负责什么，再选一个继续看子系统。此分组是本文的学习地图，不是行业统一标准。</div>`;}if(s.type==='domain')html=domainView(domains[s.id]);if(s.type==='group'){const d=domains[s.domain],g=d.groups.find(g=>g.id===s.id);html=`<div class="kicker">${esc(d.name)} / 子系统</div><h2 id="drawer-title" tabindex="-1">${esc(g.title)}</h2><p>${esc(g.caption)}</p><div class="tree-root">${g.components.length} 个具体组件</div><div class="tree-children">${g.components.map(id=>treeItem(components[id])).join('')}</div><div class="note">点击组件即可在当前弹窗继续阅读。上方“返回上级”保留本页滚动位置。</div>`;}if(s.type==='component')html=componentView(components[s.id]);if(s.type==='platform')html=platformView(platforms[s.id]);if(s.type==='source'){const x=sources[s.id];html=`<div class="kicker">${esc(x.id)} / SOURCE RECORD</div><h2 id="drawer-title" tabindex="-1">${esc(x.title)}</h2><p>本轮核查日期：${esc(x.checked)}</p><div class="detail-block"><h4>本来源支持的内容</h4><p>${esc(x.claim)}</p></div><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">打开官方原文（新标签页） ↗</a><h3>在报告中的组件</h3><div class="tree-children">${DATA.components.filter(c=>c.sourceIds.includes(x.id)).map(treeItem).join('')||'<p>此记录用于云端边界对照。</p>'}</div>`;}if(s.type==='search')html=`<div class="kicker">SEARCH THE ATLAS</div><h2 id="drawer-title" tabindex="-1">查找组件与项目</h2><input class="search-field" id="global-query" type="search" aria-label="全局查找" placeholder="输入中英文组件名或项目名" value="${esc(s.q||'')}"><p id="search-count" class="small-callout"></p><div class="search-results" id="search-results"></div>`;if(s.type==='info')html=infoView(s.id);body.innerHTML=html;$('crumb').innerHTML=crumbFor(s);$('drawer-back').textContent=stack.length>1?'← 返回上级':'← 回到总览';$('drawer-type').textContent=({direction:'大方向',domain:'功能域',group:'子系统',component:'具体组件',platform:'托管边界',source:'一手来源',search:'组件检索',info:'范围与解释'})[s.type];const list=siblings(s),i=list.findIndex(x=>x.id===s.id);$('prev-node').hidden=i<=0;$('next-node').hidden=i<0||i>=list.length-1;$('prev-node').onclick=()=>{stack[stack.length-1]={...list[i-1],scroll:0};renderState();};$('next-node').onclick=()=>{stack[stack.length-1]={...list[i+1],scroll:0};renderState();};if(s.type==='search'){$('global-query').addEventListener('input',()=>{s.q=$('global-query').value;renderSearch(s.q);});renderSearch(s.q||'');}requestAnimationFrame(()=>{body.scrollTop=restoring?s.scroll||0:0;const focus=restoring&&s.focus?body.querySelector(`[data-component="${s.focus}"]`):s.type==='search'?$('global-query'):$('drawer-title');focus?.focus({preventScroll:true});});}
+function renderSearch(q){q=q.trim().toLowerCase();const rows=q?DATA.components.filter(c=>searchText(c).includes(q)):[];$('search-count').textContent=q?`${rows.length} 个匹配；查看后返回会保留关键词。`:'可以搜索 MCP、MemFS、snapshot、AgentCore、reranker、授权等。';$('search-results').innerHTML=rows.map(c=>`<button data-component="${c.id}"><strong>${esc(c.name)}</strong><small>${esc(domains[c.domain].name)} / ${esc(groupOf(c).title)}</small></button>`).join('');}
+function infoView(id){const content={
+ apps:['应用产品与 Infra','应用把任务目标、业务数据和交互方式组合成用户看到的产品。Coding、研究、数据分析、客服、运营和语音是不同应用面，不是相互依赖的基础设施层。','同一应用可消费多种 Infra；同一 Infra 可服务多种应用。',`<div class="tree-root">应用产品</div><div class="tree-children">${['harness','context','tools','execution','ux'].map(x=>`<button class="tree-item" data-domain="${x}"><strong>${esc(domains[x].name)} ↗</strong><small>${esc(domains[x].question)}</small></button>`).join('')}</div>`],
+ delivery:['功能归属 × 交付形态','功能回答“负责什么”；交付形态回答“拿什么来用、由谁运行”。两者正交。Context、Sandbox 或评测均可由开源软件、自托管组件或云端服务提供。','广义 Agent Infra 包含可复用的 Harness、Context、执行、连接、控制和质量能力。狭义叫法有时只指部署与控制面，本报告不采用那个缩窄定义。',`<div class="mini-diagram"><div class="line"><b>功能轴</b><i>→</i><b>Context / Execution / Control …</b></div><div class="line"><b>交付轴</b><i>→</i><b>库 / 协议 / 服务 / 套件</b></div></div>`],
+ distinctions:['四种状态，不在同一维度','“存下来了”并不能说明它是什么。持久化是共同机制，保存对象和读取目的才决定分类。','Memory 可以由文件承载，也可以由图或数据库承载；checkpoint 可以引用文件，但本身管理的是执行恢复。',`<div class="tree-root">状态 / 信息的不同用途</div><div class="tree-children"><button class="tree-item" data-domain="workspace"><strong>文件 / Artifact</strong><small>保存字节、目录和产物版本 → 工作空间</small></button><button class="tree-item" data-group="context:memory"><strong>Memory</strong><small>保存可供未来任务复用的信息 → Context</small></button><button class="tree-item" data-group="model:cache"><strong>KV / Prefix cache</strong><small>复用模型推理计算 → 模型服务</small></button><button class="tree-item" data-group="harness:recovery"><strong>Checkpoint</strong><small>保存任务执行状态 → Harness / 编排</small></button></div>`],
+ versions:['本轮重新核查的边界','这些是阅读旧资料时最容易混淆的版本线索，不能把旧产品示例无条件写成当前实现。','来源均可在相关组件页继续打开。',`<div class="tree-children">${[['当前 MCP 规范','2026-07-28；Registry 文档仍标 preview。','tools'],['Letta','当前 MemFS 与 V1 memory blocks legacy 分开。','workspace'],['Mem0','当前 OSS 与 Platform Graph Memory 的职责不同。','context'],['Zep / Graphiti','当前托管 context 产品与开源 temporal graph 区分。','context'],['云端运行','AWS Runtime / Harness、Google 当前命名、各套件 Beta/GA 均按具体服务。','hosting']].map(([t,p,d])=>`<button class="tree-item" data-domain="${d}"><strong>${t}</strong><small>${p}</small></button>`).join('')}</div>`],
+ method:['研究方法与覆盖范围','先按功能职责拆解生态，再以当前官方文档、规范及官方仓库核对实现。报告数据与来源嵌在 HTML 内；研究笔记保存在同目录 research/。','“已核查”仅指文档支持这些能力和边界。未做源码全量审计、部署复现、供应商质量排名、价格比较或市场普查。',`<div class="detail-block"><h4>本轮产物</h4><p>${DATA.domains.length} 功能域 / ${DATA.components.length} 组件记录 / ${DATA.sources.length} 来源记录。分类为本文归纳；社区项目与云服务仅作代表实现。</p></div><div class="note">不把研究路线当作成熟产品，不把官方 GA 当作任务可靠性证明。基础模型预训练、硬件与机器人控制仅作相邻领域。</div>`]
+ }[id]||['说明','','',''];return `<div class="kicker">HOW TO READ</div><h2 id="drawer-title" tabindex="-1">${content[0]}</h2><p class="lead">${content[1]}</p>${content[3]}<p style="margin-top:18px">${content[2]}</p>`;}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab)selectTab(b.dataset.tab);else if(b.dataset.direction)openState({type:'direction',id:b.dataset.direction});else if(b.dataset.domain)openState({type:'domain',id:b.dataset.domain});else if(b.dataset.group){const [domain,id]=b.dataset.group.split(':');openState({type:'group',domain,id});}else if(b.dataset.component)openState({type:'component',id:b.dataset.component});else if(b.dataset.platform)openState({type:'platform',id:b.dataset.platform});else if(b.dataset.source)openState({type:'source',id:b.dataset.source});else if(b.dataset.open)openState({type:'info',id:b.dataset.open});else if(b.hasAttribute('data-crumb-home'))closeDrawer();});
+$('search-open').onclick=()=>openState({type:'search',q:''});document.addEventListener('keydown',e=>{if(e.key==='/'&&!drawer.open&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();openState({type:'search',q:''});}});
+function setTheme(theme){document.documentElement.dataset.theme=theme;$('theme').textContent=theme==='dark'?'浅色':'深色';try{localStorage.setItem('infra-atlas-theme',theme);}catch{}}
+let theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';try{theme=localStorage.getItem('infra-atlas-theme')||theme;}catch{}setTheme(theme);$('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+</script>
+</body>
+</html>

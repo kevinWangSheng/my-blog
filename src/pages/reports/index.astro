@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { reportGroups } from '../../data/reports';
+import { withBase } from '../../lib/url';
+
+const total = reportGroups.reduce((n, g) => n + g.items.length, 0);
+---
+
+<BaseLayout
+  title="研究报告 — piggy"
+  description="Agent 系统、软件工厂、上下文工程与模型观察的成品研究报告与演讲精读。"
+  activeNav="reports"
+>
+  <section class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+    <div class="mb-10 space-y-2.5 max-w-2xl">
+      <span class="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
+        REPORTS SHELF // {total} ENTRIES
+      </span>
+      <h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[var(--text-primary)]">
+        研究报告
+      </h1>
+      <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+        成品调研报告与演讲/视频精读。交互 HTML 版保留原始排版与图表，在新页面打开；文字版按博客阅读样式渲染。
+      </p>
+    </div>
+
+    <div class="space-y-12">
+      {reportGroups.map((g) => (
+        <section>
+          <h2 class="font-display font-bold text-xl tracking-tight text-[var(--text-primary)] mb-4">
+            {g.group}
+            <span class="ml-2 font-mono text-xs font-normal text-[var(--text-muted)]">{g.items.length}</span>
+          </h2>
+          <ul class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {g.items.map((r) => (
+              <li>
+                <a
+                  href={withBase(r.href)}
+                  class="block h-full p-4 rounded-2xl bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:shadow-[2px_2px_0px_var(--border-strong)] transition-all duration-150"
+                >
+                  <div class="flex items-center gap-2 text-[11px] font-mono text-[var(--text-muted)] mb-1.5">
+                    <span class="px-1.5 py-0.5 rounded-md bg-[var(--bg-surface-muted)]">{r.kind}</span>
+                    <span>{r.date}</span>
+                  </div>
+                  <div class="font-semibold leading-snug text-[var(--text-primary)]">{r.title}</div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

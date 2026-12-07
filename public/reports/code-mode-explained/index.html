@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code Mode 深度解析 — Claude Code 与新一代 Coding Agent 的执行范式</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F6F4EE;
+      --bg-elevated: #FFFFFF;
+      --bg-subtle: #EDE9DF;
+      --ink: #161614;
+      --ink-secondary: #4A4944;
+      --ink-muted: #7A776E;
+      --border: #DDD7C9;
+      --border-strong: #C2BAA8;
+
+      --accent: #C84B28;       /* Vermilion - Code Mode / Highlight */
+      --accent-soft: #FBEAE4;
+      --cobalt: #1E4E8C;       /* Blueprint Cobalt - Architecture */
+      --cobalt-soft: #E6EFFA;
+      --emerald: #0F6E5C;      /* Signal Emerald - Savings / Safe */
+      --emerald-soft: #E3F5F0;
+      --amber: #A66314;        /* Warning / Trade-off */
+      --amber-soft: #FBF1E1;
+
+      --code-bg: #15171A;
+      --code-surface: #1E2126;
+      --code-border: #2D323A;
+      --code-text: #E6E9EF;
+      --code-muted: #8892A2;
+
+      --font-serif: 'Newsreader', 'Noto Serif SC', 'Songti SC', Georgia, serif;
+      --font-sans: 'IBM Plex Sans', 'Noto Sans SC', 'PingFang SC', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow-sm: 0 1px 2px rgba(22, 22, 20, 0.05);
+      --shadow-md: 0 8px 24px rgba(22, 22, 20, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Subtle architectural dot grid for hero */
+    .hero-wrap {
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+      background-size: 24px 24px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .hero-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(246,244,238,0.35) 0%, rgba(246,244,238,0.92) 85%, var(--bg) 100%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 32px 56px;
+    }
+
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 20px;
+      margin-bottom: 36px;
+      border-bottom: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .masthead-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .masthead-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 48px;
+      align-items: end;
+    }
+
+    h1.hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.3rem, 4.4vw, 3.6rem);
+      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+    h1.hero-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-lead {
+      font-size: 1.125rem;
+      color: var(--ink-secondary);
+      max-width: 640px;
+      line-height: 1.75;
+    }
+    .hero-lead strong { color: var(--ink); font-weight: 600; }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .metric-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 1.65rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+    .metric-val.accent { color: var(--accent); }
+    .metric-val.emerald { color: var(--emerald); }
+    .metric-label {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    /* Main Layout: Sticky TOC + Content */
+    .page-layout {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 32px 96px;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 56px;
+      align-items: start;
+    }
+
+    .toc-rail {
+      position: sticky;
+      top: 28px;
+      font-size: 0.85rem;
+    }
+    .toc-heading {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: all 0.15s ease;
+      border-left: 2px solid transparent;
+    }
+    .toc-list a .num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+    .toc-list a:hover {
+      color: var(--ink);
+      background: var(--bg-subtle);
+    }
+    .toc-list a.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+      font-weight: 600;
+    }
+    .toc-list a.active .num { color: var(--accent); }
+
+    .toc-quickbox {
+      margin-top: 24px;
+      padding: 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+    .toc-quickbox code {
+      display: block;
+      margin-top: 8px;
+      background: var(--code-bg);
+      color: #A7F3D0;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    /* Sections */
+    main { min-width: 0; }
+
+    section.chapter {
+      padding-bottom: 64px;
+      margin-bottom: 64px;
+      border-bottom: 1px solid var(--border);
+    }
+    section.chapter:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .chapter-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.65rem, 2.6vw, 2.15rem);
+      line-height: 1.25;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 18px;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 28px 0 12px;
+    }
+
+    p {
+      margin-bottom: 16px;
+      color: var(--ink-secondary);
+    }
+    p strong { color: var(--ink); font-weight: 600; }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: var(--bg-subtle);
+      color: var(--ink);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* Callout boxes */
+    .callout {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .callout.cobalt { border-left-color: var(--cobalt); }
+    .callout.emerald { border-left-color: var(--emerald); }
+    .callout.amber { border-left-color: var(--amber); background: #FFFDF8; }
+    .callout-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--ink);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .callout p:last-child { margin-bottom: 0; }
+
+    /* First Principles Cards */
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .principle-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .principle-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cobalt);
+      background: var(--cobalt-soft);
+      width: fit-content;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+    .principle-card h4 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .principle-card p {
+      font-size: 0.88rem;
+      margin: 0;
+      line-height: 1.65;
+    }
+
+    /* Interactive Simulator */
+    .sim-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--code-border);
+      overflow: hidden;
+      margin: 28px 0;
+      box-shadow: var(--shadow-md);
+    }
+    .sim-header {
+      background: var(--code-surface);
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--code-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .sim-tabs {
+      display: flex;
+      gap: 6px;
+      background: #111316;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--code-border);
+    }
+    .sim-tab {
+      background: transparent;
+      border: none;
+      color: var(--code-muted);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .sim-tab.active-trad {
+      background: #3A2525;
+      color: #FCA5A5;
+    }
+    .sim-tab.active-code {
+      background: #14382F;
+      color: #6EE7B7;
+    }
+
+    .sim-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 7px 16px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: filter 0.15s;
+    }
+    .sim-btn:hover { filter: brightness(1.12); }
+
+    .sim-task {
+      padding: 14px 20px;
+      background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid var(--code-border);
+      font-size: 0.85rem;
+      color: #C9D1D9;
+    }
+    .sim-task span.tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #93C5FD;
+      margin-right: 8px;
+      text-transform: uppercase;
+    }
+
+    .sim-body {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      min-height: 340px;
+    }
+    .sim-log {
+      padding: 18px 20px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.65;
+      border-right: 1px solid var(--code-border);
+      max-height: 380px;
+      overflow-y: auto;
+    }
+    .log-entry {
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.03);
+      border-left: 3px solid #4B5563;
+      opacity: 0;
+      transform: translateY(4px);
+      animation: fadeSlide 0.28s forwards;
+    }
+    @keyframes fadeSlide {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .log-entry.llm { border-left-color: #60A5FA; }
+    .log-entry.tool { border-left-color: #F59E0B; }
+    .log-entry.bloat { border-left-color: #EF4444; background: rgba(239, 68, 68, 0.08); }
+    .log-entry.sandbox { border-left-color: #34D399; background: rgba(52, 211, 153, 0.07); }
+    .log-entry.result { border-left-color: #A78BFA; background: rgba(167, 139, 250, 0.08); }
+    .log-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--code-muted);
+      margin-bottom: 3px;
+    }
+
+    .sim-telemetry {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      background: #121417;
+    }
+    .tel-item {
+      border-bottom: 1px solid var(--code-border);
+      padding-bottom: 12px;
+    }
+    .tel-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .tel-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--code-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .tel-value {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .bar-track {
+      height: 8px;
+      background: #252A32;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s;
+    }
+    .tel-note {
+      font-size: 12px;
+      color: #9CA3AF;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    /* Code comparison blocks */
+    .code-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .code-panel {
+      background: var(--code-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--code-border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .code-panel-head {
+      background: var(--code-surface);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--code-border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #D1D5DB;
+    }
+    .badge-pill {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-red { background: rgba(239,68,68,0.18); color: #FCA5A5; }
+    .badge-green { background: rgba(16,185,129,0.18); color: #6EE7B7; }
+    .code-panel pre {
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      color: #E2E8F0;
+      overflow-x: auto;
+      flex: 1;
+    }
+    .kw { color: #C084FC; }
+    .fn { color: #60A5FA; }
+    .str { color: #86EFAC; }
+    .cm { color: #6B7280; font-style: italic; }
+    .num-hl { color: #FBBF24; }
+
+    /* Architecture Diagram Container */
+    .diagram-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .diagram-caption {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    /* Four-Layer Stack */
+    .stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 24px 0;
+    }
+    .stack-item {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 20px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      align-items: start;
+    }
+    .stack-layer {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cobalt);
+    }
+    .stack-layer small {
+      display: block;
+      font-weight: 400;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .stack-desc h4 {
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .stack-desc p {
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    /* Ecosystem Table & Cards */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      margin: 24px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+    th {
+      background: var(--bg-subtle);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink-secondary);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    td strong { color: var(--ink); }
+    .tag-chip {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      margin: 2px 2px 2px 0;
+    }
+
+    /* Interactive Scenario Tabs */
+    .scenario-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0 16px;
+    }
+    .scenario-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .scenario-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+    .scenario-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .scenario-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 16px;
+    }
+    .scenario-stat {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      background: var(--emerald-soft);
+      border: 1px solid #B7E4D8;
+      border-radius: var(--radius-md);
+      margin-top: 16px;
+      font-size: 0.86rem;
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    /* Anti-patterns & Tradeoffs */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 20px 0;
+    }
+    .card-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+    .card-box h4 {
+      font-size: 0.98rem;
+      margin-bottom: 10px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-box ul {
+      padding-left: 18px;
+      color: var(--ink-secondary);
+      font-size: 0.9rem;
+    }
+    .card-box li { margin-bottom: 8px; }
+
+    /* Footer */
+    footer {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 32px 56px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid, .page-layout, .sim-body, .code-split, .scenario-grid, .two-col {
+        grid-template-columns: 1fr;
+      }
+      .principles-grid { grid-template-columns: 1fr; }
+      .toc-rail { position: static; margin-bottom: 16px; }
+      .stack-item { grid-template-columns: 1fr; gap: 6px; }
+      .sim-log { border-right: none; border-bottom: 1px solid var(--code-border); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO SECTION -->
+  <header class="hero-wrap">
+    <div class="hero-inner">
+      <div class="masthead">
+        <span class="masthead-badge"><span class="dot"></span>TECHNICAL MONOGRAPH · AGENT ARCHITECTURE</span>
+        <span>CLAUDE CODE · MCP · CODEX · CODEACT</span>
+      </div>
+
+      <div class="hero-grid">
+        <div>
+          <h1 class="hero-title">深入理解 Coding Agent 的 <em>Code Mode</em></h1>
+          <p class="hero-lead">
+            当 AI Agent 从“一问一答地调用 JSON 工具”进化为<strong>“编写并执行一段代码来编排所有工具”</strong>，上下文膨胀、工具调用税与长链路延迟被彻底重构。本页完整拆解 <strong>Claude Code、Cloudflare MCP、OpenAI Responses/Codex 及 CodeAct</strong> 背后的核心原理、底层架构、适用场景与工程边界。
+          </p>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric-card">
+            <div class="metric-val emerald">-90%~99%</div>
+            <div class="metric-label">大型工具集 Schema 与中间态 Token 消耗降幅</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val accent">N → 1</div>
+            <div class="metric-label">多步串行 LLM 往返压缩为单次脚本生成与本地并发</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">V8 / WASM</div>
+            <div class="metric-label">主流沙箱运行时：Isolate、QuickJS 或容器 REPL</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">Data ⊥ Ctrl</div>
+            <div class="metric-label">数据平面（沙箱内存）与控制平面（LLM 上下文）解耦</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT + STICKY TOC -->
+  <div class="page-layout">
+    <aside class="toc-rail">
+      <div class="toc-heading">目录导航 · Contents</div>
+      <ul class="toc-list" id="tocList">
+        <li><a href="#sec-what" class="active"><span class="num">01</span>什么是 Code Mode？</a></li>
+        <li><a href="#sec-sim"><span class="num">02</span>动态对比模拟器</a></li>
+        <li><a href="#sec-arch"><span class="num">03</span>底层架构与安全护栏</a></li>
+        <li><a href="#sec-ecosystem"><span class="num">04</span>行业生态横向对比</a></li>
+        <li><a href="#sec-where"><span class="num">05</span>它会在哪里使用？</a></li>
+        <li><a href="#sec-value"><span class="num">06</span>核心作用与工程权衡</a></li>
+        <li><a href="#sec-claude"><span class="num">07</span>Claude Code 实战指南</a></li>
+      </ul>
+
+      <div class="toc-quickbox">
+        <strong>Claude Code 尝鲜开启</strong>
+        <p style="margin:4px 0 0; font-size:12px;">需 Claude Code v2.1.323+，开启后按 <code class="inline">Ctrl+O</code> 可透视隐藏的编排脚本。</p>
+        <code>export CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1<br/>claude</code>
+      </div>
+    </aside>
+
+    <main>
+
+      <!-- SECTION 01 -->
+      <section class="chapter" id="sec-what">
+        <div class="chapter-kicker">01 · PARADIGM SHIFT</div>
+        <h2>什么是 Code Mode？从“工具乒乓”到“代码编排”</h2>
+
+        <p>
+          在传统的 Coding Agent（基于 ReAct + JSON Function Calling）中，大模型与外部世界交互的方式非常机械：模型输出一个 JSON 请求调用某个工具（如 <code class="inline">Read</code>、<code class="inline">Grep</code> 或某个 MCP 接口）→ 宿主执行 → 把<strong>完整原始输出</strong>塞回 LLM 的上下文窗口 → 模型再思考下一步。这种模式在面对 20 个文件或 100 个 API 时，会产生严重的<strong>“工具调用税（Tool-Calling Tax）”</strong>。
+        </p>
+        <p>
+          <strong>Code Mode（代码模式 / Programmatic Tool Calling）</strong> 彻底改变了这一交互协议：Agent 不再一次只调用一个 JSON 工具，而是把所有可用工具（本地文件、Shell、MCP 服务器、外部 API）暴露为沙箱里的<strong>类型化代码接口（TypeScript / JavaScript / Python SDK）</strong>。大模型一次性写出一小段可执行脚本，在隔离运行时里完成<strong>循环、并发、条件分支、错误重试和数据清洗</strong>，最后只把提炼后的极简结果返回给大模型的上下文。
+        </p>
+
+        <div class="callout">
+          <div class="callout-title">💡 一句话直觉类比</div>
+          <p>
+            <strong>传统 Tool Calling</strong> 像是架构师每查一行日志、每改一个文件，都要亲自发邮件给实习生，等实习生把整本 500 页日志复印寄回来，架构师翻完再发下一封邮件；<br/>
+            <strong>Code Mode</strong> 则是架构师直接写好一段 20 行的自动化脚本发过去：“把这 50 个服务配置并行拉下来，过滤出超时的，去 Jira 查关联单号，只把最终 5 条异常摘要发给我。”
+          </p>
+        </div>
+
+        <h3>为什么这是一种更符合第一性原理的设计？</h3>
+        <div class="principles-grid">
+          <div class="principle-card">
+            <span class="principle-num">原理 01 · 训练分布</span>
+            <h4>LLM 天生更擅长写代码，而非填 JSON</h4>
+            <p>大模型在预训练阶段见过数万亿行真实 TypeScript/Python 代码，却只见过极少量人工合成的嵌套 JSON Tool Schema。用代码调用 API 与模型的固有能力分布高度对齐，组合复杂逻辑的准确率显著更高。</p>
+          </div>
+          <div class="principle-card">
+            <span class="principle-num">原理 02 · 平面解耦</span>
+            <h4>数据平面与控制平面分离</h4>
+            <p>这是计算机系统经典的架构思想。传统模式把庞大的原始数据（日志、JSON 列表）全部塞进 LLM 上下文（控制平面）；Code Mode 将中间态数据留在沙箱内存（数据平面），LLM 只保留高信噪比决策信息。</p>
+          </div>
+          <div class="principle-card">
+            <span class="principle-num">原理 03 · 图灵完备</span>
+            <h4>原生控制流与确定性计算</h4>
+            <p>JSON 工具调用没有 <code class="inline">for</code>、<code class="inline">if/else</code>、<code class="inline">try/catch</code> 或 <code class="inline">Promise.all</code>。把计数、正则匹配、排序聚合交给真正的 JS/Python 引擎，既消灭了多轮往返延迟，又彻底消除了 LLM 算术与计数幻觉。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 02 -->
+      <section class="chapter" id="sec-sim">
+        <div class="chapter-kicker">02 · INTERACTIVE COMPARISON</div>
+        <h2>动态对比模拟器：传统循环 vs Code Mode</h2>
+        <p>
+          点击下方按钮切换两种执行模式，并运行模拟追踪，直观感受同一个真实工程任务在 <strong>LLM 往返次数、Token 消耗与上下文污染</strong> 上的量级差异。
+        </p>
+
+        <div class="sim-box">
+          <div class="sim-header">
+            <div class="sim-tabs">
+              <button class="sim-tab active-trad" id="tabTrad" onclick="selectMode('trad')">传统 Tool-Call 乒乓模式</button>
+              <button class="sim-tab" id="tabCode" onclick="selectMode('code')">Code Mode 代码编排模式</button>
+            </div>
+            <button class="sim-btn" onclick="runSimulation()">▶ 运行模拟追踪</button>
+          </div>
+          <div class="sim-task">
+            <span class="tag">测试任务</span>
+            扫描仓库内 40 个微服务的 <code style="color:#FDE68A;">config.yaml</code>，找出 <code style="color:#FDE68A;">timeout &gt; 30s</code> 的服务，通过 GitHub MCP 查询最近一次修改人，并生成修复清单。
+          </div>
+          <div class="sim-body">
+            <div class="sim-log" id="simLog"></div>
+            <div class="sim-telemetry">
+              <div class="tel-item">
+                <div class="tel-label">LLM 推理往返次数 (Round-Trips)</div>
+                <div class="tel-value" id="telRounds">0 次</div>
+                <div class="tel-note" id="telRoundNote">点击“运行模拟追踪”开始观察</div>
+              </div>
+              <div class="tel-item">
+                <div class="tel-label">上下文累计 Token 占用</div>
+                <div class="tel-value" id="telTokens">0 tokens</div>
+                <div class="bar-track"><div class="bar-fill" id="barTokens"></div></div>
+                <div class="tel-note" id="telTokenNote">包含工具定义 + 原始工具输出</div>
+              </div>
+              <div class="tel-item">
+                <div class="tel-label">有效信噪比 (Signal-to-Noise)</div>
+                <div class="tel-value" id="telSnr">—</div>
+                <div class="bar-track"><div class="bar-fill" id="barSnr"></div></div>
+                <div class="tel-note" id="telSnrNote">最终有用信息占上下文比例</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3>真实执行载荷对比</h3>
+        <div class="code-split">
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span>Traditional JSON Tool Loop</span>
+              <span class="badge-pill badge-red">45+ 轮往返 / ~118K Tokens</span>
+            </div>
+            <pre><span class="cm">// Turn 1: 先列出文件</span>
+{ <span class="str">"tool"</span>: <span class="str">"Glob"</span>, <span class="str">"args"</span>: { <span class="str">"pattern"</span>: <span class="str">"services/*/config.yaml"</span> } }
+<span class="cm">// ← 返回 40 个路径写入上下文...</span>
+
+<span class="cm">// Turn 2..41: 逐个或分批读取 40 个文件</span>
+{ <span class="str">"tool"</span>: <span class="str">"Read"</span>, <span class="str">"args"</span>: { <span class="str">"path"</span>: <span class="str">"services/auth/config.yaml"</span> } }
+<span class="cm">// ← 整份 200 行 YAML 塞进上下文 (哪怕 timeout 正常!)</span>
+{ <span class="str">"tool"</span>: <span class="str">"Read"</span>, <span class="str">"args"</span>: { <span class="str">"path"</span>: <span class="str">"services/billing/config.yaml"</span> } }
+<span class="cm">// ... 重复 38 次，上下文迅速被无关配置撑爆 ...</span>
+
+<span class="cm">// Turn 42..45: 对超时的 4 个服务依次调 MCP</span>
+{ <span class="str">"tool"</span>: <span class="str">"mcp_github_commits"</span>, <span class="str">"args"</span>: { <span class="str">"path"</span>: <span class="str">"..."</span> } }
+<span class="cm">// ← 每次返回庞大的 GitHub Commit JSON</span></pre>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span>Code Mode (Sandboxed JS/TS Script)</span>
+              <span class="badge-pill badge-green">1 次生成 / ~3.8K Tokens</span>
+            </div>
+            <pre><span class="cm">// 单次生成并在沙箱中并发执行，中间数据不进入 LLM 上下文</span>
+<span class="kw">const</span> files = <span class="kw">await</span> tools.<span class="fn">glob</span>(<span class="str">"services/*/config.yaml"</span>);
+
+<span class="kw">const</span> hits = (<span class="kw">await</span> Promise.<span class="fn">all</span>(files.<span class="fn">map</span>(<span class="kw">async</span> (path) =&gt; {
+  <span class="kw">const</span> text = <span class="kw">await</span> tools.<span class="fn">read</span>({ path });
+  <span class="kw">const</span> m = text.<span class="fn">match</span>(<span class="str">/timeout:\s*(\d+)s/</span>);
+  <span class="kw">if</span> (!m || Number(m[<span class="num-hl">1</span>]) &lt;= <span class="num-hl">30</span>) <span class="kw">return null</span>;
+
+  <span class="kw">const</span> commit = <span class="kw">await</span> mcp.github.<span class="fn">lastCommit</span>({ path });
+  <span class="kw">return</span> { path, timeout: Number(m[<span class="num-hl">1</span>]), author: commit.author };
+}))).<span class="fn">filter</span>(Boolean);
+
+<span class="cm">// 只有最终 4 条精炼 JSON 返回给大模型！</span>
+<span class="kw">return</span> { totalScanned: files.length, violations: hits };</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 03 -->
+      <section class="chapter" id="sec-arch">
+        <div class="chapter-kicker">03 · UNDER THE HOOD</div>
+        <h2>底层架构解剖：四层链路与安全护栏</h2>
+        <p>
+          很多人初听 Code Mode 会担心：“让大模型直接写代码执行，岂不是裸奔？岂不是绕过了权限检查？” 实际上，成熟的工程实现（如 Claude Code、Cloudflare Workers、OpenAI V8 Sandbox）采用<strong>严格的四层隔离与宿主桥接架构</strong>。
+        </p>
+
+        <!-- Custom SVG Architecture Diagram -->
+        <div class="diagram-card">
+          <svg viewBox="0 0 860 320" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Code Mode 架构图">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4A4944"/>
+              </marker>
+              <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#C84B28"/>
+              </marker>
+              <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F6E5C"/>
+              </marker>
+            </defs>
+
+            <!-- Control Plane Container -->
+            <rect x="16" y="18" width="215" height="284" rx="10" fill="#FBEAE4" stroke="#C84B28" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <text x="30" y="42" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#C84B28">CONTROL PLANE (LLM)</text>
+
+            <rect x="30" y="60" width="187" height="74" rx="7" fill="#FFFFFF" stroke="#DDD7C9"/>
+            <text x="44" y="84" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" fill="#161614">大模型推理层</text>
+            <text x="44" y="103" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#4A4944">仅见精简 .d.ts / search()</text>
+            <text x="44" y="120" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#4A4944">输出 JS/TS 编排脚本</text>
+
+            <rect x="30" y="196" width="187" height="88" rx="7" fill="#FFFFFF" stroke="#0F6E5C" stroke-width="1.5"/>
+            <text x="44" y="220" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" fill="#0F6E5C">极简上下文回流</text>
+            <text x="44" y="240" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#4A4944">只接收过滤/聚合后的</text>
+            <text x="44" y="257" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#4A4944">stdout / return 摘要</text>
+            <text x="44" y="274" font-family="JetBrains Mono, monospace" font-size="10" fill="#0F6E5C">Token 消耗降低 90%+</text>
+
+            <!-- Data Plane Container -->
+            <rect x="275" y="18" width="285" height="284" rx="10" fill="#15171A" stroke="#2D323A" stroke-width="1.5"/>
+            <text x="292" y="42" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#6EE7B7">DATA PLANE (SANDBOX RUNTIME)</text>
+
+            <rect x="292" y="60" width="251" height="102" rx="7" fill="#1E2126" stroke="#374151"/>
+            <text x="306" y="84" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#E6E9EF">V8 Isolate / QuickJS / REPL</text>
+            <text x="306" y="106" font-family="JetBrains Mono, monospace" font-size="11" fill="#93C5FD">• top-level await &amp; Promise.all</text>
+            <text x="306" y="125" font-family="JetBrains Mono, monospace" font-size="11" fill="#93C5FD">• for / if / regex / JSON.parse</text>
+            <text x="306" y="144" font-family="JetBrains Mono, monospace" font-size="11" fill="#9CA3AF">无直接文件系统/网络权限</text>
+
+            <rect x="292" y="182" width="251" height="102" rx="7" fill="#1E2126" stroke="#0F6E5C"/>
+            <text x="306" y="206" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#6EE7B7">沙箱堆内存 (Local Heap)</text>
+            <text x="306" y="228" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#D1D5DB">暂存 40 份 YAML、10 万行日志</text>
+            <text x="306" y="246" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#D1D5DB">与原始数据库行，执行完即销毁</text>
+            <text x="306" y="266" font-family="JetBrains Mono, monospace" font-size="10" fill="#FBBF24">⚠ 永不直接暴露给 LLM Context</text>
+
+            <!-- Guardrails & Host Tools -->
+            <rect x="604" y="18" width="240" height="284" rx="10" fill="#E6EFFA" stroke="#1E4E8C" stroke-width="1.5"/>
+            <text x="620" y="42" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#1E4E8C">HOST BRIDGE &amp; GUARDRAILS</text>
+
+            <rect x="620" y="60" width="208" height="96" rx="7" fill="#FFFFFF" stroke="#1E4E8C"/>
+            <text x="634" y="84" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" fill="#1E4E8C">权限与安全拦截层</text>
+            <text x="634" y="104" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#4A4944">• PreToolUse Hooks</text>
+            <text x="634" y="121" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#4A4944">• allow / ask / deny 规则</text>
+            <text x="634" y="138" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#4A4944">• 安全分类器 (Classifier)</text>
+
+            <rect x="620" y="182" width="208" height="102" rx="7" fill="#FFFFFF" stroke="#DDD7C9"/>
+            <text x="634" y="206" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" fill="#161614">真实外部能力</text>
+            <text x="634" y="226" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#4A4944">• Local FS (Read/Edit/Grep)</text>
+            <text x="634" y="244" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#4A4944">• Shell / Bash 终端</text>
+            <text x="634" y="262" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#4A4944">• MCP Servers (DB/Git/API)</text>
+
+            <!-- Arrows -->
+            <path d="M 217 97 L 288 97" stroke="#C84B28" stroke-width="2" marker-end="url(#arrowAccent)"/>
+            <text x="234" y="88" font-family="JetBrains Mono, monospace" font-size="10" fill="#C84B28">JS 脚本</text>
+
+            <path d="M 292 240 L 222 240" stroke="#0F6E5C" stroke-width="2" marker-end="url(#arrowGreen)"/>
+            <text x="232" y="232" font-family="JetBrains Mono, monospace" font-size="10" fill="#0F6E5C">精炼结果</text>
+
+            <path d="M 543 108 L 616 108" stroke="#4A4944" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <text x="556" y="100" font-family="JetBrains Mono, monospace" font-size="10" fill="#4A4944">RPC 调用</text>
+
+            <path d="M 616 232 L 547 232" stroke="#4A4944" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <text x="556" y="224" font-family="JetBrains Mono, monospace" font-size="10" fill="#4A4944">原始数据</text>
+
+            <path d="M 724 156 L 724 178" stroke="#1E4E8C" stroke-width="1.8" marker-end="url(#arrow)"/>
+          </svg>
+          <div class="diagram-caption">图 1：Code Mode 的数据平面与控制平面解耦架构 —— 沙箱本身无直接权限，所有工具调用均通过宿主桥接并接受安全拦截</div>
+        </div>
+
+        <div class="stack-list">
+          <div class="stack-item">
+            <div class="stack-layer">LAYER 01<small>Schema Compression</small></div>
+            <div class="stack-desc">
+              <h4>按需工具发现与类型化压缩</h4>
+              <p>面对拥有 2,500+ 端点的企业级 MCP（例如 Cloudflare 全套 API），传统方式光把 JSON Schema 塞进 System Prompt 就要吃掉 <strong>100 万+ Tokens</strong>。Code Mode 将其折叠为极简的 <code class="inline">search()</code> + <code class="inline">execute()</code> 两个元工具，或按需加载轻量 TypeScript <code class="inline">.d.ts</code> 声明，把入口开销压到 <strong>~1,000 Tokens</strong>。</p>
+            </div>
+          </div>
+
+          <div class="stack-item">
+            <div class="stack-layer">LAYER 02<small>Code Generation</small></div>
+            <div class="stack-desc">
+              <h4>高密度编排代码生成</h4>
+              <p>大模型根据任务直接编写一段带 <code class="inline">top-level await</code> 的脚本，在代码内自然组合内置工具（<code class="inline">Read</code>、<code class="inline">Edit</code>、<code class="inline">Bash</code>）与 MCP SDK。在 Claude Code 中，这段编排代码默认折叠隐藏以保持对话界面清爽，开发者随时可按 <code class="inline">Ctrl+O</code> 展开审查。</p>
+            </div>
+          </div>
+
+          <div class="stack-item">
+            <div class="stack-layer">LAYER 03<small>Sandboxed Runtime</small></div>
+            <div class="stack-desc">
+              <h4>隔离沙箱运行时（V8 / WASM / Container）</h4>
+              <p>脚本不会直接在宿主机 Node 进程里裸跑，而是运行在轻量隔离沙箱中（如 Cloudflare V8 Isolate、OpenAI 无状态 V8 运行时、QuickJS-WASM 或本地受限 REPL）。沙箱默认<strong>剥夺直接文件系统、子进程与网络访问能力</strong>，只能调用宿主注入的受控 Tool Proxy。</p>
+            </div>
+          </div>
+
+          <div class="stack-item">
+            <div class="stack-layer">LAYER 04<small>Guardrails &amp; Hooks</small></div>
+            <div class="stack-desc">
+              <h4>逐调用的宿主权限与安全审查</h4>
+              <p>脚本里每执行一次 <code class="inline">await tools.edit(...)</code> 或 <code class="inline">await tools.bash(...)</code>，都会经由 IPC 桥接回宿主框架，<strong>完整触发原有的 <code class="inline">PreToolUse</code> Hook、路径白名单、<code class="inline">ask/deny</code> 规则</strong>。在自动权限模式下，安全分类器（Classifier）还会先审查整段编排脚本的意图，防止批量破坏或隐蔽外泄。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 04 -->
+      <section class="chapter" id="sec-ecosystem">
+        <div class="chapter-kicker">04 · ECOSYSTEM LANDSCAPE</div>
+        <h2>不止 Claude Code：主流 Coding Agent 与框架横向对比</h2>
+        <p>
+          “Code Mode” 并非某一家公司的孤立功能，而是 2024–2026 年整个 AI Agent 工程界殊途同归的架构收敛。不同厂商虽然叫法各异（Code Mode、Programmatic Tool Calling、<code class="inline">js_repl</code>、CodeAgent、CodeAct），本质上都在解决同一件事。
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>产品 / 框架</th>
+                <th>官方命名 / 特性</th>
+                <th>运行时与语言</th>
+                <th>核心特色与定位</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Claude Code</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Anthropic</span></td>
+                <td><span class="tag-chip">Code Mode</span><br/><span class="tag-chip">Programmatic Tool Calling</span></td>
+                <td>本地隔离 JS 运行时<br/>(JavaScript)</td>
+                <td>将 <code class="inline">Bash</code> / <code class="inline">Read</code> / <code class="inline">Edit</code> / <code class="inline">Grep</code> 与 MCP 统一编排为隐藏 JS 脚本；与现有 Hooks、权限规则无缝复用。API 侧通过 <code class="inline">allowed_callers</code> 让工具支持在代码执行容器中调用。</td>
+              </tr>
+              <tr>
+                <td><strong>Cloudflare MCP</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Cloudflare</span></td>
+                <td><span class="tag-chip">Code Mode for MCP</span></td>
+                <td>Cloudflare Workers<br/>(V8 Isolate + TS)</td>
+                <td>最早在工程界打响“Code Mode”名号的标杆方案。把 2,500+ API 端点压缩为 <code class="inline">search()</code> + <code class="inline">execute()</code>，让 Agent 写 TypeScript 调 Typed SDK，工具定义 Token 从 1M+ 降至 ~1K。</td>
+              </tr>
+              <tr>
+                <td><strong>OpenAI Codex / API</strong><br/><span style="font-size:12px;color:var(--ink-muted);">OpenAI</span></td>
+                <td><span class="tag-chip">js_repl</span><br/><span class="tag-chip">Programmatic Tool Calling</span></td>
+                <td>无状态隔离 V8<br/>(JS + top-level await)</td>
+                <td>在 Responses / Agents API 及 Codex 体系中原生内置 V8 运行时，支持多工具并发编排与本地数据规约，强调低延迟与严格无状态隔离。</td>
+              </tr>
+              <tr>
+                <td><strong>smolagents</strong><br/><span style="font-size:12px;color:var(--ink-muted);">Hugging Face</span></td>
+                <td><span class="tag-chip">CodeAgent</span></td>
+                <td>受限 Python 解释器 / E2B / Docker</td>
+                <td>将“代码即动作”作为默认一等公民的开源 Agent 框架，直接抛弃传统 JSON ReAct，用 Python 代码块完成工具调用、变量状态保持与循环控制。</td>
+              </tr>
+              <tr>
+                <td><strong>OpenHands / Pi / 开源 Harnesses</strong></td>
+                <td><span class="tag-chip">CodeAct</span><br/><span class="tag-chip">Agent Codemode</span></td>
+                <td>QuickJS-WASM / Docker REPL</td>
+                <td>源自 2024 年 <em>CodeAct</em> 学术范式，将 MCP 工具动态生成 TS/Python 绑定，运行在极轻量的 WASM 沙箱或容器 REPL 中，兼顾安全性与可移植性。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 05 -->
+      <section class="chapter" id="sec-where">
+        <div class="chapter-kicker">05 · WHERE IT SHINES</div>
+        <h2>它会在哪里使用？四大高频场景与三大反模式</h2>
+        <p>
+          Code Mode 不是银弹，但在<strong>高扇出（Fan-out）、重过滤（Heavy Filtering）、强组合（Complex Composition）</strong>的工程任务中，它能带来数量级的体验跃升。点击下方标签查看具体场景：
+        </p>
+
+        <div class="scenario-nav" id="scenarioNav">
+          <button class="scenario-btn active" onclick="showScenario(0)">1. 大型仓库批量审计与重构</button>
+          <button class="scenario-btn" onclick="showScenario(1)">2. 海量日志与测试噪音清洗</button>
+          <button class="scenario-btn" onclick="showScenario(2)">3. 重度 MCP 跨系统联动</button>
+          <button class="scenario-btn" onclick="showScenario(3)">4. 依赖图探索与并行验证</button>
+        </div>
+
+        <div class="scenario-panel" id="scenarioPanel"></div>
+
+        <h3>反模式：哪些场景<strong>不需要</strong>（甚至不适合）Code Mode？</h3>
+        <div class="two-col">
+          <div class="card-box">
+            <h4>🚫 杀鸡用牛刀的简单交互</h4>
+            <ul>
+              <li><strong>单步读写 / 局部微调：</strong>只需读 1 个文件、改 5 行代码时，直接调一次 <code class="inline">Read</code> / <code class="inline">Edit</code> 更快，写编排脚本反而增加首字生成延迟。</li>
+              <li><strong>发散式探索阅读：</strong>当你还没想清楚架构全貌，需要 LLM 边读代码边产生新假设时，一步一停的交互式思考反而更灵活。</li>
+            </ul>
+          </div>
+          <div class="card-box">
+            <h4>🛑 强合规与不可逆高危操作</h4>
+            <ul>
+              <li><strong>逐条人工审批（Human-in-the-loop）：</strong>涉及生产库变更、资金划转或敏感权限修改，若业务要求人类逐项核对参数，批量脚本执行会降低可见性。</li>
+              <li><strong>弱模型 / 低代码能力模型：</strong>小参数模型在 Code Mode 下容易写错异步语法或幻觉不存在的 SDK 方法，导致反复报错重试，反而得不偿失。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 06 -->
+      <section class="chapter" id="sec-value">
+        <div class="chapter-kicker">06 · IMPACT &amp; TRADE-OFFS</div>
+        <h2>核心作用与深层工程权衡</h2>
+
+        <h3>四大核心作用（为什么它成为新一代 Agent 标配）</h3>
+        <div class="two-col">
+          <div class="card-box">
+            <h4>1. 极致 Token 经济性</h4>
+            <p style="font-size:0.9rem;margin:0;">同时砍掉两大开销：<strong>前置 Tool Schema 膨胀</strong>（通过 <code class="inline">search</code> / 类型按需加载）与<strong>过程数据污染</strong>（中间结果不回传上下文），复杂任务常可节省 70%~98% 的 Token 费用。</p>
+          </div>
+          <div class="card-box">
+            <h4>2. 端到端延迟断崖式下降</h4>
+            <p style="font-size:0.9rem;margin:0;">大模型每次 Prefill + Decode 往往需要数秒。将 20 次串行工具轮次折叠为 1 次脚本生成 + 本地 <code class="inline">Promise.all</code> 并发 I/O，执行耗时可从分钟级压缩至秒级。</p>
+          </div>
+          <div class="card-box">
+            <h4>3. 抵抗 Context Rot（上下文退化）</h4>
+            <p style="font-size:0.9rem;margin:0;">上下文越长、噪音越多，LLM 的注意力越容易迷失（Lost in the Middle），推理质量断崖下跌。Code Mode 保持上下文短小精悍，反而让模型在长程任务中<strong>更聪明、更不易跑偏</strong>。</p>
+          </div>
+          <div class="card-box">
+            <h4>4. 确定性计算卸载</h4>
+            <p style="font-size:0.9rem;margin:0;">让 LLM 数“这 500 行里出现了几次 Error”经常数错；让 JS/Python 去 <code class="inline">.filter().length</code> 则是 100% 精确。把确定性计算卸载给代码引擎，LLM 专注高层推理。</p>
+          </div>
+        </div>
+
+        <h3>不可忽视的四大深层工程挑战</h3>
+        <div class="callout amber">
+          <div class="callout-title">⚠ 深度思考：工程落地时的四个真实痛点</div>
+          <p>
+            <strong>1. Prompt Injection × 代码执行的叠加风险：</strong>如果脚本读取了不受信任的外部 Issue/网页内容，且试图动态拼装命令，攻击面比纯 JSON 参数校验更大。因此必须在运行时彻底禁用 <code class="inline">eval</code>/网络直连，并对每次宿主工具回调做严格参数与权限校验。<br/>
+            <strong>2. 部分失败与事务回滚（Partial Failure）：</strong>一段循环修改 30 个文件的脚本，如果在第 17 个文件抛异常，前 16 个已经改了。优秀实践是让 Agent 先跑只读分析（Dry-Run）或结合 Git 分支/快照确保原子性。<br/>
+            <strong>3. 可观测性与调试体验：</strong>隐藏脚本虽然让聊天流清爽，但一旦结果不符预期，开发者必须能快速展开查看执行了什么代码、中间变量为何被过滤（如 Claude Code 的 <code class="inline">Ctrl+O</code> 透视）。<br/>
+            <strong>4. 状态生命周期管理：</strong>无状态沙箱（每次执行完销毁变量）最安全，但跨步复用大对象不方便；有状态持久化 REPL（如长驻 <code class="inline">js_repl</code>）体验极佳，但需要处理内存泄漏与脏状态污染。
+          </p>
+        </div>
+      </section>
+
+      <!-- SECTION 07 -->
+      <section class="chapter" id="sec-claude">
+        <div class="chapter-kicker">07 · PRACTICAL GUIDE</div>
+        <h2>Claude Code 中如何使用与观察 Code Mode</h2>
+        <p>
+          在 Anthropic 的 <strong>Claude Code（v2.1.323+）</strong> 中，Code Mode 作为实验性特性提供，默认关闭，开启方式非常简单：
+        </p>
+
+        <div class="code-panel" style="margin: 16px 0 24px;">
+          <div class="code-panel-head">
+            <span>启用方式：环境变量 或 全局配置文件</span>
+            <span class="badge-pill badge-green">Claude Code v2.1.323+</span>
+          </div>
+          <pre><span class="cm"># 方式一：单次会话临时开启</span>
+export CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1
+claude
+
+<span class="cm"># 方式二：写入 ~/.claude/settings.json 持久化开启</span>
+{
+  <span class="str">"env"</span>: {
+    <span class="str">"CLAUDE_CODE_EXPERIMENTAL_CODE_MODE"</span>: <span class="str">"1"</span>
+  }
+}</pre>
+        </div>
+
+        <div class="callout emerald">
+          <div class="callout-title">🔎 使用与排查小贴士</div>
+          <p>
+            • <strong>透视隐藏脚本：</strong>开启后，Claude Code 会在后台自动判断是否使用 JS 编排。聊天界面默认折叠代码细节，按下 <code class="inline">Ctrl + O</code> 即可展开看到 Claude 实际编写并执行的编排脚本。<br/>
+            • <strong>适用范围限制：</strong>当前主要面向交互式终端会话与直连 Anthropic 账户/模型，在部分无头自动化参数（如 <code class="inline">-p</code>）或特定第三方云网关下默认不启用。<br/>
+            • <strong>安全策略完全继承：</strong>你在 <code class="inline">settings.json</code> 中配置的所有 <code class="inline">PreToolUse</code> Hooks、文件读写规则和 <code class="inline">deny/ask</code> 策略，对脚本内部触发的每一次工具调用<strong>依然全部生效</strong>。
+          </p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer>
+    <span>Generated as a standalone temporary technical explainer · Code Mode Deep Dive</span>
+    <span>No external runtime dependencies · Single-file HTML</span>
+  </footer>
+
+  <script>
+    // --- 1. Interactive Simulator Data & Logic ---
+    let currentMode = 'trad';
+    let simTimer = null;
+
+    const simData = {
+      trad: {
+        steps: [
+          { type: 'llm', role: 'LLM · Turn 1', cost: '+18,200 tok', text: '加载 65 个本地+MCP 工具 JSON Schema，请求 Glob("services/*/config.yaml")' },
+          { type: 'tool', role: 'HOST · Glob', cost: '+1,100 tok', text: '返回 40 个文件路径，全部写入上下文窗口' },
+          { type: 'llm', role: 'LLM · Turn 2~10', cost: '+24,500 tok', text: '分批调用 Read() 读取前 10 个 config.yaml...' },
+          { type: 'bloat', role: 'CONTEXT BLOAT', cost: '+36,800 tok', text: 'Turn 11~35：剩余 30 份完整 YAML 涌入上下文（其中 36 份根本未超时，纯噪音！）' },
+          { type: 'llm', role: 'LLM · Turn 36~41', cost: '+14,200 tok', text: '在臃肿上下文中人工比对出 4 个超时服务，依次调用 mcp_github_commits()' },
+          { type: 'bloat', role: 'MCP RAW PAYLOAD', cost: '+21,400 tok', text: 'GitHub MCP 返回 4 份完整 Commit JSON（含 diff/tree/headers 等冗余字段）' },
+          { type: 'result', role: 'LLM · Turn 42 (Done)', cost: '总计 116.2K tok', text: '生成最终修复清单。耗时 ~78 秒，上下文已严重膨胀。' }
+        ],
+        rounds: [1, 1, 10, 35, 41, 41, 42],
+        tokens: [18200, 19300, 43800, 80600, 94800, 116200, 116200],
+        maxTokens: 128000,
+        snr: 6,
+        color: '#EF4444',
+        roundNote: '每一步判断都需要一次完整的 LLM Prefill + Decode 往返',
+        tokenNote: '94% 的 Token 浪费在工具定义、未命中文件与原始 JSON 上',
+        snrNote: '极低：上下文充斥海量无关配置，极易引发注意力退化'
+      },
+      code: {
+        steps: [
+          { type: 'llm', role: 'LLM · Turn 1', cost: '+1,400 tok', text: '仅加载轻量工具声明，一次性生成 18 行 JS 编排脚本（含并发与过滤逻辑）' },
+          { type: 'sandbox', role: 'SANDBOX · V8/REPL', cost: '0 LLM tok', text: '执行 glob() + Promise.all 并发读取 40 份 YAML → 原始文本仅存于沙箱堆内存' },
+          { type: 'sandbox', role: 'SANDBOX · Filter', cost: '0 LLM tok', text: '本地正则精确筛选 timeout > 30s，立即丢弃 36 份正常配置（不污染上下文）' },
+          { type: 'tool', role: 'HOST BRIDGE · MCP', cost: '0 LLM tok', text: '通过宿主权限校验并发查询 4 个超时服务的 GitHub Commit，仅提取 author 字段' },
+          { type: 'result', role: 'LLM · Turn 2 (Done)', cost: '+2,400 tok (总计 3.8K)', text: '沙箱仅回传 4 条精炼 JSON 摘要，模型直接输出高质量修复清单。耗时 ~4.2 秒！' }
+        ],
+        rounds: [1, 1, 1, 1, 2],
+        tokens: [1400, 1400, 1400, 1400, 3800],
+        maxTokens: 128000,
+        snr: 91,
+        color: '#10B981',
+        roundNote: '仅需 1 次代码生成 + 1 次结果总结，中间 45 次工具调用全部在本地闭环',
+        tokenNote: '相比传统模式节省 ~96.7% Token，且支持更大规模并发',
+        snrNote: '极高：模型上下文始终保持干净，推理准确率显著更高'
+      }
+    };
+
+    function selectMode(mode) {
+      currentMode = mode;
+      document.getElementById('tabTrad').className = 'sim-tab' + (mode === 'trad' ? ' active-trad' : '');
+      document.getElementById('tabCode').className = 'sim-tab' + (mode === 'code' ? ' active-code' : '');
+      runSimulation();
+    }
+
+    function runSimulation() {
+      if (simTimer) clearInterval(simTimer);
+      const data = simData[currentMode];
+      const logEl = document.getElementById('simLog');
+      logEl.innerHTML = '';
+
+      let idx = 0;
+      function step() {
+        if (idx >= data.steps.length) {
+          clearInterval(simTimer);
+          return;
+        }
+        const s = data.steps[idx];
+        const div = document.createElement('div');
+        div.className = 'log-entry ' + s.type;
+        div.innerHTML = `<div class="log-meta"><strong>${s.role}</strong><span>${s.cost}</span></div><div>${s.text}</div>`;
+        logEl.appendChild(div);
+        logEl.scrollTop = logEl.scrollHeight;
+
+        const r = data.rounds[idx];
+        const t = data.tokens[idx];
+        document.getElementById('telRounds').textContent = r + ' 次';
+        document.getElementById('telRounds').style.color = data.color;
+        document.getElementById('telRoundNote').textContent = data.roundNote;
+
+        document.getElementById('telTokens').textContent = t.toLocaleString() + ' tokens';
+        document.getElementById('telTokens').style.color = data.color;
+        const pct = Math.min(100, Math.max(4, (t / data.maxTokens) * 100));
+        const barTok = document.getElementById('barTokens');
+        barTok.style.width = pct + '%';
+        barTok.style.backgroundColor = data.color;
+        document.getElementById('telTokenNote').textContent = data.tokenNote;
+
+        if (idx === data.steps.length - 1) {
+          document.getElementById('telSnr').textContent = data.snr + '%';
+          document.getElementById('telSnr').style.color = data.color;
+          const barSnr = document.getElementById('barSnr');
+          barSnr.style.width = data.snr + '%';
+          barSnr.style.backgroundColor = data.color;
+          document.getElementById('telSnrNote').textContent = data.snrNote;
+        } else {
+          document.getElementById('telSnr').textContent = '计算中...';
+          document.getElementById('telSnr').style.color = '#9CA3AF';
+        }
+        idx++;
+      }
+
+      step();
+      simTimer = setInterval(step, 520);
+    }
+
+    // --- 2. Interactive Scenarios ---
+    const scenarios = [
+      {
+        title: '大型代码库批量审计与重构',
+        desc: '在 Monorepo 或数百个文件的项目中执行跨文件模式检查、API 废弃迁移、硬编码密钥扫描或批量配置更新。',
+        before: '传统模式：逐个 Grep → 逐个 Read 整个文件 → 逐个 Edit，往往还没改完一半就触发上下文压缩（Compaction），丢失前面改过的状态。',
+        after: 'Code Mode：一段脚本并发扫描所有候选文件，用精确正则/AST 逻辑筛选真正需要修改的行，批量执行 Edit 并生成结构化变更报告（成功数、跳过原因、异常文件）。',
+        stats: ['典型场景：迁移 React/API 版本、全局权限审计', '收益：Token 降幅 85%+，零遗漏']
+      },
+      {
+        title: '海量日志、测试输出与数据清洗',
+        desc: '运行大型测试套件（数千条用例）、拉取生产容器日志或查询数据库大表时，原始输出动辄几万行。',
+        before: '传统模式：要么截断丢失关键报错堆栈，要么整段塞进上下文导致模型“失忆”或费用飙升。',
+        after: 'Code Mode：在沙箱内执行命令或查询后，直接用 JS/Python 对日志去重、按错误类型分组计数、只提取前 3 个典型堆栈和对应源码行号回传给模型。',
+        stats: ['典型场景：CI 失败根因定位、慢查询日志聚合', '收益：上下文压缩 95%+，定位更精准']
+      },
+      {
+        title: '重度 MCP 跨系统联动（DevOps / 企业集成）',
+        desc: '同时挂载 GitHub、Jira/Linear、Sentry、Postgres、Cloudflare、Slack 等多个 MCP，工具总数达到数百甚至上千个。',
+        before: '传统模式：光是把所有 MCP 工具的 JSON Schema 塞进 Prompt 就可能吃掉 50K~1M Tokens，还没干活就超限；跨系统 Join 数据需要反复来回搬运。',
+        after: 'Code Mode：通过 search() 动态发现接口，用脚本在沙箱内完成多系统数据关联（例如：拉取 Sentry 高频报错 → 查 Git Blame → 关联 Jira 工单 → 汇总排期）。',
+        stats: ['典型场景：Cloudflare 2500+ API、企业多源运维', '收益：Schema 压缩 99%，天然支持跨源 Join']
+      },
+      {
+        title: '复杂依赖图探索与并行验证',
+        desc: '重构核心模块前，需要追踪多层引用关系、并行运行多个子包的类型检查（tsc）与单元测试并对比回归结果。',
+        before: '传统模式：串行追踪调用链耗时极长，每多追一层依赖就要多等一轮 LLM 推理。',
+        after: 'Code Mode：脚本内用 BFS/DFS 递归遍历引用树，并用 Promise.all 并行触发受影响子包的单测，只把真正失败的用例与依赖路径交回给大模型修复。',
+        stats: ['典型场景：核心库破坏性变更影响面评估', '收益：探索速度提升 5~10 倍']
+      }
+    ];
+
+    function showScenario(i) {
+      const btns = document.querySelectorAll('#scenarioNav .scenario-btn');
+      btns.forEach((b, idx) => b.classList.toggle('active', idx === i));
+      const sc = scenarios[i];
+      document.getElementById('scenarioPanel').innerHTML = `
+        <h3 style="margin-top:0;">${sc.title}</h3>
+        <p style="margin-bottom:8px;">${sc.desc}</p>
+        <div class="scenario-grid">
+          <div style="background:#FDF4F2;border:1px solid #F3CFC6;border-radius:8px;padding:16px;">
+            <strong style="color:#B42318;font-size:0.88rem;display:block;margin-bottom:6px;">✕ 传统 Tool Calling 痛点</strong>
+            <p style="margin:0;font-size:0.88rem;">${sc.before}</p>
+          </div>
+          <div style="background:#EEF8F5;border:1px solid #B7E4D8;border-radius:8px;padding:16px;">
+            <strong style="color:#0F6E5C;font-size:0.88rem;display:block;margin-bottom:6px;">✓ Code Mode 破局方式</strong>
+            <p style="margin:0;font-size:0.88rem;">${sc.after}</p>
+          </div>
+        </div>
+        <div class="scenario-stat">
+          <span>📌 ${sc.stats[0]}</span>
+          <span>⚡ ${sc.stats[1]}</span>
+        </div>
+      `;
+    }
+
+    // --- 3. Scroll Spy for Sticky TOC ---
+    const sections = document.querySelectorAll('section.chapter');
+    const tocLinks = document.querySelectorAll('#tocList a');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          tocLinks.forEach(a => {
+            a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id);
+          });
+        }
+      });
+    }, { rootMargin: '-18% 0px -68% 0px' });
+    sections.forEach(sec => observer.observe(sec));
+
+    // Init default views
+    showScenario(0);
+    runSimulation();
+  </script>
+</body>
+</html>

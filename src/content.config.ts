@@ -14,4 +14,14 @@ const notes = defineCollection({
   }),
 });
 
-export const collections = { notes };
+// 从 /Volumes/sd710/report 迁移的研究报告文字版（原样 Markdown，无统一 frontmatter）
+const reports = defineCollection({
+  loader: glob({
+    pattern: '**/*.md',
+    base: './src/content/reports',
+    generateId: ({ entry }) => entry.replace(/\.md$/, ''),
+  }),
+  schema: z.looseObject({ title: z.string().optional() }),
+});
+
+export const collections = { notes, reports };

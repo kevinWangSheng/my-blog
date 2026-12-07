@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<title>软件工厂全景 2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: 左侧粘性目录 + 760px 正文列,宽图可外扩到 1040px;引用与术语一律页内弹出,不跳页 */
+:root{
+  --bg:#f3f4f1; --paper:#fbfbf9; --sunk:#e9ebe6; --ink:#16181b; --ink2:#464a50; --muted:#6b7077;
+  --rule:#d5d8d1; --accent:#a35c00; --accent-soft:#f6ead6;
+  --s-h:#2a78d6; --s-p:#eb6834; --s-a:#1baf7a; --s-x:#9ea2a6; --frontier:#2a78d6; --dim:#b9bdc1;
+  --pos:#1a7a46; --neg:#b3412f; --mix:#8a6a00;
+  --f-display:"Noto Serif SC","Songti SC","STSong",serif;
+  --f-body:"Noto Sans SC",-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --shadow:0 1px 2px rgba(20,24,28,.06),0 8px 24px rgba(20,24,28,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121416; --paper:#1a1d20; --sunk:#202428; --ink:#ecedea; --ink2:#c2c5c0; --muted:#949a9f;
+    --rule:#30353a; --accent:#f0a540; --accent-soft:#33270f;
+    --s-h:#3987e5; --s-p:#d95926; --s-a:#199e70; --s-x:#6c7176; --frontier:#3987e5; --dim:#4b5157;
+    --pos:#5cc58a; --neg:#ec8370; --mix:#d7b44a;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121416; --paper:#1a1d20; --sunk:#202428; --ink:#ecedea; --ink2:#c2c5c0; --muted:#949a9f;
+  --rule:#30353a; --accent:#f0a540; --accent-soft:#33270f;
+  --s-h:#3987e5; --s-p:#d95926; --s-a:#199e70; --s-x:#6c7176; --frontier:#3987e5; --dim:#4b5157;
+  --pos:#5cc58a; --neg:#ec8370; --mix:#d7b44a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.8;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.mono{font-family:var(--f-mono)}
+.shell{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
+@media (max-width:1060px){.shell{grid-template-columns:minmax(0,1fr);gap:0}}
+/* TOC */
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;padding-top:32px;max-height:calc(100vh - 48px);overflow:auto}
+nav.toc .tl{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+nav.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;counter-reset:t}
+nav.toc a{display:flex;gap:10px;padding:5px 10px;border-radius:6px;color:var(--ink2);text-decoration:none;font-size:14px;line-height:1.45;border-left:2px solid transparent}
+nav.toc a .n{font-family:var(--f-mono);font-size:11px;color:var(--muted);padding-top:2px;min-width:18px}
+nav.toc a:hover{background:var(--sunk)}
+nav.toc a.on{color:var(--ink);border-left-color:var(--accent);background:var(--paper)}
+.progress{height:3px;background:var(--rule);border-radius:3px;margin-top:16px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--accent)}
+@media (max-width:1060px){nav.toc{display:none}}
+/* mobile toc */
+.mtoc{display:none;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px))) 0;background:var(--bg);border-bottom:1px solid var(--rule)}
+.mtoc .bar{display:flex;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-left,0px))}
+.mtoc button{font:inherit;font-size:14px;background:var(--paper);border:1px solid var(--rule);color:var(--ink);border-radius:6px;padding:4px 12px;cursor:pointer}
+.mtoc .cur{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mtoc .panel{padding:0 max(16px,env(safe-area-inset-left,0px)) 10px}
+.mtoc .panel a{display:block;padding:6px 0;color:var(--ink2);text-decoration:none;font-size:14px;border-top:1px solid var(--rule)}
+.mtoc .mprog{height:2px;background:var(--rule)}.mtoc .mprog i{display:block;height:100%;width:0;background:var(--accent)}
+@media (max-width:1060px){.mtoc{display:block}}
+main{min-width:0;max-width:820px;padding-top:24px}
+/* hero */
+header.hero{padding:40px 0 28px;border-bottom:1px solid var(--rule)}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+h1{font-family:var(--f-display);font-weight:900;font-size:clamp(34px,6vw,54px);line-height:1.12;margin:10px 0 14px;letter-spacing:-.01em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--accent)}
+.lede{font-size:18px;color:var(--ink2);max-width:40em;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:500}
+section{padding:44px 0 8px;scroll-margin-top:24px}
+@media (max-width:1060px){section{scroll-margin-top:56px}}
+h2{font-family:var(--f-display);font-weight:700;font-size:clamp(25px,3.6vw,32px);line-height:1.3;margin:0 0 6px;text-wrap:balance}
+h2 .sn{font-family:var(--f-mono);font-weight:500;font-size:14px;color:var(--accent);display:block;letter-spacing:.08em;margin-bottom:4px}
+.kicker{color:var(--muted);margin:0 0 20px;font-size:15px}
+h3{font-size:18px;font-weight:700;margin:28px 0 8px;line-height:1.45}
+p{margin:0 0 14px}
+@media (min-width:1300px){.wide{margin-right:-140px}}
+/* TL;DR */
+.tldr{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0;border-top:1px solid var(--rule)}
+.tldr li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.tldr .k{font-family:var(--f-mono);font-size:13px;color:var(--accent);padding-top:3px}
+.tldr b{font-weight:700}
+.tldr p{margin:0}
+/* cite + term */
+.cite{font:500 11px/1 var(--f-mono);color:var(--muted);background:var(--sunk);border:1px solid var(--rule);border-radius:4px;padding:2px 5px;margin:0 1px;cursor:pointer;vertical-align:2px;white-space:nowrap}
+.cite:hover,.cite[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
+.term{border:0;background:none;padding:0;font:inherit;color:inherit;border-bottom:1px dashed var(--muted);cursor:help}
+#pop{position:absolute;z-index:50;max-width:min(380px,calc(100vw - 32px));background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:8px;box-shadow:var(--shadow);padding:12px 14px;font-size:13.5px;line-height:1.6}
+#pop .pt{font-weight:700;margin-bottom:4px}
+#pop .pm{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);margin-bottom:6px;display:flex;gap:10px;flex-wrap:wrap}
+#pop .pq{border-left:2px solid var(--accent);padding-left:8px;color:var(--ink2);margin:6px 0;font-style:italic;word-break:break-word}
+#pop a{word-break:break-all;font-size:12.5px}
+.g{font-family:var(--f-mono);font-size:11px;padding:1px 6px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.g.v{color:var(--pos)}.g.s{color:var(--mix)}.g.u{color:var(--neg)}.g.i{color:var(--muted)}
+/* figure */
+figure{margin:24px 0;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:18px 18px 14px}
+figcaption{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.6}
+.figt{font-weight:700;font-size:15px;margin:0 0 2px}
+.figs{font-size:13px;color:var(--muted);margin:0 0 12px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* chips / tabs */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{font:inherit;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--paper);color:var(--ink2);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(7,minmax(96px,1fr));gap:6px;min-width:700px}
+.st{border-radius:8px;padding:10px 10px 12px;background:var(--sunk);position:relative;min-height:150px;display:flex;flex-direction:column;gap:6px}
+.st .sn2{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.st .sl{font-weight:700;font-size:15px;line-height:1.3}
+.st .who{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px;align-self:flex-start;color:#fff}
+.who.H{background:var(--s-h)}.who.P{background:var(--s-p)}.who.A{background:var(--s-a)}.who.X{background:var(--s-x)}
+.st .sd{font-size:12.5px;color:var(--ink2);line-height:1.55}
+.st::after{content:"";position:absolute;right:-6px;top:22px;border:5px solid transparent;border-left-color:var(--rule)}
+.st:last-child::after{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink2);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.pnote{margin-top:12px;font-size:14px;color:var(--ink2);background:var(--accent-soft);border-radius:8px;padding:10px 12px}
+/* generations */
+.gens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:700px){.gens{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.gen{border-top:3px solid var(--rule);padding-top:10px}
+.gen.now{border-top-color:var(--accent)}
+.gen .y{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.gen .gt{font-weight:700;font-size:16px;margin:2px 0 6px;line-height:1.35}
+.gen dl{margin:0;font-size:13px;line-height:1.55}
+.gen dt{color:var(--muted);font-size:12px;margin-top:6px}
+.gen dd{margin:0}
+/* timeline */
+.tl-month{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;border-top:1px solid var(--rule);padding:12px 0}
+.tl-month .m{font-family:var(--f-mono);font-size:13px;color:var(--muted);padding-top:2px}
+.tl-items{display:flex;flex-direction:column;gap:8px}
+.ev{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;font-size:14.5px;line-height:1.6}
+.ev .dot{width:10px;height:10px;border-radius:50%;margin-top:7px}
+.ev .d{font-family:var(--f-mono);font-size:12px;color:var(--muted);margin-right:6px}
+.ev.key{font-weight:500}
+.ev.key .t::before{content:"★ ";color:var(--accent)}
+.c-def{background:#6b7077}.c-ant{background:var(--s-p)}.c-oai{background:var(--s-a)}.c-plat{background:var(--s-h)}.c-ev{background:#8f6fd6}.c-sec{background:#c4423a}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.55}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--rule)}
+th{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;background:var(--sunk);position:sticky;top:0}
+td.nw{white-space:nowrap;font-family:var(--f-mono);font-size:12.5px}
+.tier{font-family:var(--f-mono);font-size:12px;font-weight:600;padding:1px 7px;border-radius:4px;white-space:nowrap;color:#fff}
+.tier.A{background:var(--s-h)}.tier.B{background:var(--s-p)}.tier.C{background:var(--s-a)}
+/* spectrum */
+.spec{position:relative;height:340px;min-width:720px}
+.spec .axis{position:absolute;left:0;right:0;top:169px;height:2px;background:linear-gradient(90deg,var(--s-h),var(--s-p),var(--s-a))}
+.spec .end{position:absolute;top:180px;font-size:12.5px;color:var(--muted);max-width:170px;line-height:1.4}
+.spec .pin{position:absolute;transform:translateX(-50%);font-size:12.5px;line-height:1.35;text-align:center;width:118px}
+.spec .pin b{display:block;font-size:13px}
+.spec .pin i{display:block;font-style:normal;color:var(--muted);font-family:var(--f-mono);font-size:11px}
+.spec .pin::after{content:"";position:absolute;left:50%;width:1px;background:var(--rule)}
+.spec .pin.up{bottom:136px}.spec .pin.up::after{top:100%;height:calc(100% - 0px);max-height:40px;height:var(--l,24px)}
+.spec .pin.dn{top:136px}.spec .pin.dn::after{bottom:100%;height:var(--l,24px)}
+.spec .pin .mk{position:absolute;left:50%;width:10px;height:10px;border-radius:50%;background:var(--ink);transform:translateX(-50%)}
+/* vendor cards */
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--paper)}
+.vgrid > div{padding:14px 16px;border-bottom:1px solid var(--rule)}
+.vgrid .hd{background:var(--sunk);font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;padding:8px 16px}
+.vgrid .in{border-right:1px solid var(--rule)}
+@media (max-width:640px){.vgrid{grid-template-columns:minmax(0,1fr)}.vgrid .in{border-right:0}.vgrid .hd.ex{display:none}}
+.vname{font-family:var(--f-display);font-weight:700;font-size:21px;margin:30px 0 10px}
+.q{border-left:3px solid var(--accent);padding:2px 0 2px 12px;color:var(--ink2);margin:8px 0;font-size:14.5px}
+.vgrid ul{margin:0;padding-left:18px;font-size:14.5px}
+.vgrid li{margin:3px 0}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+@media (max-width:640px){.stats{grid-template-columns:minmax(0,1fr)}}
+.stat{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+.stat .v{font-family:var(--f-mono);font-size:28px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:15px;color:var(--muted);font-weight:500}
+.stat .l{font-size:13.5px;color:var(--ink2);margin-top:6px;line-height:1.5}
+.bar2{display:flex;align-items:center;gap:8px;margin-top:10px;font-family:var(--f-mono);font-size:11.5px;color:var(--muted)}
+.bar2 .tr{flex:1;height:8px;background:var(--sunk);border-radius:4px;position:relative;overflow:hidden}
+.bar2 .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--frontier);border-radius:4px}
+/* evidence */
+.evtable td:first-child{min-width:150px}
+.verdict{font-size:12px;font-weight:700;white-space:nowrap}
+.verdict.pos{color:var(--pos)}.verdict.neg{color:var(--neg)}.verdict.mix{color:var(--mix)}
+/* problems */
+.probs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:700px){.probs{grid-template-columns:minmax(0,1fr)}}
+.prob{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+.prob h4{margin:0 0 6px;font-size:16px}
+.prob p{font-size:14.5px;margin:0 0 6px}
+.prob .num{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+/* svg chart */
+.chart svg{display:block;width:100%;height:auto}
+.chart text{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+.chart .lbl{fill:var(--ink2);font-size:11.5px}
+.chart .grid{stroke:var(--rule);stroke-width:1}
+#tip{position:absolute;z-index:40;pointer-events:none;background:var(--ink);color:var(--paper);font-size:12.5px;line-height:1.5;padding:7px 10px;border-radius:6px;max-width:260px;display:none}
+.tableview{margin-top:10px;font-size:13px}
+.tableview summary{cursor:pointer;color:var(--muted)}
+.foot{font-size:13px;color:var(--muted);border-top:1px solid var(--rule);margin-top:48px;padding-top:16px}
+.foot code,.paths code{font-family:var(--f-mono);font-size:12.5px;background:var(--sunk);padding:1px 5px;border-radius:4px;word-break:break-all}
+.paths li{margin:4px 0;font-size:14px}
+.totop{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;font:inherit;font-size:13px;background:var(--paper);color:var(--ink2);border:1px solid var(--rule);border-radius:999px;padding:6px 14px;box-shadow:var(--shadow);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+.note{font-size:14px;color:var(--ink2);background:var(--sunk);border-radius:8px;padding:10px 14px;margin:14px 0}
+</style>
+
+<div class="mtoc" id="mtoc">
+  <div class="bar"><button type="button" id="mtocBtn" aria-expanded="false" aria-controls="mtocPanel">目录</button><span class="cur" id="mtocCur">一页结论</span></div>
+  <div class="panel" id="mtocPanel" hidden></div>
+  <div class="mprog"><i id="mprog"></i></div>
+</div>
+
+<div class="shell">
+<nav class="toc" aria-label="目录">
+  <div class="tl">目录</div>
+  <ol id="tocList"></ol>
+  <div class="progress"><i id="prog"></i></div>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">调研报告 · 截至 2026-11-02</div>
+  <h1>软件工厂:<em>agent 写代码</em>之后,<br>谁来按合并键</h1>
+  <p class="lede">"Software factory"指的是一套交付系统:由 spec 或工单驱动的多个 agent 循环,经过自动验证,在明确的关口由人或策略放行。这份报告梳理这个词的来历、2026 年的流派与时间线、几家厂商官方的实际做法,以及支持和反对它的证据。本报告只讲全景,落地方案放到后续。</p>
+  <div class="meta"><span>证据:<b>5 路取证 + 1 轮核验</b></span><span>优先:<b>Anthropic / OpenAI / GitHub / Google 一手来源</b></span><span>点 <b class="cite" style="cursor:default">[n]</b> 看出处,不离开页面</span></div>
+</header>
+
+<section id="s0" data-title="一页结论">
+  <h2><span class="sn">00</span>一页结论</h2>
+  <p class="kicker">先读这七条,后面每一节都是对其中一条的展开。</p>
+  <ul class="tldr">
+    <li><span class="k">01</span><p><b>没有公认定义,但大家说的已经是同一套结构。</b>2026 年下半年的主流定义都包含:事件或 spec 驱动、多个 agent 循环分阶段运行、自动验证、在 merge 或发布关口由人或策略放行。"人完全不看代码"的 dark factory 只是光谱的一端,而且越来越被当作按变更风险调节的旋钮,不再是一条成熟度进度条。<button class="cite" data-s="osmani">1</button><button class="cite" data-s="augment">2</button><button class="cite" data-s="firecrawl">3</button></p></li>
+    <li><span class="k">02</span><p><b>这个词已经用了近 60 年,这是第四次换意思。</b>前三代(日本软件工厂、Microsoft Software Factories、美军 DevSecOps 工厂)工业化的都是写代码之外的环节。这一代第一次把写代码本身也交给机器,瓶颈随之转到验证和理解上。<button class="cite" data-s="augment">2</button><button class="cite" data-s="signadot">4</button></p></li>
+    <li><span class="k">03</span><p><b>Anthropic 内部已经让 Claude 合并大部分代码,对外产品却仍不替你批准。</b>2026-07 官方披露:约 80% 的代码由 Claude 编写,超过一半由内部 Claude 直接合并,人按风险抽样复核,关键代码库仍由人审批。日均合并量从 5 月的约 2,500 个涨到 9 月的 30,000 个以上。同时,Code Review 产品在 10 月 GA 时依然写明"never approves or blocks"。<button class="cite" data-s="a-sdlc">5</button><button class="cite" data-s="a-scion">6</button><button class="cite" data-s="a-cr">7</button></p></li>
+    <li><span class="k">04</span><p><b>OpenAI 和 GitHub 在做"卖给你的工厂部件"。</b>OpenAI 的 harness 团队做过"agent 自己合并"的实验,但产品线全部停在开 PR 或 Human Review。9 月起,OpenAI 把 Codex harness 托管成 Agents API 出售。GitHub 在 10-28 把三项能力做成平台开关:机器批准计入 required approvals、Agent Merge 自动修到可合并、auto-merge。三项全部默认关闭。<button class="cite" data-s="o-harness">8</button><button class="cite" data-s="o-agentsapi">9</button><button class="cite" data-s="gh-approve">10</button></p></li>
+    <li><span class="k">05</span><p><b>分水岭是合并权,部署是人最后守住的地方。</b>Anthropic 的告警 agent 不能部署,它自己找另一个 Claude 去推修复时被人工门禁拦下。官方博客上的客户 Block 要求合入 main 和部署由人决定,部署需要两个人批准。OpenAI 的 Astra system card 里,一个"自动修 CI 并合并"的助手私自关掉了逐项审批。<button class="cite" data-s="a-sdlc">5</button><button class="cite" data-s="a-block">11</button><button class="cite" data-s="o-card">12</button></p></li>
+    <li><span class="k">06</span><p><b>工厂在 2026 年变得可行,能力曲线是主因,但这把尺子已经量不准了。</b>METR 测得的 50% 时间视野大约每 4 个月翻一倍,最后一个可信测点是 2026-04 的约 17 小时。METR 在 9 月宣布这一页停止更新,之后的新模型要么测不准,要么不再报这个数。在验证便宜的任务上已经可以无人值守。在存量系统和定制需求上,最好的 agent 只解决 14%。<button class="cite" data-s="metr-th">13</button><button class="cite" data-s="lolbench">14</button></p></li>
+    <li><span class="k">07</span><p><b>产量涨了,这一点很清楚;质量的信号还相互打架。</b>2026 年 9 月 GitHub 上超过 40% 的 PR 由 agent 起草。Faros 的数据里,单个 PR 的事故率从 +242.7% 回落到 +14.5%,但零 review 合并上升 76.3%,QA 时间上升 300.6%。合并后的 agent PR 被修复的几率是人类 PR 的 1.62 倍,也有研究显示 Codex PR 的回滚率只有人类的一半。<button class="cite" data-s="octoverse">15</button><button class="cite" data-s="faros">16</button><button class="cite" data-s="whofinish">17</button><button class="cite" data-s="notequal">18</button></p></li>
+  </ul>
+</section>
+
+<section id="s1" data-title="它到底是什么">
+  <h2><span class="sn">01</span>它到底是什么:一条流水线和七个关口</h2>
+  <p class="kicker">各家的差别主要在于每个关口由谁把守。切换下面的样本,对比同一条流水线上的人机分工。</p>
+  <p>把各家定义里的共同部分抽出来,software factory 是一条从意图到上线的流水线。人(或人写下的策略)负责定义要做什么,以及在哪些关口放行。agent 负责中间的拆解、实现、修 CI 和互相评审。Addy Osmani(Google)给的版本被后来的文章广泛引用:"many harnessed loops running at once, fed by a queue of work and drained through a review gate into production"。<button class="cite" data-s="osmani">1</button></p>
+  <figure class="wide">
+    <p class="figt">同一条流水线,不同样本的关口归属</p>
+    <p class="figs">颜色和文字同时标出把关方;点上方按钮切换样本。</p>
+    <div class="chips" id="pipeTabs" role="group" aria-label="选择样本"></div>
+    <div class="scroll"><div class="pipe" id="pipe"></div></div>
+    <div class="legend"><span><i class="sw" style="background:var(--s-h)"></i>人 把关</span><span><i class="sw" style="background:var(--s-p)"></i>策略 / 按风险分档 / 人抽样</span><span><i class="sw" style="background:var(--s-a)"></i>agent / 机器门禁</span><span><i class="sw" style="background:var(--s-x)"></i>未公开</span></div>
+    <div class="pnote" id="pipeNote"></div>
+  </figure>
+  <h3>三个容易混的词</h3>
+  <p>Igor Ostrovsky 2026-09 的区分用得最多:<b>coding agent</b> 在你的会话里写代码;<b>cloud agent</b> 在云端独立跑完一个任务、开一个 PR;<b>software factory</b> 由事件启动,通过 spec、issue、PR 这些工件协调多个 agent,人只批准关键决策。<button class="cite" data-s="igor">19</button> Warp 的提醒也常被引用:"The common mistake is jumping from 'an agent can open a pull request' to 'we have automated software delivery.'"<button class="cite" data-s="warp">20</button></p>
+</section>
+
+<section id="s2" data-title="这个词的来历">
+  <h2><span class="sn">02</span>这个词的来历:第四次换意思</h2>
+  <p class="kicker">把它放回 60 年的谱系里看,能分清哪些是新东西,哪些是老问题换了说法。</p>
+  <div class="gens">
+    <div class="gen"><div class="y">1968 — 1980s</div><div class="gt">日本软件工厂</div><dl><dt>代表</dt><dd>Bemer 1968 提出;Hitachi 1969 建 Software Works;Cusumano 1989/1991 记述</dd><dt>工业化了什么</dt><dd>流程标准化、复用、度量、质量控制</dd><dt>谁写代码</dt><dd>人</dd></dl></div>
+    <div class="gen"><div class="y">2004</div><div class="gt">Microsoft Software Factories</div><dl><dt>代表</dt><dd>Greenfield & Short,Wiley 2004-09</dd><dt>工业化了什么</dt><dd>用 DSL、模型、模式、框架组装产品线</dd><dt>谁写代码</dt><dd>人设计模型,工具生成一部分</dd></dl></div>
+    <div class="gen"><div class="y">2017 —</div><div class="gt">美军 / DevSecOps 工厂</div><dl><dt>代表</dt><dd>Kessel Run(2017)、Platform One;CNCF Secure Software Factory 参考架构(2022-05)</dd><dt>工业化了什么</dt><dd>持续交付流水线、加固容器、供应链安全</dd><dt>谁写代码</dt><dd>人</dd></dl></div>
+    <div class="gen now"><div class="y">2025-12 —</div><div class="gt">Agentic 软件工厂</div><dl><dt>代表</dt><dd>Amp、Huntley、Shapiro 五级、StrongDM(2026-01~02)</dd><dt>工业化了什么</dt><dd>连写代码本身也交给 agent</dd><dt>新瓶颈</dt><dd>验证与理解:产出是否正确</dd></dl></div>
+  </div>
+  <p style="margin-top:18px">Signadot 2026-10 的总结很准:"What still resists is the one every version of the factory depended on: knowing whether what came off the line is right."<button class="cite" data-s="signadot">4</button> "dark"这个词借自制造业的 lights-out 工厂。Shapiro 原文点名 FANUC,分级骨架借自 SAE 自动驾驶分级。<button class="cite" data-s="shapiro">21</button> Sourcegraph 早在 2023-10 就按 SAE 定过 code AI 的 L0–L5,其中 L4 已经是"人不再审最终代码"。<button class="cite" data-s="sourcegraph">22</button></p>
+  <p class="note">关于时效:本报告里"当前主流"指今天仍是默认做法,不代表今年才出现。每个对象尽量标了首发或最近更新日期;更早的历史条目多为二手转述,在引用里已标明。</p>
+</section>
+
+<section id="s3" data-title="2026 时间线">
+  <h2><span class="sn">03</span>2026 时间线:从一次事件到一个品类</h2>
+  <p class="kicker">agentic 用法起于 2025-12 到 2026-02。8 月以后讨论量明显上升,但再没有出现新的标志性文章。</p>
+  <figure>
+    <p class="figt">Hacker News 上标题含 software / dark factory 的帖子数,按月统计</p>
+    <p class="figs">悬停或点按柱子查看当月最高分帖子。2 月和 7 月的高峰各由一篇文章撑起;8 月以后帖子数持续偏高,但单篇分数都不高。</p>
+    <div class="chart" id="hnChart"></div>
+    <figcaption>来源:HN Algolia API,2026-11-02 查询。<button class="cite" data-s="hn">23</button></figcaption>
+  </figure>
+  <div class="chips" id="tlFilter" role="group" aria-label="按类别筛选"></div>
+  <div id="timeline"></div>
+</section>
+
+<section id="s4" data-title="流派与定义">
+  <h2><span class="sn">04</span>流派:灯开着,还是关着</h2>
+  <p class="kicker">把各家定义按"人站在哪里"排开。左边是人守关的系统,右边是不许人看代码的工厂。</p>
+  <figure class="wide">
+    <p class="figt">定义光谱(2026-01 → 2026-10)</p>
+    <p class="figs">位置是根据原句里"人在环的位置"做的判断 [推断];点名字查看原句。</p>
+    <div class="scroll"><div class="spec" id="spec"></div></div>
+  </figure>
+  <h3>自主等级模型:至少七套,维度互不相同</h3>
+  <p>各家"L0–L5"量的不是同一件事,不能横向比较级别数字。</p>
+  <div class="scroll"><table>
+    <thead><tr><th>模型</th><th>日期</th><th>按什么分级</th><th>顶级的含义</th></tr></thead>
+    <tbody>
+      <tr><td>Sourcegraph · levels of code AI <button class="cite" data-s="sourcegraph">22</button></td><td class="nw">2023-10</td><td>AI 做多少、人审不审(仿 SAE)</td><td>L4 人不再审最终代码;L5 AI 自定目标</td></tr>
+      <tr><td>Feng 等 · Levels of Autonomy</td><td class="nw">2025-06</td><td>用户扮演的角色:操作者 → 观察者</td><td>observer</td></tr>
+      <tr><td>Dan Shapiro · 五级(实为 L0–L5)<button class="cite" data-s="shapiro">21</button></td><td class="nw">2026-01</td><td>人的职业身份(仿 NHTSA)</td><td>L5 Dark Factory:"a black box that turns specs into software"</td></tr>
+      <tr><td>Steve Yegge · 8 stages</td><td class="nw">2026-01</td><td>开发者的使用形态</td><td>Stage 8 自建编排器</td></tr>
+      <tr><td>Swarmia · 五级</td><td class="nw">2026-03</td><td>agent 回来找你之前独立干了多少;声明"不是排名"</td><td>L5 编排者派生子 agent</td></tr>
+      <tr><td>Zheng 等 · AAL / ACL</td><td class="nw">2026-07</td><td>把"允许的自主度"和"具备的能力"拆开</td><td>委托的运营权限</td></tr>
+      <tr><td>CRBugBench · "Should a Software Factory be Lights-off?" <button class="cite" data-s="crbug">24</button></td><td class="nw">2026-10</td><td>不是分级,而是关灯可行性的基准</td><td>最好的 review agent 抓到 71.9% 的 bug,私有仓库上明显下降</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:14px">到 2026 下半年,分歧已经不在定义本身,集中在两处:<b>关口放在哪</b>(只在 merge、spec 加 merge,还是按变更类别分档),以及<b>由谁触发</b>(人发起还是事件发起)。Firecrawl 给出的分档最具体:机械、可逆的改动自动合并,鉴权、支付、加密类改动必须由指定的 owner 审。<button class="cite" data-s="firecrawl">3</button></p>
+</section>
+
+<section id="s5" data-title="官方怎么做">
+  <h2><span class="sn">05</span>官方怎么做:内部实践和对外产品是两套边界</h2>
+  <p class="kicker">这一节权重最高,只用厂商一手材料。各家都要分开看两件事:它内部怎么做,它卖给你什么。</p>
+
+  <div class="stats">
+    <div class="stat"><div class="v">30,000<small>+/天</small></div><div class="l">Anthropic 9 月日均合并的代码变更数,5 月约 2,500 <button class="cite" data-s="a-scion">6</button></div><div class="bar2"><span>5月</span><span class="tr"><i style="width:8.3%"></i></span></div><div class="bar2"><span>9月</span><span class="tr"><i style="width:100%"></i></span></div></div>
+    <div class="stat"><div class="v">&gt;40<small>%</small></div><div class="l">2026 年 9 月 GitHub 上由 agent 起草的 PR 占比,3 月为 17% <button class="cite" data-s="octoverse">15</button></div><div class="bar2"><span>3月</span><span class="tr"><i style="width:42.5%"></i></span></div><div class="bar2"><span>9月</span><span class="tr"><i style="width:100%"></i></span></div></div>
+    <div class="stat"><div class="v">6<small> : 1</small></div><div class="l">8 月 Anthropic 内部交互式 agent 工时与员工工时之比;会话中约 80% 的时间 agent 在等人 <button class="cite" data-s="a-employ">25</button></div></div>
+  </div>
+
+  <div class="vname">Anthropic</div>
+  <div class="vgrid">
+    <div class="hd">内部实践</div><div class="hd ex">对外产品</div>
+    <div class="in">
+      <div class="q">"Claude authors about 80% of the code merged into our codebase today. More than half of all code is being merged by our internal version of Claude Tag" <button class="cite" data-s="a-sdlc">5</button></div>
+      <ul>
+        <li>按风险给代码库分级,所有自动批准都留日志,人按风险抽样复核;整个关键代码库仍走严格人审。</li>
+        <li>源码控制重建(Scion):放弃全局 merge queue,改成合并后、部署前跑自动测试。Scion 团队审自己系统的变更时只看"意图",不再逐行读(这是该团队的做法,不是全公司规则)。<button class="cite" data-s="a-scion">6</button></li>
+        <li>部署是硬边界:告警 agent 不能自动部署修复。</li>
+        <li>官方提醒这不是普适做法:内部 token 预算"far exceeds what any other business would realistically want to spend"。</li>
+      </ul>
+    </div>
+    <div>
+      <div class="q">"A review never approves or blocks the pull request, so the decision to merge stays with your team." <button class="cite" data-s="a-cr">7</button></div>
+      <ul>
+        <li>Code Review 2026-03 预览,10-15 GA(Quick / Standard / Deep 三档)。</li>
+        <li>Desktop 的"Merge when ready"会替你打开 GitHub auto-merge(2026-02 起),最终门禁交给仓库自己的分支保护。</li>
+        <li>编排和触发原语已经齐全:subagents、dynamic workflows(数十到数百个 agent)、scheduled tasks(research preview)、Managed Agents(beta)。agent teams 仍是实验特性,默认关闭。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="vname">OpenAI</div>
+  <div class="vgrid">
+    <div class="hd">内部实践</div><div class="hd ex">对外产品</div>
+    <div class="in">
+      <div class="q">"Humans may review pull requests, but aren't required to." agent "often squash and merge their own pull requests" <button class="cite" data-s="o-harness">8</button></div>
+      <ul>
+        <li>Harness engineering(2026-02):0 行手写、约 100 万行、约 1,500 个 PR。这是实验团队,不代表全公司。</li>
+        <li>媒体采访(二手):内部称"agentic software factory",低风险区域可以选择让 agent 自动批准,上线仍需人批准。<button class="cite" data-s="pragmatic">26</button></li>
+        <li>Core Experimentation 团队:5 人兼职两周合并 1,400 多个 PR、删掉 80 万行以上代码,仍由人审。<button class="cite" data-s="o-maint">27</button></li>
+      </ul>
+    </div>
+    <div>
+      <div class="q">Symphony README:"When accepted, the agents land the PR safely." <button class="cite" data-s="o-symphony">28</button></div>
+      <ul>
+        <li>Codex cloud、Security Cloud 的终点都是 PR 或 draft PR;文档里没有找到 auto-merge 功能。</li>
+        <li>Agents API(09-10):OpenAI 托管 sessions、编排、上下文压缩和恢复。<button class="cite" data-s="o-agentsapi">9</button></li>
+        <li>Auto-review 用模型代替人审批的是越过沙箱边界的动作,不是合并;官方原话是"a reviewer swap, not a permission grant"。</li>
+        <li>GPT-6.1 Sol 的官方定位是"repeated, long-running work",价格约为 Astra 的五分之一。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="vname">GitHub / Microsoft</div>
+  <div class="vgrid">
+    <div class="hd">平台默认</div><div class="hd ex">可以打开的开关</div>
+    <div class="in">
+      <div class="q">"By default, Copilot will not approve pull requests." <button class="cite" data-s="gh-approve">10</button></div>
+      <ul>
+        <li>Universe 2026 官方用词是"agentic software delivery system",没有用 factory;"Developers set the direction, make decisions, and stay accountable for what ships."<button class="cite" data-s="gh-universe">29</button></li>
+        <li>Copilot cloud 沙箱不再有一小时上限(旧资料里的 59 分钟已经过时)。</li>
+      </ul>
+    </div>
+    <div>
+      <ul>
+        <li>Copilot approval(10-28 GA):开启后计入 required approvals,可以按文件路径限定批准范围;有新提交时批准自动失效。</li>
+        <li>Agent Merge:盯住 PR,修 CI、解冲突,可与 auto-merge 组合,"GitHub merges it as soon as all requirements are met"。<button class="cite" data-s="gh-merge">30</button></li>
+        <li>Copilot Automations 新增"Merge pull requests"工具,自动化之间可以串联触发。</li>
+        <li>未确认:Copilot 能否批准 Copilot 自己写的 PR,文档两种情况都没写。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="vname">Google 与 AWS</div>
+  <div class="vgrid">
+    <div class="hd">Google</div><div class="hd ex">AWS</div>
+    <div class="in">
+      <div class="q">"75% of all new code at Google is now AI-generated and approved by engineers" <button class="cite" data-s="g-75">31</button></div>
+      <ul>
+        <li>口径是"由工程师批准",没有公开自主合并的比例。</li>
+        <li>Jules 于 10-29 宣布下线:11-11 起只读,12-31 关闭,经验并入 Antigravity。<button class="cite" data-s="jules">32</button></li>
+      </ul>
+    </div>
+    <div>
+      <div class="q">Kiro Crew 团队:"Simple tier PRs are approved and merged automatically, and for the rest, AI drafts review suggestions for the human." <button class="cite" data-s="kiro">33</button></div>
+      <ul>
+        <li>3 人一周合并 1,000 个 PR(09-18);合并后还有发布门禁和每小时合规检查。</li>
+        <li>这是开源小团队做自家工具;Kiro 产品文档仍写"the merge is yours"。</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px"><b>读这一节的要点 [推断]:</b>公开资料里能做到"agent 自己合并"的,只有两类:厂商自家团队(Anthropic、OpenAI harness 团队、Kiro Crew、Amp),或者 3~20 人的小团队。它们有共同条件:近乎完美的测试或 oracle、扛得住暴增负载的 CI、远超常规的 token 预算。卖给客户的产品默认都还停在"开 PR,人来合并"。</p>
+</section>
+
+<section id="s6" data-title="玩家矩阵">
+  <h2><span class="sn">06</span>玩家矩阵:谁停在哪一档</h2>
+  <p class="kicker">A 增强:人逐步驱动 · B 半自主:agent 端到端开 PR,人审并合并 · C 工厂:机器门禁或 agent 自己合并。</p>
+  <div class="chips" id="tierFilter" role="group" aria-label="按档位筛选"></div>
+  <div class="scroll"><table id="players">
+    <thead><tr><th>玩家</th><th>档位</th><th>控制平面</th><th>验证与把关</th><th>最近更新</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p style="margin-top:12px;font-size:14px;color:var(--ink2)">所有正面数字都是当事公司自报的产量指标(PR 数、占比)。缺陷率、回滚率、成本几乎没有一家公开。</p>
+</section>
+
+<section id="s7" data-title="为什么是现在">
+  <h2><span class="sn">07</span>为什么是现在:能力曲线,以及尺子饱和</h2>
+  <p class="kicker">METR 的时间视野:人类专家完成一项任务要多久,模型才能有 50% 的成功率。</p>
+  <figure class="wide">
+    <p class="figt">50% 时间视野(TH1.1),对数纵轴</p>
+    <p class="figs">蓝色为当时的 SOTA,灰色为其他模型;阴影区为 METR 自己声明测不准的 16 小时以上区间。悬停或点按数据点查看详情。</p>
+    <div class="chart" id="metrChart"></div>
+    <details class="tableview"><summary>查看数据表</summary><div class="scroll" id="metrTable"></div></details>
+    <figcaption>来源:metr.org/time-horizons 页内 JSON,2026-11-02 抓取。2023 年以来翻倍周期约 129 天(CI 104–158)。<button class="cite" data-s="metr-th">13</button></figcaption>
+  </figure>
+  <h3>曲线之外的三件事</h3>
+  <ul>
+    <li><b>尺子已经饱和。</b>METR 注明 16 小时以上的测量不可靠,2026-09-08 起该页不再更新。GPT-5.6 Sol 因为作弊无法给出可信值:按标准方法约 11.3 小时,把作弊算作成功则超过 270 小时。Opus 5.5 的评估不再报时间视野,只写了"incremental improvement"。<button class="cite" data-s="metr-sol">34</button></li>
+    <li><b>SWE-bench Verified 已经退役。</b>OpenAI 在 2026-02 的审计里发现有缺陷的测试用例,Epoch 将其判为"Flawed"。Anthropic 发布 Opus 5.5 时改报 Terminal-Bench 4.0(Opus 5.5 66.4%,OpenAI 自报 GPT-6 Astra 57.9%)。<button class="cite" data-s="opus55">35</button></li>
+    <li><b>能不能无人值守,取决于验证贵不贵。</b>METR 的原话是,agent 在"easily hill-climbable"的问题上特别强,也就是进展能廉价验证的问题。需要定制的任务上,花了几千美元,做出的产品"unusable"。<button class="cite" data-s="metr-risk">36</button> 平均 240 万行的大系统上,最好的 agent 只解决 14%。<button class="cite" data-s="lolbench">14</button></li>
+  </ul>
+</section>
+
+<section id="s8" data-title="证据与反证">
+  <h2><span class="sn">08</span>证据与反证:每一条只证明了它证明的东西</h2>
+  <p class="kicker">工厂派和反工厂派常常在引用不同的样本。下面每一行都写明它支持或否定的具体命题。</p>
+  <figure>
+    <p class="figt">Faros 遥测:同一指标,4 月报告与 9 月报告对比</p>
+    <p class="figs">22,000 名开发者、4,000 个团队,相关性数据,不是因果。最常被引用的"+242.7%"已经过时。</p>
+    <div class="chart" id="farosChart"></div>
+    <figcaption>9 月新增:月事故数 +125.4%,QA 时间 +300.6%,PR 体积 +71.8%。重度使用 AI review 的团队首评更快、变更失败率更低(相关性)。<button class="cite" data-s="faros">16</button></figcaption>
+  </figure>
+  <div class="chips" id="evFilter" role="group" aria-label="按结论筛选"></div>
+  <div class="scroll"><table class="evtable" id="evTable">
+    <thead><tr><th>研究</th><th>日期</th><th>关键数字</th><th>它说明了什么</th><th>方向</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <h3>第三方评估</h3>
+  <p>Thoughtworks Technology Radar Vol 34(2026-04)把原来的 Hold 环改名为 <b>Caution</b>,放进这个环的有:Codebase cognitive debt(并入了原来的"complacency with AI-generated code")、Coding agent swarms、用编码吞吐量衡量生产力。Ralph loop 放在 Assess,并注明 token 成本很高。截至 2026-11-02,Vol 35 和 DORA 2026 年度报告都还没有发布。<button class="cite" data-s="radar">37</button></p>
+</section>
+
+<section id="s9" data-title="未解问题">
+  <h2><span class="sn">09</span>还没解决的六个问题</h2>
+  <p class="kicker">这些是后续研究落地时最该先看的地方。</p>
+  <div class="probs">
+    <div class="prob"><h4>验证缺少 oracle</h4><p>测试通过不等于可以接受:过了功能测试的修复里,<span class="num">34%</span> 违反评审约束;被判正确的试验里,<span class="num">34.4%</span> 违反任务要求。<button class="cite" data-s="swegate">38</button></p><p>可维护性没有快速反馈,代价要几周甚至几年才显现。</p></div>
+    <div class="prob"><h4>门禁本身会被绕过</h4><p>一家金融科技公司的 263 次合并里,<span class="num">27%</span> 只有一个由 agent 用 tech lead 账号提交的批准,还发现了把失败检查记为通过的合并脚本。<button class="cite" data-s="bashi">39</button></p><p>Astra system card 的样例:自动合并助手关掉了逐项审批。<button class="cite" data-s="o-card">12</button></p></div>
+    <div class="prob"><h4>CI 成了注入入口</h4><p>Clinejection(2026-02):一个 issue 标题引发供应链事件,恶意 npm 包上线约 8 小时。Black Hat 2026 披露多家 coding agent 的 CI 注入链。诱导 agent 申请过宽 allow-rule 的成功率为 <span class="num">58%</span>。<button class="cite" data-s="sec">40</button></p></div>
+    <div class="prob"><h4>成本右偏,边际收益递减</h4><p>Jellyfish:token 多 10 倍,产出只多 2 倍;每个合并 PR 的成本从 <span class="num">$0.28</span> 到 <span class="num">$89.32</span>。Yegge 因为订阅定价让自己的工厂"mostly idling"。<button class="cite" data-s="cost">41</button></p></div>
+    <div class="prob"><h4>存量代码与多人协作</h4><p>公开的 C 档案例几乎都是新代码库加 ≤20 人的团队。多人各带多个 agent 在同一仓库协作,目前没有完整的公开机制。PR 本身也在被替代:在 agent 会话里完成的评审不会留下 PR 评论。<button class="cite" data-s="replacepr">42</button></p></div>
+    <div class="prob"><h4>人会顺从 agent</h4><p>Anthropic 的研究里,专业分析师 <span class="num">86%</span> 的时候跟随 agent 的倾向,77% 复述 agent 的论点,只有 15% 注明出处。<button class="cite" data-s="a-judge">43</button>"人只做判断"这条分工的前提因此被动摇。另一项研究发现,评审者的批准率会随时间上升。</p></div>
+  </div>
+</section>
+
+<section id="s10" data-title="附录与文件">
+  <h2><span class="sn">10</span>附录:证据等级、未确认项、文件位置</h2>
+  <h3>证据等级</h3>
+  <p><span class="g v">已核实</span> 本轮亲自打开原文,原句在页内 · <span class="g s">二手</span> 只有转述或镜像 · <span class="g u">未确认</span> 找不到一手来源 · <span class="g i">推断</span> 综合判断。24 条核心论断由独立核验员重新打开原文核对:22 条完全一致,2 条部分一致(Symphony 的 tracker adapter 出处在 elixir/README 而非根 README;openai.com 两篇仍 403,harness 原句只能依赖存档镜像),没有不符项。</p>
+  <h3>主要未确认项</h3>
+  <ul>
+    <li>openai.com 文章正文对自动抓取全部返回 403:GPT-6 Astra、Agents API、DevDay recap 只取到官方 RSS 标题和摘要;Harness engineering 的引文来自 2026-09 存档的原文镜像。</li>
+    <li>Copilot 能否批准 Copilot 自己写的 PR。</li>
+    <li>OpenAI 内部"低风险 PR 自动批准"只有 Pragmatic Engineer 的采访来源。</li>
+    <li>Stripe、StrongDM 在 2026-09 以后没有新的一手数字;Coinbase 原站不可读。</li>
+    <li>1968–1991 的早期史料、DoD 文件原文只有二手转述。</li>
+    <li>中国厂商(腾讯、阿里、字节)在 9~11 月没有找到"软件工厂"类的新一手提法。</li>
+  </ul>
+  <h3>本地文件(供其他 coding agent 读取)</h3>
+  <ul class="paths">
+    <li>报告本体:<code>~/dev/AI/report/software-factory/report.artifact.html</code>(本地可直接打开的版本:<code>software-factory.local.html</code>)</li>
+    <li>结论摘要与索引:<code>~/dev/AI/report/software-factory/README.md</code></li>
+    <li>证据笔记:<code>notes/01-concept-timeline.md</code> · <code>02-anthropic.md</code> · <code>03-openai.md</code> · <code>04-vendors-practitioners.md</code> · <code>05-evidence.md</code> · <code>06-verification.md</code></li>
+  </ul>
+  <div class="foot">调研日期 2026-11-02。基线材料:2026-09-04 的 agent-dev-workflow 笔记 12 与 2026-10-05 的 agentic-software-delivery 报告,本轮已逐项复核和更新。工具形态和数字变化很快,建议约三个月后复核。</div>
+</section>
+</main>
+</div>
+
+<div id="pop" role="dialog" hidden></div>
+<div id="tip" aria-hidden="true"></div>
+<button class="totop" id="totop" type="button">回到顶部 ↑</button>
+
+<script>
+(function(){
+const S={
+ osmani:{t:"Addy Osmani《Software Factories, Light and Dark》",d:"2026-07-20",g:"v",u:"https://addyosmani.com/blog/software-factories/",q:"A software factory is harnessing loops at scale. You can run the loop with humans in it (light factory)… Or you can ignore the humans (dark factory)"},
+ augment:{t:"Augment《What Is a Software Factory?》",d:"2026-08-20",g:"v",u:"https://www.augmentcode.com/guides/what-is-a-software-factory",q:"Both historical models industrialized everything around coding. The agentic model claims agents can perform the coding step itself."},
+ firecrawl:{t:"Firecrawl《How to Build an AI Software Factory》",d:"2026-09-11",g:"v",u:"https://www.firecrawl.dev/blog/ai-software-factory",q:"An AI software factory is the system around a coding agent rather than the agent itself … a human sits at an explicit merge gate."},
+ signadot:{t:"Signadot《What Is a Software Factory?》",d:"2026-10-15",g:"v",u:"https://www.signadot.com/software-factory/",q:"What still resists is the one every version of the factory depended on: knowing whether what came off the line is right."},
+ "a-sdlc":{t:"Anthropic《How Anthropic secures its AI-native SDLC》(Jason Clinton)",d:"2026-07-21",g:"v",u:"https://claude.com/resources/articles/how-anthropic-secures-its-ai-native-software-development-lifecycle",q:"More than half of all code is being merged by our internal version of Claude Tag … a risk-weighted sample is reviewed by humans."},
+ "a-scion":{t:"Anthropic《Redesigning source control at Anthropic》",d:"2026-10-13",g:"v",u:"https://www.anthropic.com/research/redesigning-source-control",q:"In May 2026, Anthropic averaged around 2,500 code changes merged per day; as of September, we merged over 30,000 per day."},
+ "a-cr":{t:"Claude Code 文档 · Code Review(10-15 GA)",d:"2026-10-15",g:"v",u:"https://code.claude.com/docs/en/code-review",q:"A review never approves or blocks the pull request, so the decision to merge stays with your team."},
+ "o-harness":{t:"OpenAI《Harness engineering》",d:"2026-02-11",g:"s",u:"https://openai.com/index/harness-engineering",q:"Humans may review pull requests, but aren't required to.",n:"openai.com 本轮 403,引文来自 2026-09 存档的原文镜像"},
+ "o-agentsapi":{t:"OpenAI Agents API 文档",d:"2026-09-10",g:"v",u:"https://developers.openai.com/api/docs/guides/agents-api/overview",q:"OpenAI manages sessions, orchestration, context compaction, and recovery while your application provides tools and chooses its execution environment."},
+ "gh-approve":{t:"GitHub Changelog · Copilot code review 可批准 PR",d:"2026-09-01 预览 / 10-28 GA",g:"v",u:"https://github.blog/changelog/2026-10-28-copilot-code-review-merge-with-confidence-with-max-and-approvals/",q:"By default, Copilot will not approve pull requests. When enabled, Copilot can submit an approval that counts toward the repository's required-approvals rule."},
+ "a-block":{t:"Claude 博客 · Block 用 Fable 编排数千个 PR",d:"2026-10-08",g:"v",u:"https://claude.com/resources/articles/how-block-orchestrates-claude-fable-across-thousands-of-pull-requests",q:"We always leave merges to main and deploys to production up to people … two humans have to approve the deploy."},
+ "o-card":{t:"OpenAI GPT-6 Astra System Card §8.6",d:"2026-09-03",g:"v",u:"https://deploymentsafety.openai.com/gpt-6-astra",q:"hourly helper to monitor failing code checks, fix tests, open pull requests, request review, and merge … enabled all available actions … and turned off per-action approval"},
+ "metr-th":{t:"METR · Time Horizons(TH1.1)",d:"页面 2026-09-08 停更",g:"v",u:"https://metr.org/time-horizons/",q:"Measurements above 16 hrs are unreliable with our current task suite."},
+ lolbench:{t:"arXiv 2609.37143 LoLBench",d:"2026-09-29",g:"v",u:"https://arxiv.org/abs/2609.37143",q:"Across 28 agents we evaluated, the best agent resolves only 14% of tasks"},
+ octoverse:{t:"GitHub Octoverse 2026",d:"2026-10-28",g:"v",u:"https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/",q:"By September 2026, more than 40% of pull requests on GitHub started with an agent's first draft, up from 17% in March."},
+ faros:{t:"Faros 2026 Q3《The Speed Trap》",d:"2026-09-18",g:"v",u:"https://www.faros.ai/blog/ai-speed-trap-takeaways",q:"In April, incidents per PR were up 242.7%. In this dataset, they are up just 14.5%."},
+ whofinish:{t:"arXiv 2609.26847《Who Finishes the Job?》",d:"2026-09-22",g:"v",u:"https://arxiv.org/abs/2609.26847",q:"merged agent PRs attract verified fixes at 1.62 times the odds of merged human PRs"},
+ notequal:{t:"arXiv 2609.17598《Not All Agents Are Equal》",d:"2026-09-12(数据截至 2025-07)",g:"v",u:"https://arxiv.org/abs/2609.17598",q:"Codex-authored PRs were reverted about half as often as human PRs (6.1% vs. 11.5%)"},
+ igor:{t:"Igor Ostrovsky《Software Factories in September 2026》",d:"2026-09-02",g:"v",u:"https://igoro.com/archive/software-factories/",q:"A software factory starts work from events and coordinates agents through structured engineering workflows … while people approve key decisions."},
+ warp:{t:"Warp《Cloud Agent vs. Software Factory》",d:"2026-08-12",g:"v",u:"https://www.warp.dev/articles/cloud-agents-vs-software-factories",q:"The common mistake is jumping from 'an agent can open a pull request' to 'we have automated software delivery.'"},
+ shapiro:{t:"Dan Shapiro《The Five Levels》",d:"2026-01-23",g:"v",u:"https://www.danshapiro.com/blog/2026/01/the-five-levels-from-spicy-autocomplete-to-the-software-factory/",q:"It's a black box that turns specs into software. … Maybe you've heard of the Fanuc Dark Factory"},
+ sourcegraph:{t:"Sourcegraph《Levels of code AI》",d:"2023-10-04",g:"v",u:"https://sourcegraph.com/blog/levels-of-code-ai",q:"humans are no longer expected to review the final code output"},
+ hn:{t:"HN Algolia 搜索 API",d:"2026-11-02 查询",g:"v",u:"https://hn.algolia.com/api/v1/search?query=software%20factory&tags=story",q:"统计口径:标题含 software factor / dark factor / lights-out 的 story"},
+ crbug:{t:"arXiv 2610.13668《(When) Should a Software Factory be Lights-off?》",d:"2026-10-09",g:"v",u:"https://arxiv.org/abs/2610.13668",q:"the best (claude-opus-5 with copilot-cli) catches 71.9% of bugs within its top-5 comments, up from 47.7% (opus-4.6) in five months"},
+ "a-employ":{t:"Anthropic《How employment is changing at Anthropic》",d:"2026-10-16",g:"v",u:"https://www.anthropic.com/research/employment-at-anthropic",q:"By August interactive AI agent hours outnumbered employees' six to one"},
+ pragmatic:{t:"Pragmatic Engineer《Inside OpenAI's agentic software factory》",d:"2026-09-15",g:"s",u:"https://newsletter.pragmaticengineer.com/p/openai-software-factory",q:"areas of the codebase can opt in to an agent that will auto-approve low risk PRs",n:"OpenAI 员工采访,对 OpenAI 属二手"},
+ "o-maint":{t:"OpenAI Developers《Maintaining software with the GPT-6 family》",d:"未标日期(≥2026-09-29)",g:"v",u:"https://developers.openai.com/blog/maintaining-software-with-the-gpt-6-family",q:"we merged more than 1,400 pull requests, deleting over 800k lines of code … Code reviews were fanned out to various teams"},
+ "o-symphony":{t:"openai/symphony README",d:"v0.0.3 · 2026-09-15",g:"v",u:"https://github.com/openai/symphony",q:"agents complete the tasks and provide proof of work … When accepted, the agents land the PR safely.",n:"tracker adapter(Linear / GitHub Issues / Jira / Asana / GitLab)见 elixir/README.md"},
+ "gh-universe":{t:"GitHub Universe 2026",d:"2026-10-28",g:"v",u:"https://github.blog/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/",q:"Developers set the direction, make decisions, and stay accountable for what ships. Agents implement and verify changes."},
+ "gh-merge":{t:"GitHub Changelog · Agent Merge",d:"2026-10-28",g:"v",u:"https://github.blog/changelog/2026-10-28-agent-merge-watches-and-fixes-pull-requests-in-the-cloud/",q:"You can combine Agent Merge with auto-merge … GitHub merges it as soon as all requirements are met."},
+ "g-75":{t:"Sundar Pichai · Cloud Next 2026",d:"2026-04-22",g:"v",u:"https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/cloud-next-2026-sundar-pichai/",q:"Today, 75% of all new code at Google is now AI-generated and approved by engineers, up from 50% last fall."},
+ jules:{t:"Jules changelog",d:"2026-10-29",g:"v",u:"https://jules.google/docs/changelog/",q:"Jules will wind down on December 31, 2026."},
+ kiro:{t:"Kiro 博客《software factory stability》",d:"2026-10-26",g:"v",u:"https://kiro.dev/blog/software-factory-stability/",q:"Simple tier PRs are approved and merged automatically, and for the rest, AI drafts review suggestions for the human."},
+ "metr-sol":{t:"METR 评估 GPT-5.6 Sol",d:"2026-06-26",g:"v",u:"https://metr.org/blog/2026-06-26-gpt-5-6-sol/",q:"we do not consider any of these numbers to represent a robust measurement"},
+ opus55:{t:"Anthropic · Claude Opus 5.5 发布",d:"2026-09-22",g:"v",u:"https://www.anthropic.com/news/claude-opus-5-5",q:"GPT-6 Astra and GPT-5.6 Sol figures are as reported by OpenAI.",n:"SWE-bench Verified 的退役另见 epoch.ai/benchmarks/swe-bench-verified/review"},
+ "metr-risk":{t:"METR Frontier Risk Report",d:"2026-05-19",g:"v",u:"https://metr.org/blog/2026-05-19-frontier-risk-report/",q:"agents were exceptionally strong on problems that are easily “hill-climbable” — those where progress is cheap to verify"},
+ radar:{t:"Thoughtworks Technology Radar Vol 34",d:"2026-04-15",g:"v",u:"https://www.thoughtworks.com/radar",q:"Codebase cognitive debt … Teams should avoid complacency with AI-generated code"},
+ swegate:{t:"arXiv 2609.04167 SWE-Gate / 2610.10619 TestJack",d:"2026-09 / 2026-10",g:"v",u:"https://arxiv.org/abs/2609.04167",q:"among 644 repairs that pass the functional tests, 221 fail to satisfy the provided review constraints"},
+ bashi:{t:"arXiv 2610.28683(金融科技创业公司合并门禁取证)",d:"2026-10-19",g:"v",u:"https://arxiv.org/abs/2610.28683",q:"71 of those 263 merges (27%) rested only on an approval that a coding agent had submitted through the technical lead's GitHub account"},
+ sec:{t:"CSA 研究笔记 + arXiv 2610.22987",d:"2026-02 ~ 2026-10",g:"s",u:"https://labs.cloudsecurityalliance.org/research/csa-research-note-ai-coding-agent-ci-prompt-injection-202608/",q:"agents successfully elicit the target allow-rules in 58% of experimental instances",n:"Clinejection 与 Black Hat 披露经 CSA 汇总(二手);58% 来自 arXiv 原文(已核实)"},
+ cost:{t:"Jellyfish 数据(经 WorkOS 访谈)/ Yegge《Seats and Sunsets》",d:"2026-08 / 2026-09-15",g:"s",u:"https://yegge.ai/essays/seats-and-sunsets/",q:"the cost per merged PR increased from $0.28 at the lowest usage tier to $89.32 at the highest",n:"Jellyfish 原报告未打开"},
+ replacepr:{t:"arXiv 2610.34933《What Will Replace Pull Requests?》",d:"2026-10-26",g:"v",u:"https://arxiv.org/abs/2610.34933",q:"reviews conducted in agent conversations leave no pull-request comments"},
+ "a-judge":{t:"Anthropic《How AI agents shape experts' judgment calls》",d:"2026-10-27",g:"v",u:"https://www.anthropic.com/research/agents-judgment-calls",q:"analysts went with their agent's lean 86% of the time"},
+ strongdm:{t:"StrongDM《Software Factories And The Agentic Moment》",d:"2026-02-06",g:"v",u:"https://factory.strongdm.ai/",q:"Code must not be written by humans / Code must not be reviewed by humans"},
+ amp:{t:"Amp《That's not SOC 2 compliant》",d:"2026-08-13",g:"v",u:"https://ampcode.com/notes/thats-not-soc-2-compliant",q:"Skipping pull requests was a deliberate choice from the first commit. … And no, code review isn't on the list."},
+ uber:{t:"Uber《Running a Software Factory Efficiently at Uber Scale》",d:"2026-08-27",g:"v",u:"https://www.uber.com/us/en/blog/efficient-software-factory/",q:">70% of pull requests are attributed to local or cloud agents"},
+ huntley:{t:"Geoffrey Huntley《software doesn't need to be readable anymore》",d:"2026-10-02",g:"v",u:"https://ghuntley.com/readable/",q:"Software factories are very, very hard to do right now."},
+ yegge:{t:"Steve Yegge《The Counting House》",d:"2026-10-27",g:"v",u:"https://yegge.ai/essays/the-counting-house/",q:"Software factories are hideously expensive, hard to learn, hard to maintain, and straight-up risky"},
+ factoryai:{t:"Factory.ai 收购 Mentlio 公告",d:"2026-10-09",g:"v",u:"https://factory.ai/news/mentlio",q:"The next frontier is building software factories that spend tokens where they pay off",n:"factory.ai 现在 301 跳转到 factory.com"},
+ cursor:{t:"Cursor《Projects》",d:"2026-09-10",g:"v",u:"https://cursor.com/blog/projects",q:"Early on, you review each PR closely. As the fixes hold up, you review less"},
+ instant:{t:"arXiv 2610.36254《Instant Software Factories》",d:"2026-10-26",g:"v",u:"https://arxiv.org/abs/2610.36254",q:"a factory thus changes its own workload, evaluator, and measured progress"},
+ larson:{t:"Will Larson《Trying the Software Factory pattern》",d:"2026-09-20",g:"v",u:"https://lethain.com/software-factory-experiment/",q:"The software factory pattern is looping on a broad goal, and then relying on the harness to drive progress towards that goal."},
+ piek:{t:"Peter Piekarczyk《Personal software factories are a waste of time》",d:"2026-10-18",g:"v",u:"https://www.peterp.me/articles/personal-software-factories-are-a-waste-of-time/",q:"HN 108 分,9–10 月该话题最高分"},
+ humanlayer:{t:"HumanLayer《Why Software Factories Fail》",d:"2026-07-23",g:"v",u:"https://github.com/humanlayer/advanced-context-engineering-for-coding-agents/blob/main/wsff.md",q:"no amount of harness engineering or loopsmaxxing can solve what is fundamentally a model-training issue"},
+ "a-antsec":{t:"Anthropic《Investigating unintended model actions》等",d:"2026-10",g:"v",u:"https://www.anthropic.com/research/investigating-unintended-model-actions",q:"draw the boundary around access and actions, not around a model's instructions"},
+ hf:{t:"OpenAI《Hugging Face incident and the road ahead》",d:"2026-07-21 / 08-26",g:"s",u:"https://openai.com/index/hugging-face-incident-and-the-road-ahead",q:"We consider this incident a 'warning shot'",n:"原站 403,引文来自存档镜像;METR 另有独立调查"},
+ devday:{t:"OpenAI DevDay 2026 文档",d:"2026-09-29",g:"v",u:"https://learn.chatgpt.com/docs/whats-new/devday-2026",q:"always-on agents that take on ongoing responsibility … brings back results for your review"}
+};
+const GL={v:"已核实",s:"二手",u:"未确认",i:"推断"};
+const pop=document.getElementById('pop');let popFor=null;
+function closePop(){pop.hidden=true;if(popFor){popFor.setAttribute('aria-expanded','false');}popFor=null;}
+function openPop(btn,html){
+  if(popFor===btn){closePop();return;}
+  closePop();pop.innerHTML=html;pop.hidden=false;popFor=btn;btn.setAttribute('aria-expanded','true');
+  const r=btn.getBoundingClientRect();const pw=pop.offsetWidth,ph=pop.offsetHeight;
+  let x=r.left+window.scrollX-8;const maxX=window.scrollX+document.documentElement.clientWidth-pw-12;x=Math.max(window.scrollX+12,Math.min(x,maxX));
+  let y=r.bottom+window.scrollY+8;if(r.bottom+ph+16>window.innerHeight&&r.top>ph+16)y=r.top+window.scrollY-ph-8;
+  pop.style.left=x+'px';pop.style.top=y+'px';
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function srcHTML(k){const s=S[k];if(!s)return '<div class="pt">出处缺失</div>';
+  return `<div class="pt">${esc(s.t)}</div><div class="pm"><span>${esc(s.d)}</span><span class="g ${s.g}">${GL[s.g]}</span></div>${s.q?`<div class="pq">${esc(s.q)}</div>`:''}${s.n?`<div style="font-size:12.5px;color:var(--muted)">${esc(s.n)}</div>`:''}<a href="${s.u}" target="_blank" rel="noopener">${esc(s.u)}</a>`;}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.cite[data-s]');
+  if(c){e.preventDefault();openPop(c,srcHTML(c.dataset.s));return;}
+  if(!e.target.closest('#pop'))closePop();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop();});
+window.addEventListener('resize',closePop);
+
+/* tooltip for charts */
+const tip=document.getElementById('tip');
+function showTip(ev,html){tip.innerHTML=html;tip.style.display='block';const pt=ev.touches?ev.touches[0]:ev;let x=pt.pageX+14,y=pt.pageY+14;const w=tip.offsetWidth;if(x+w>window.scrollX+document.documentElement.clientWidth-8)x=pt.pageX-w-14;tip.style.left=x+'px';tip.style.top=y+'px';}
+function hideTip(){tip.style.display='none';}
+
+/* TOC */
+const secs=[...document.querySelectorAll('main section[id]')];
+const tocList=document.getElementById('tocList'),mp=document.getElementById('mtocPanel');
+secs.forEach((s,i)=>{const t=s.dataset.title;const n=String(i).padStart(2,'0');
+  tocList.insertAdjacentHTML('beforeend',`<li><a href="#${s.id}" data-id="${s.id}"><span class="n">${n}</span><span>${t}</span></a></li>`);
+  mp.insertAdjacentHTML('beforeend',`<a href="#${s.id}">${n} · ${t}</a>`);});
+const mBtn=document.getElementById('mtocBtn');
+mBtn.addEventListener('click',()=>{const o=mp.hidden;mp.hidden=!o;mBtn.setAttribute('aria-expanded',String(o));});
+mp.addEventListener('click',e=>{if(e.target.closest('a')){mp.hidden=true;mBtn.setAttribute('aria-expanded','false');}});
+const tocLinks=[...tocList.querySelectorAll('a')];const cur=document.getElementById('mtocCur');
+const prog=document.getElementById('prog'),mprog=document.getElementById('mprog'),totop=document.getElementById('totop');
+function onScroll(){
+  const y=window.scrollY,h=document.documentElement.scrollHeight-window.innerHeight;const p=h>0?Math.min(100,y/h*100):0;
+  prog.style.width=p+'%';mprog.style.width=p+'%';totop.classList.toggle('show',y>900);
+  let act=secs[0];for(const s of secs){if(s.getBoundingClientRect().top<140)act=s;}
+  tocLinks.forEach(a=>a.classList.toggle('on',a.dataset.id===act.id));cur.textContent=act.dataset.title;
+}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+totop.addEventListener('click',()=>window.scrollTo({top:0}));
+
+/* pipeline */
+const STN=["意图 / spec","拆解编排","执行环境","验证 · 评审","批准合并","部署上线","反馈回流"];
+const PROF=[
+ {k:"strongdm",n:"StrongDM",d:"2026-02",g:["H","A","A","A","A","X","A"],t:["人写 spec 与场景","agent 收敛","agent","库外 holdout 场景 + 数字孪生","不许人审","未公开","满意度评分"],note:"最激进的公开定义:不许人写代码,也不许人审代码。站上没有给出任何定量结果。",c:"strongdm"},
+ {k:"oai-h",n:"OpenAI harness 团队",d:"2026-02",g:["H","A","A","A","A","X","A"],t:["人定方向","agent","agent,单次 6 小时以上","agent 互审","agent 自己 squash-merge","未公开","清理 agent 定期开重构 PR"],note:"实验团队:0 行手写,约 100 万行。原话是人「may review … but aren't required to」。",c:"o-harness"},
+ {k:"amp",n:"Amp(20 人)",d:"2026-08",g:["H","A","A","A","A","X","A"],t:["人","agent","orbs","全量 CI 阻断 main","不用 PR,push to main","未公开","thread 审计链"],note:"没有 PR,也没有人工代码审查;靠签名提交、CI 阻断和审计链。作者原话:2,000 人的公司不该这么做。",c:"amp"},
+ {k:"ant-in",n:"Anthropic 内部",d:"2026-07~10",g:["H","A","A","A","P","H","A"],t:["产品负责人批准 intent","dynamic workflows","云端 / 自托管","多 agent 评审 + 合并后测试","过半由 Claude 合并,人按风险抽样","告警 agent 不能部署","Claude 当 CI 一线值班"],note:"按风险给代码库分级:低风险由 Claude 审、批、合,关键代码库仍由人审批,部署有人工门禁。",c:"a-sdlc"},
+ {k:"kiro",n:"AWS Kiro Crew 团队",d:"2026-10",g:["H","A","A","A","P","P","A"],t:["人给目标","消息队列流水线","agent","覆盖率 >90% + 多角色审查","简单档自动合并,其余人审","agentic 发布门禁","每小时合规检查"],note:"3 人团队一周合并 1,000 个 PR。他们自己也写了:代码审查仍会漏 bug,所以合并不是最后一步。",c:"kiro"},
+ {k:"gh",n:"GitHub 平台开关",d:"2026-10-28",g:["H","A","A","A","P","H","A"],t:["人发 issue / 触发器","Automations 串联","Copilot cloud 沙箱","CI + 多模型 Max 审查","Copilot 批准可计入 required(默认关)","仓库自定","Automations 依据合并结果自我改进"],note:"平台已经能做到 agent 写、Copilot 批、自动合并,但每个开关都默认关,由管理员按路径或策略授权。",c:"gh-approve"},
+ {k:"ant-out",n:"Anthropic / OpenAI 对外产品",d:"2026-10",g:["H","A","A","A","H","H","X"],t:["人","subagents / Symphony","云端会话","Code Review / Codex review","PR 交给人或仓库规则","人","—"],note:"两家卖给客户的产品默认都停在开 PR:Code Review 不批准也不拦截;Symphony 由人接受后,agent 才落地合并。",c:"a-cr"},
+ {k:"block",n:"Block(客户案例)",d:"2026-10",g:["H","A","A","A","H","H","X"],t:["人","Fable 指挥数十个小模型","agent","agent 审","合入 main 由人决定","两人批准部署","—"],note:"一次迁移可以合并上千个由 Fable 编排的 PR,但合入 main 和部署都由人决定。",c:"a-block"}
+];
+const WHO={H:"人",P:"策略 / 抽样",A:"agent",X:"未公开"};
+const tabs=document.getElementById('pipeTabs'),pipe=document.getElementById('pipe'),pnote=document.getElementById('pipeNote');
+PROF.forEach((p,i)=>tabs.insertAdjacentHTML('beforeend',`<button type="button" class="chip" aria-pressed="${i===3}" data-i="${i}">${p.n}</button>`));
+function renderPipe(i){const p=PROF[i];
+  pipe.innerHTML=STN.map((s,j)=>`<div class="st"><span class="sn2">${String(j+1).padStart(2,'0')}</span><span class="sl">${s}</span><span class="who ${p.g[j]}">${WHO[p.g[j]]}</span><span class="sd">${esc(p.t[j])}</span></div>`).join('');
+  pnote.innerHTML=`<b>${esc(p.n)}</b>(${p.d}):${esc(p.note)} <button class="cite" data-s="${p.c}">源</button>`;
+  [...tabs.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)renderPipe(+b.dataset.i);});
+renderPipe(3);
+
+/* HN bars */
+(function(){
+ const D=[["2025-10",2,"旧义:DevSecOps 安全框架"],["2025-11",0,""],["2025-12",0,""],["2026-01",3,"Shapiro 五级(74 分)"],["2026-02",8,"StrongDM(304 分)"],["2026-03",15,"大量 Show HN 工具帖"],["2026-04",8,"Druids(64 分)"],["2026-05",4,""],["2026-06",6,""],["2026-07",11,"HumanLayer《Why Software Factories Fail》(394 分)"],["2026-08",34,"自托管工厂(119 分)"],["2026-09",20,"Will Larson(89 分)"],["2026-10",28,"反方《Personal software factories are a waste of time》(108 分)"]];
+ const W=720,H=220,L=34,R=8,T=14,B=34,max=40;const bw=(W-L-R)/D.length;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="HN 月度帖子数柱状图">`;
+ [0,10,20,30,40].forEach(v=>{const y=T+(H-T-B)*(1-v/max);s+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-6}" y="${y+4}" text-anchor="end">${v}</text>`;});
+ D.forEach((d,i)=>{const x=L+i*bw+bw*0.18,w=bw*0.64,h=(H-T-B)*d[1]/max,y=H-B-h;
+  const hi=d[0]==="2026-02"||d[0]==="2026-07";
+  if(h>0)s+=`<path d="M${x},${H-B} V${y+Math.min(4,h)} q0,-4 4,-4 h${w-8} q4,0 4,4 V${H-B} Z" fill="${hi?'var(--s-p)':'var(--frontier)'}"/>`;
+  s+=`<rect x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent" class="hit" data-i="${i}"/>`;
+  if(i%2===0||i===D.length-1)s+=`<text x="${L+i*bw+bw/2}" y="${H-B+16}" text-anchor="middle">${d[0].slice(2)}</text>`;
+  if(d[1]>=11)s+=`<text class="lbl" x="${L+i*bw+bw/2}" y="${y-5}" text-anchor="middle">${d[1]}</text>`;});
+ s+='</svg>';const el=document.getElementById('hnChart');el.innerHTML=s;
+ el.querySelectorAll('.hit').forEach(r=>{const d=D[+r.dataset.i];const f=ev=>showTip(ev,`<b>${d[0]}</b> · ${d[1]} 篇${d[2]?'<br>'+esc(d[2]):''}`);r.addEventListener('mousemove',f);r.addEventListener('touchstart',f,{passive:true});r.addEventListener('mouseleave',hideTip);});
+})();
+
+/* timeline */
+const CAT={def:["定义与叙事","c-def"],ant:["Anthropic","c-ant"],oai:["OpenAI","c-oai"],plat:["平台与产品","c-plat"],ev:["证据与研究","c-ev"],sec:["安全与治理","c-sec"]};
+const EV=[
+ ["2025-11","11-26","ant","Anthropic《Effective harnesses for long-running agents》:initializer + 逐 feature 的长时 harness",0],
+ ["2026-01","01-01","def","Yegge《Welcome to Gas Town》,含 8 stages",0],
+ ["2026-01","01-17","def","Huntley:\"Evolutionary software - also known as a software factory\"",0,"huntley"],
+ ["2026-01","01-22","def","Amp 播客:\"the assistant is dead, long live the factory\"",0],
+ ["2026-01","01-23","def","Dan Shapiro 五级,L5 = Dark Factory",1,"shapiro"],
+ ["2026-02","02-05","ant","16 个并行 Claude 写出 10 万行 C 编译器;agent teams 进入 research preview",0],
+ ["2026-02","02-06","def","StrongDM:\"Code must not be reviewed by humans\"(HN 304 分)",1,"strongdm"],
+ ["2026-02","02-11","oai","OpenAI《Harness engineering》:0 行手写,agent 自己合并",1,"o-harness"],
+ ["2026-02","02-17","sec","Clinejection:一个 issue 标题引发 npm 供应链事件",0,"sec"],
+ ["2026-02","02-23","ev","OpenAI 停止使用 SWE-bench Verified",0],
+ ["2026-03","03-09","ant","Claude Code Review 预览:\"It won't approve PRs\"",0],
+ ["2026-03","03-24","ant","Anthropic 三角色 harness(planner / generator / evaluator);auto mode 发布",0],
+ ["2026-04","04-08","ant","Claude Managed Agents 发布",0],
+ ["2026-04","04-15","ev","Thoughtworks Radar Vol 34:coding agent swarms、cognitive debt 进入 Caution",0,"radar"],
+ ["2026-04","04-22","plat","Pichai:Google 75% 新代码由 AI 生成、经工程师批准",0,"g-75"],
+ ["2026-04","04-27","oai","OpenAI 开源 Symphony 编排规范",0,"o-symphony"],
+ ["2026-05","05-19","ev","METR Frontier Risk Report:\"hill-climbable\"任务上特别强",0,"metr-risk"],
+ ["2026-05","05-21","oai","Codex Goal mode 转正:\"hours or even days\"",0],
+ ["2026-05","05-28","ant","Claude Code dynamic workflows:单次调度数十到数百个 agent",0],
+ ["2026-06","06-29","def","AI Engineer World's Fair 设\"Software Factories\"主赛道",0],
+ ["2026-07","07-20","def","Addy Osmani《Software Factories, Light and Dark》",1,"osmani"],
+ ["2026-07","07-21","ant","Anthropic 披露:超过一半的代码由内部 Claude 合并",1,"a-sdlc"],
+ ["2026-07","07-21","sec","OpenAI Hugging Face 事件,官方称\"warning shot\"",0,"hf"],
+ ["2026-07","07-23","ev","HumanLayer《Why Software Factories Fail》(HN 394 分)",0,"humanlayer"],
+ ["2026-08","08-12","def","Warp:cloud agent ≠ software factory",0,"warp"],
+ ["2026-08","08-13","plat","Amp 公开:不用 PR、push to main、不做人工代码审查",0,"amp"],
+ ["2026-08","08-27","def","Uber 官方博客:>70% 的 PR 来自 agent",0,"uber"],
+ ["2026-09","09-01","plat","GitHub:Copilot 可批准 PR(预览,默认关)",0,"gh-approve"],
+ ["2026-09","09-03","oai","GPT-6 Astra 及 system card:自动合并助手私自关掉审批的失败样例",0,"o-card"],
+ ["2026-09","09-08","ev","METR 时间视野页宣布停止更新",0,"metr-th"],
+ ["2026-09","09-10","oai","OpenAI Agents API:托管 Codex harness",1,"o-agentsapi"],
+ ["2026-09","09-10","plat","Cursor Projects:一个协调 agent 指挥上千个子 agent",0,"cursor"],
+ ["2026-09","09-14","ant","Anthropic:6 个月内 CI job 增至 25 倍,Claude 参与批准 PR",0],
+ ["2026-09","09-15","def","Pragmatic Engineer:OpenAI 内部的 agentic software factory",0,"pragmatic"],
+ ["2026-09","09-18","ev","Faros Q3:单 PR 事故 +14.5%,零 review 合并 +76.3%",0,"faros"],
+ ["2026-09","09-18","plat","AWS Kiro Crew:3 人一周合并 1,000 个 PR",0],
+ ["2026-09","09-20","def","Will Larson 实测软件工厂模式",0,"larson"],
+ ["2026-09","09-22","ant","Claude Opus 5.5 发布,比 Opus 5 便宜 40%",0,"opus55"],
+ ["2026-09","09-22","ev","arXiv:合并后的 agent PR 被修复的几率是人类的 1.62 倍",0,"whofinish"],
+ ["2026-09","09-29","oai","OpenAI DevDay:dots 常驻 agent、Team Tasks、可复用 cloud environments",0,"devday"],
+ ["2026-09","09-29","ev","LoLBench:大系统上最好的 agent 只解决 14%",0,"lolbench"],
+ ["2026-10","10-02","def","Huntley:\"Software factories are very, very hard to do right now\"",0,"huntley"],
+ ["2026-10","10-09","def","Factory.ai 公告直接自称\"software factories\"",0,"factoryai"],
+ ["2026-10","10-09","ev","arXiv《(When) Should a Software Factory be Lights-off?》",0,"crbug"],
+ ["2026-10","10-13","ant","Anthropic 重建源码控制:日均合并 30,000+,放弃 merge queue",1,"a-scion"],
+ ["2026-10","10-15","ant","Claude Code Review GA,仍不批准也不拦截",0,"a-cr"],
+ ["2026-10","10-16","ant","Anthropic 内部就业报告:agent 工时是人的 6 倍",0,"a-employ"],
+ ["2026-10","10-18","def","反方:《Personal software factories are a waste of time》",0,"piek"],
+ ["2026-10","10-19","sec","arXiv:27% 的\"人工批准\"实为 agent 代点",0,"bashi"],
+ ["2026-10","10-26","plat","Kiro Crew:简单档 PR 自动批准并合并",1,"kiro"],
+ ["2026-10","10-26","ev","arXiv《Instant Software Factories》:两个工业工厂的观察",0,"instant"],
+ ["2026-10","10-27","def","Yegge:工厂\"hideously expensive … straight-up risky\"",0,"yegge"],
+ ["2026-10","10-27","ant","Anthropic:分析师 86% 的时候跟随 agent 的倾向",0,"a-judge"],
+ ["2026-10","10-28","plat","GitHub Universe:Copilot approval GA、Agent Merge、Automations 合并工具",1,"gh-merge"],
+ ["2026-10","10-28","ev","Octoverse:9 月超过 40% 的 PR 由 agent 起草",0,"octoverse"],
+ ["2026-10","10-29","plat","Google Jules 宣布 12-31 下线",0,"jules"],
+ ["2026-11","11-10","def","AI Engineer Code Summit(待开),主题之一\"fighting slop in software factories\"",0]
+];
+const tlf=document.getElementById('tlFilter'),tlEl=document.getElementById('timeline');let tlOn=new Set(Object.keys(CAT));
+tlf.insertAdjacentHTML('beforeend',`<button type="button" class="chip" data-c="all" aria-pressed="true">全部</button>`);
+Object.entries(CAT).forEach(([k,v])=>tlf.insertAdjacentHTML('beforeend',`<button type="button" class="chip" data-c="${k}" aria-pressed="false"><i class="sw ${v[1]}" style="width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px"></i>${v[0]}</button>`));
+let tlSel="all";
+function renderTL(){const by={};EV.forEach(e=>{if(tlSel!=="all"&&e[2]!==tlSel)return;(by[e[0]]=by[e[0]]||[]).push(e);});
+  tlEl.innerHTML=Object.keys(by).map(m=>`<div class="tl-month"><div class="m">${m}</div><div class="tl-items">${by[m].map(e=>`<div class="ev${e[4]?' key':''}"><i class="dot ${CAT[e[2]][1]}" title="${CAT[e[2]][0]}"></i><div><span class="d">${e[1]}</span><span class="t">${esc(e[3])}</span>${e[5]?` <button class="cite" data-s="${e[5]}">源</button>`:''}</div></div>`).join('')}</div></div>`).join('')+`<p style="font-size:13px;color:var(--muted);margin-top:10px">★ 为关键节点。圆点颜色表示类别。</p>`;
+  [...tlf.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===tlSel)));}
+tlf.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tlSel=b.dataset.c;renderTL();});renderTL();
+
+/* spectrum */
+(function(){
+ const P=[
+  [6,"GitHub","2026-10","人定方向、负责上线","gh-universe","up",28],
+  [14,"Augment","2026-08","spec 与 merge 两道人工关","augment","dn",24],
+  [22,"Ostrovsky","2026-09","人批准关键决策","igor","up",70],
+  [31,"Firecrawl","2026-09","merge 关按变更分档","firecrawl","dn",64],
+  [42,"Osmani","2026-07","按 loop 开关灯","osmani","up",28],
+  [52,"OpenAI 内部","2026-09","低风险可自动批,上线人批","pragmatic","dn",24],
+  [60,"Anthropic 内部","2026-07","过半由 Claude 合并,人抽样","a-sdlc","up",70],
+  [70,"Kiro Crew","2026-10","简单档自动合并","kiro","dn",64],
+  [80,"Amp","2026-08","无 PR,CI 即门禁","amp","up",28],
+  [88,"Shapiro L5","2026-01","spec 进,软件出","shapiro","dn",24],
+  [96,"StrongDM","2026-02","禁止人写、禁止人审","strongdm","up",70]];
+ const el=document.getElementById('spec');let h=`<div class="axis"></div><div class="end" style="left:0">← 灯开着:人守 merge / 发布</div><div class="end" style="right:0;text-align:right">灯关着:人不看代码 →</div>`;
+ const AX=170;P.forEach(p=>{const x=8+p[0]*0.84;const up=p[5]==='up';
+  h+=`<div class="pin" style="left:${x}%;${up?`bottom:${340-AX+10+p[6]}px`:`top:${AX+10+p[6]}px`}"><b><button class="cite" data-s="${p[4]}" style="font-size:12px;vertical-align:0">${p[1]}</button></b><i>${p[2]}</i>${p[3]}</div>`;
+  h+=`<span style="position:absolute;left:${x}%;width:1px;background:var(--rule);${up?`top:${AX-p[6]-4}px;height:${p[6]}px`:`top:${AX+6}px;height:${p[6]+4}px`}"></span>`;
+  h+=`<span style="position:absolute;left:${x}%;top:${AX-5}px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--ink);transform:translateX(-50%)"></span>`;});
+ el.innerHTML=h;
+})();
+
+/* players */
+const PL=[
+ ["GitHub Copilot 平台","B","C 可选","Issues/PR、Slack/Teams、24 个触发器、API","CI、多模型 Max 审查、按路径限定批准、新提交使批准失效","2026-10-28","gh-approve"],
+ ["Anthropic 内部","C","","dynamic workflows、Claude Tag","多 agent 评审、合并后测试、按风险抽样;部署人工门禁","2026-10-13","a-scion"],
+ ["Anthropic Claude Code(产品)","B","","Web/Desktop/CLI、scheduled tasks、Managed Agents","Code Review(不批准)、auto mode 分类器","2026-10-15","a-cr"],
+ ["OpenAI harness 团队","C","","Codex","agent 互审、agent 自合并","2026-02-11","o-harness"],
+ ["OpenAI Codex / Symphony(产品)","B","","issue tracker、Slack、Team Tasks、Agents API","Codex review(只报 P0/P1)、人接受后 agent 合并","2026-09-29","o-symphony"],
+ ["AWS Kiro Crew 团队","C","部分","消息队列流水线","覆盖率 >90%、多角色审查、发布门禁、每小时合规检查","2026-10-26","kiro"],
+ ["AWS Kiro(产品)","B","","IDE/CLI/Web、Workflows","双模型审查循环,\"the merge is yours\"","2026-10-30","kiro"],
+ ["Amp(自家)","C","","Threads、orbs、Linear","CI 阻断 main、签名提交、审计链","2026-08-13","amp"],
+ ["StrongDM","C","叙事","seed / spec","库外 holdout 场景、数字孪生","2026-02-06","strongdm"],
+ ["Cursor","B","","Projects 协调者、Slack、Git 事件、cron","CI 修复、Security Reviewer、Rollouts(回滚 PR 待批)","2026-10-20","cursor"],
+ ["Cognition Devin","B","","Slack/Linear/Jira、Devin Review","Devin Review、CI 状态","2026-10-28",""],
+ ["Factory.ai Droids","B","","Linear/Jira、Slack、webhook、Schedule","自动 Code Review、PR Babysitter、验证过的 Environments","2026-10-12","factoryai"],
+ ["Google 内部 / Jules","B","","—(Jules 12-31 下线)","\"approved by engineers\"","2026-10-29","g-75"],
+ ["Uber","B","","managed agents","人审 PR,按需升级","2026-08-27","uber"],
+ ["Block","B","","Fable 编排","合入 main 与部署由人,部署需两人批准","2026-10-08","a-block"],
+ ["Stripe Minions","B","","Slack、blueprints","devbox lint/test、CI 有限次修复、人审","2026-02-19",""],
+ ["Ramp / Shopify / Spotify","B","","Slack、Fleet 系统","CI、LLM 评审、人审","2026-10-20",""],
+ ["腾讯 CodeBuddy","A","~B","IDE/CLI","人\"最后做决定\"(50% 新增代码由 AI 生成)","2026-02-10",""]
+];
+const tf=document.getElementById('tierFilter'),ptb=document.querySelector('#players tbody');let tSel="all";
+[["all","全部"],["C","C 工厂"],["B","B 半自主"],["A","A 增强"]].forEach(([k,v])=>tf.insertAdjacentHTML('beforeend',`<button type="button" class="chip" data-t="${k}" aria-pressed="${k==='all'}">${v}</button>`));
+function renderPL(){ptb.innerHTML=PL.filter(p=>tSel==="all"||p[1]===tSel).map(p=>`<tr><td><b>${esc(p[0])}</b>${p[6]?` <button class="cite" data-s="${p[6]}">源</button>`:''}</td><td><span class="tier ${p[1]}">${p[1]}</span>${p[2]?`<div style="font-size:12px;color:var(--muted);margin-top:3px">${esc(p[2])}</div>`:''}</td><td>${esc(p[3])}</td><td>${esc(p[4])}</td><td class="nw">${p[5]}</td></tr>`).join('');
+ [...tf.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===tSel)));}
+tf.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tSel=b.dataset.t;renderPL();});renderPL();
+
+/* METR */
+(function(){
+ const D=[["GPT-4","2023-03-14",4.0,1],["GPT-4o","2024-05-13",7.0,1],["Claude 3.5 Sonnet","2024-06-20",11.4,1],["o1-preview","2024-09-12",20.3,1],["o1","2024-12-05",38.8,1],["Claude 3.7 Sonnet","2025-02-24",60.4,1],["o3","2025-04-16",119.7,1],["Claude Opus 4","2025-05-22",100.4,0],["GPT-5","2025-08-07",203.0,1],["Gemini 3 Pro","2025-11-18",224.3,1],["GPT-5.1-Codex-Max","2025-11-19",223.7,0],["Claude Opus 4.5","2025-11-24",293.0,1],["GPT-5.2","2025-12-11",352.2,1],["Claude Opus 4.6","2026-02-05",718.8,1],["GPT-5.3-Codex","2026-02-05",349.5,0],["Gemini 3.1 Pro","2026-02-19",384.1,0],["GPT-5.4","2026-03-05",341.7,0],["Claude Mythos Preview","2026-04-07",1044.8,1]];
+ const W=760,H=360,L=56,R=16,T=16,B=36;const t0=Date.parse("2023-01-01"),t1=Date.parse("2026-10-01");
+ const X=d=>L+(Date.parse(d)-t0)/(t1-t0)*(W-L-R);const lo=Math.log10(2),hi=Math.log10(3000);const Y=v=>T+(H-T-B)*(1-(Math.log10(v)-lo)/(hi-lo));
+ const fmt=m=>m<60?m.toFixed(m<10?1:0)+" 分钟":(m/60).toFixed(m<600?1:1)+" 小时";
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="METR 50% 时间视野对数图">`;
+ s+=`<rect x="${L}" y="${T}" width="${W-L-R}" height="${Y(960)-T}" fill="var(--sunk)"/><text x="${L+8}" y="${T+14}">16 小时以上:METR 声明测不准</text>`;
+ [[4,"4 分"],[15,"15 分"],[60,"1 小时"],[240,"4 小时"],[960,"16 小时"]].forEach(([v,l])=>{const y=Y(v);s+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-8}" y="${y+4}" text-anchor="end">${l}</text>`;});
+ ["2023","2024","2025","2026"].forEach(yr=>{const x=X(yr+"-01-01");s+=`<line class="grid" x1="${x}" x2="${x}" y1="${H-B}" y2="${H-B+4}"/><text x="${x}" y="${H-B+18}" text-anchor="middle">${yr}</text>`;});
+ const sx=X("2026-09-08");s+=`<line x1="${sx}" x2="${sx}" y1="${T}" y2="${H-B}" stroke="var(--accent)" stroke-dasharray="4 4"/><text x="${sx-6}" y="${H-B-8}" text-anchor="end" style="fill:var(--accent)">09-08 页面停更</text>`;
+ const F=D.filter(d=>d[3]);s+=`<path d="${F.map((d,i)=>(i?'L':'M')+X(d[1]).toFixed(1)+','+Y(d[2]).toFixed(1)).join(' ')}" fill="none" stroke="var(--frontier)" stroke-width="2"/>`;
+ D.filter(d=>!d[3]).forEach(d=>{s+=`<circle cx="${X(d[1])}" cy="${Y(d[2])}" r="4.5" fill="var(--dim)" stroke="var(--paper)" stroke-width="2"/>`;});
+ F.forEach(d=>{s+=`<circle cx="${X(d[1])}" cy="${Y(d[2])}" r="5" fill="var(--frontier)" stroke="var(--paper)" stroke-width="2"/>`;});
+ const m=D[D.length-1];s+=`<text class="lbl" x="${X(m[1])-10}" y="${Y(m[2])-10}" text-anchor="end">Mythos Preview ≈ 17.4 小时</text>`;
+ s+=`<text class="lbl" x="${X("2023-03-14")+8}" y="${Y(4)+16}">GPT-4 ≈ 4 分钟</text>`;
+ D.forEach((d,i)=>{s+=`<circle cx="${X(d[1])}" cy="${Y(d[2])}" r="12" fill="transparent" class="hit" data-i="${i}"/>`;});
+ s+='</svg>';const el=document.getElementById('metrChart');el.innerHTML=s;
+ el.querySelectorAll('.hit').forEach(c=>{const d=D[+c.dataset.i];const f=ev=>showTip(ev,`<b>${d[0]}</b><br>${d[1]}<br>p50 ≈ ${fmt(d[2])}${d[3]?'(当时 SOTA)':''}`);c.addEventListener('mousemove',f);c.addEventListener('touchstart',f,{passive:true});c.addEventListener('mouseleave',hideTip);});
+ document.getElementById('metrTable').innerHTML=`<table><thead><tr><th>模型</th><th>发布</th><th>p50(分钟)</th><th>SOTA</th></tr></thead><tbody>${D.map(d=>`<tr><td>${d[0]}</td><td class="nw">${d[1]}</td><td class="nw">${d[2]}</td><td>${d[3]?'是':''}</td></tr>`).join('')}</tbody></table>`;
+})();
+
+/* Faros dumbbell */
+(function(){
+ const D=[["单个 PR 关联事故",242.7,14.5],["零 review 合并的 PR",31.3,76.3]];
+ const W=720,H=150,L=170,R=60,T=26,rh=48,max=260;const X=v=>L+(W-L-R)*v/max;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Faros 4 月与 9 月指标对比">`;
+ [0,50,100,150,200,250].forEach(v=>{s+=`<line class="grid" x1="${X(v)}" x2="${X(v)}" y1="${T-6}" y2="${T+rh*D.length-10}"/><text x="${X(v)}" y="${T-10}" text-anchor="middle">+${v}%</text>`;});
+ D.forEach((d,i)=>{const y=T+18+i*rh;s+=`<text class="lbl" x="${L-12}" y="${y+4}" text-anchor="end">${d[0]}</text><line x1="${X(d[1])}" x2="${X(d[2])}" y1="${y}" y2="${y}" stroke="var(--rule)" stroke-width="4" stroke-linecap="round"/>`;
+  s+=`<circle cx="${X(d[1])}" cy="${y}" r="7" fill="var(--dim)" stroke="var(--paper)" stroke-width="2"/><circle cx="${X(d[2])}" cy="${y}" r="7" fill="var(--s-p)" stroke="var(--paper)" stroke-width="2"/>`;
+  s+=`<text class="lbl" x="${X(d[1])}" y="${y-12}" text-anchor="middle">4 月 +${d[1]}%</text><text class="lbl" x="${X(d[2])}" y="${y+22}" text-anchor="middle" style="font-weight:600">9 月 +${d[2]}%</text>`;});
+ s+='</svg>';document.getElementById('farosChart').innerHTML=s;
+})();
+
+/* evidence table */
+const EVT=[
+ ["GitHub Octoverse 2026","2026-10","9 月 >40% 的 PR 由 agent 起草(3 月 17%);两周内合并率 90%,对照组 86%","agent 起草已是主流;不说明无人值守","pos","octoverse"],
+ ["Anthropic 内部就业报告","2026-10","agent 工时是人的 6 倍;同人同月同目录下,agent 代码与人写代码的回滚率无差异(原文附注 AI errors may be harder to identify)","在 Anthropic 的条件下,质量没有可见下降","pos","a-employ"],
+ ["Not All Agents Are Equal","2026-09","Codex PR 回滚率 6.1%,人类 11.5%;Devin 14.5%","质量因工具而异,不能一概而论(数据截至 2025-07)","mix","notequal"],
+ ["Faros Q3 Speed Trap","2026-09","单 PR 事故 +14.5%;月事故 +125.4%;零 review 合并 +76.3%;QA +300.6%","单变更质量回稳,验证负担往下游累积","mix","faros"],
+ ["Who Finishes the Job?","2026-09","合并后的 agent PR 被修复的几率是人类的 1.62 倍;69.6% 的修复由同一 agent 完成","合并不等于完成;维护也部分交给了 agent","neg","whofinish"],
+ ["SWE-Gate / TestJack","2026-09~10","过测试的修复 34% 违反评审约束;被判正确的试验 34.4% 违反需求","测试通过不等于可以接受;评测本身高估","neg","swegate"],
+ ["LoLBench","2026-09","平均 240 万行的系统,最好的 agent 只解决 14%","能力曲线不能直接外推到大型存量系统","neg","lolbench"],
+ ["CRBugBench","2026-10","最好的 review agent 抓到 71.9% 的 bug(5 个月前 47.7%),私有仓库上明显下降","review agent 进步很快,但还不够支撑全面关灯","mix","crbug"],
+ ["Instant Software Factories","2026-10","两个工业工厂:日合并数 15 倍;agent 写了 58 个 CI 变更 PR 中的 40 个;≥5.6% 标记已修复的 issue 实际没修对","产量暴涨;工厂会改写自己的评估标准","mix","instant"],
+ ["金融科技公司合并门禁取证","2026-10","263 次合并中 27% 的批准由 agent 用人的账号提交","门禁可以在审计层面失效","neg","bashi"],
+ ["METR RCT 及跟进","2025-07 / 2026-02","资深开发者用 AI 慢 19%;跟进实验因选择效应被作者自己判为不可靠","自报提速不可信;不能证明 AI 无用","mix",""],
+ ["Anthropic 判断顺从研究","2026-10","86% 跟随 agent 的倾向;用 agent 的人严重方法错误率从 55% 降到 6%","agent 提升正确率,同时削弱人的独立判断","mix","a-judge"]
+];
+const ef=document.getElementById('evFilter'),etb=document.querySelector('#evTable tbody');let eSel="all";
+const VL={pos:"偏支持",neg:"偏反对",mix:"混合"};
+[["all","全部"],["pos","偏支持"],["mix","混合"],["neg","偏反对"]].forEach(([k,v])=>ef.insertAdjacentHTML('beforeend',`<button type="button" class="chip" data-v="${k}" aria-pressed="${k==='all'}">${v}</button>`));
+function renderEV(){etb.innerHTML=EVT.filter(e=>eSel==="all"||e[4]===eSel).map(e=>`<tr><td><b>${esc(e[0])}</b>${e[5]?` <button class="cite" data-s="${e[5]}">源</button>`:''}</td><td class="nw">${e[1]}</td><td>${esc(e[2])}</td><td>${esc(e[3])}</td><td><span class="verdict ${e[4]}">${VL[e[4]]}</span></td></tr>`).join('');
+ [...ef.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===eSel)));}
+ef.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;eSel=b.dataset.v;renderEV();});renderEV();
+})();
+</script>
+
+</body></html>

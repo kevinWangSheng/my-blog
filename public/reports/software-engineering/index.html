@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Software Engineering · 活体系总图与材料入口库（8 份全景交互版）</title>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --surface-subtle: #f2f0eb;
+      --ink: #18181b;
+      --ink-secondary: #3f3f46;
+      --muted: #71717a;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --accent: #3730a3;
+      --accent-soft: #eef2ff;
+      --clay: #c4512d;
+      --clay-soft: #fdf0eb;
+      --emerald: #047857;
+      --emerald-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --crimson: #be123c;
+      --crimson-soft: #fff1f2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--font-sans); line-height: 1.68; font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+    #progress-bar {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: linear-gradient(90deg, var(--clay), var(--accent), var(--emerald));
+      z-index: 1000;
+    }
+    .layout {
+      max-width: 1320px; margin: 0 auto;
+      display: grid; grid-template-columns: 264px minmax(0, 1fr);
+      gap: 28px; padding: 26px 24px 80px; align-items: start;
+    }
+    .sidebar {
+      position: sticky; top: 22px; max-height: calc(100vh - 44px); overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 13px; box-shadow: var(--shadow-sm);
+    }
+    .sidebar-title {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--muted); margin: 0 0 8px 8px;
+    }
+    .toc { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+    .toc a {
+      display: flex; align-items: center; gap: 8px; padding: 6px 9px;
+      border-radius: 7px; color: var(--ink-secondary); text-decoration: none;
+      font-size: 12.8px; line-height: 1.35; transition: all 0.15s ease;
+    }
+    .toc a:hover { background: var(--surface-subtle); color: var(--ink); }
+    .toc-num { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); min-width: 20px; }
+    .sidebar-divider { height: 1px; background: var(--border); margin: 12px 4px; }
+    .source-links { display: flex; flex-direction: column; gap: 4px; padding: 0 4px; }
+    .source-links a {
+      font-size: 12.3px; color: var(--ink-secondary); text-decoration: none;
+      padding: 5px 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .source-links a:hover { background: var(--surface-subtle); color: var(--accent); }
+    .dot-new {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      padding: 1px 6px; border-radius: 999px; background: var(--emerald-soft); color: var(--emerald);
+      white-space: nowrap;
+    }
+    .dot-latest {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      padding: 1px 6px; border-radius: 999px; background: var(--clay-soft); color: var(--clay);
+      white-space: nowrap;
+    }
+    .content { min-width: 0; }
+
+    /* Hero */
+    .hero {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px 28px; margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .hbadge {
+      font-size: 11.8px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .hbadge-clay { background: var(--clay-soft); color: var(--clay); }
+    .hbadge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .hero h1 { margin: 0 0 6px; font-size: 25px; letter-spacing: -0.02em; line-height: 1.28; }
+    .hero p { margin: 0; color: var(--ink-secondary); font-size: 14.5px; }
+    .hero-links { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; }
+    .hero-links a { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .hero-links a:hover { text-decoration: underline; }
+
+    /* Sticky Filter Bar */
+    .filter-bar {
+      position: sticky; top: 10px; z-index: 100;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong); border-radius: var(--radius);
+      padding: 11px 16px; margin-bottom: 18px; box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px;
+    }
+    .filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .filter-label { font-size: 11.8px; font-weight: 700; color: var(--muted); }
+    .btn {
+      border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--ink-secondary); border-radius: 999px; padding: 4px 11px;
+      font-size: 12.2px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+      font-family: var(--font-sans);
+    }
+    .btn:hover { background: var(--surface-subtle); color: var(--ink); }
+    .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-latest.active { background: var(--clay); border-color: var(--clay); color: #fff; }
+    .btn-new.active { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .btn-compact.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .status-pill { font-size: 11.8px; color: var(--muted); font-family: var(--font-mono); }
+
+    /* Compact Release Notes */
+    .release-card {
+      background: linear-gradient(135deg, #fdf0eb 0%, #ffffff 55%, #ecfdf5 100%);
+      border: 1.5px solid #f2c9b8; border-radius: var(--radius);
+      padding: 18px 22px; margin-bottom: 18px;
+    }
+    .release-card h2 { margin: 0 0 8px; font-size: 16px; color: var(--clay); display: flex; align-items: center; gap: 8px; }
+    .release-card p { margin: 0 0 8px; font-size: 14px; color: var(--ink-secondary); }
+    .release-card a { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .release-card a:hover { text-decoration: underline; }
+    .release-card details { margin-top: 8px; font-size: 13.2px; color: var(--ink-secondary); }
+    .release-card summary { cursor: pointer; font-weight: 600; color: var(--muted); user-select: none; }
+    .release-card details ul { margin: 6px 0 0; padding-left: 18px; }
+    .release-card details li { margin-bottom: 4px; }
+
+    /* Material Library */
+    .lib-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px 24px; margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-header-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .lib-card h2, .arch-card h2 { margin: 0; font-size: 17.5px; }
+    .lib-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .lib-grid.list-view { grid-template-columns: 1fr; gap: 7px; }
+    .mat-item {
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 13px 15px; background: #fcfcfb;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .mat-item:hover { border-color: var(--accent); box-shadow: 0 3px 10px rgba(0,0,0,0.05); }
+    .mat-item.is-latest { border-color: #ebb39c; background: #fff9f6; }
+    .mat-item.is-new { border-color: #a7f3d0; background: #f6fef9; }
+    .mat-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+    .mat-title { font-weight: 700; font-size: 14.5px; color: var(--ink); text-decoration: none; }
+    .mat-title:hover { color: var(--accent); text-decoration: underline; }
+    .mat-meta { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+    .mat-desc { margin: 3px 0 0; font-size: 13px; color: var(--ink-secondary); line-height: 1.5; }
+    .mat-actions { display: flex; flex-wrap: wrap; gap: 7px; padding-top: 6px; border-top: 1px dashed var(--border); }
+    .mat-btn {
+      font-size: 11.8px; font-weight: 600; text-decoration: none;
+      padding: 3px 9px; border-radius: 6px;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .mat-btn:hover { background: var(--accent); color: #fff; }
+    .mat-btn-sec { background: var(--surface-subtle); color: var(--ink-secondary); }
+    .mat-btn-sec:hover { background: var(--border-strong); color: var(--ink); }
+
+    /* List-view compact layout */
+    .lib-grid.list-view .mat-item {
+      flex-direction: row; align-items: center; padding: 9px 14px; gap: 14px;
+    }
+    .lib-grid.list-view .mat-desc { display: none; }
+    .lib-grid.list-view .mat-actions { border-top: 0; padding-top: 0; flex-shrink: 0; }
+
+    /* Visual Architecture Map */
+    .arch-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px 24px; margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .diagram-wrap {
+      margin-top: 12px; padding: 14px;
+      background: #fafaf9; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); overflow-x: auto;
+    }
+    .diagram-wrap svg { display: block; width: 100%; height: auto; min-width: 720px; }
+    .svg-link { cursor: pointer; }
+    .svg-link:hover rect { stroke: #3730a3; stroke-width: 2.2; }
+
+    /* Synthesis Modules (Collapsible) */
+    details.module {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 0; margin-bottom: 14px;
+      box-shadow: var(--shadow-sm); overflow: hidden;
+    }
+    details.module > summary {
+      list-style: none; cursor: pointer;
+      padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      font-weight: 700; font-size: 16.5px; color: var(--ink);
+      background: var(--surface); user-select: none;
+    }
+    details.module > summary::-webkit-details-marker { display: none; }
+    details.module > summary:hover { background: #fafaf9; }
+    .mod-left { display: flex; align-items: center; gap: 10px; }
+    .mod-num {
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+      padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent);
+    }
+    .mod-num.new-m { background: var(--clay-soft); color: var(--clay); }
+    .mod-chev { font-size: 12px; color: var(--muted); transition: transform 0.2s; }
+    details.module[open] .mod-chev { transform: rotate(90deg); }
+    .mod-body { padding: 4px 22px 20px; border-top: 1px solid var(--border); }
+
+    .insight-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .insight {
+      border: 1px solid var(--border); border-left: 3.5px solid var(--border-strong);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 11px 15px; background: #fcfcfb;
+    }
+    .insight.is-new { border-left-color: var(--emerald); background: #f6fef9; }
+    .insight.is-latest { border-left-color: var(--clay); background: #fff9f6; }
+    .insight-head {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+      font-weight: 700; font-size: 14.3px;
+    }
+    .tag {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      padding: 1.5px 7px; border-radius: 999px;
+    }
+    .tag-new { background: var(--emerald-soft); color: var(--emerald); }
+    .tag-latest { background: var(--clay-soft); color: var(--clay); }
+    .tag-src { background: var(--surface-subtle); color: var(--ink-secondary); text-decoration: none; }
+    .tag-src:hover { background: var(--accent-soft); color: var(--accent); }
+    .insight p { margin: 5px 0 0; font-size: 13.8px; color: var(--ink-secondary); }
+    .insight a.jump { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 12.5px; margin-left: 5px; }
+    .insight a.jump:hover { text-decoration: underline; }
+
+    /* Compact mode: hide detail paragraphs, show crisp headline + links */
+    body.compact-mode .insight p { display: none; }
+    body.compact-mode .insight { padding: 8px 13px; }
+
+    /* Filtering states */
+    body.only-new .insight:not(.is-new):not(.is-latest) { display: none; }
+    body.only-latest .insight:not(.is-latest) { display: none; }
+    .insight.filtered-out { display: none !important; }
+    code {
+      font-family: var(--font-mono); font-size: 12px;
+      background: var(--surface-subtle); padding: 1.5px 5px; border-radius: 4px;
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; }
+      .lib-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-title">活体系导航（8 份）</div>
+      <ul class="toc">
+        <li><a href="#release"><span class="toc-num">00</span>本次更新日志</a></li>
+        <li><a href="#library"><span class="toc-num">01</span>8 份下层材料直达库</a></li>
+        <li><a href="#map"><span class="toc-num">02</span>1 底座 × 6 流派全景图</a></li>
+        <li><a href="#m1"><span class="toc-num">M1</span>隐喻与目标之争</a></li>
+        <li><a href="#m2"><span class="toc-num">M2</span>放权边界与买/自建</a></li>
+        <li><a href="#m3"><span class="toc-num">M3</span>验证与垃圾山/Anti-Slop</a></li>
+        <li><a href="#m4"><span class="toc-num">M4</span>人类瓶颈与理解力维持</a></li>
+        <li><a href="#m5"><span class="toc-num">M5</span>下一代 Harness 与架构</a></li>
+        <li><a href="#m6"><span class="toc-num">M6</span>组织、招聘与身份重构</a></li>
+      </ul>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-title">直达各专题 HTML（8 份）</div>
+      <div class="source-links">
+        <a href="./katelyn-lesse-anthropic/index.html"><span>Katelyn (Anthropic)</span><span class="dot-latest">LATEST</span></a>
+        <a href="./steve-yegge-trash-mountain/index.html"><span>Steve Yegge (50-Ag)</span><span class="dot-new">11-24</span></a>
+        <a href="./dex-horthy-anti-slop/index.html"><span>Dex Horthy (12 Rules)</span><span class="dot-new">11-23</span></a>
+        <a href="./armin-ronacher-workshop/index.html"><span>Armin (Workshop)</span><span class="dot-new">11-22</span></a>
+        <a href="./lauren-tan-poteto/index.html"><span>Lauren Tan (@poteto)</span></a>
+        <a href="./youtube-zbtegd8duzm/index.html"><span>Mario &amp; Armin 圆桌</span></a>
+        <a href="./youtube-vlfcjwuv4es/index.html"><span>Lydia Hallie (Claude Code)</span></a>
+        <a href="./software-factory/software-factory.local.html"><span>Software Factory 全景</span></a>
+      </div>
+      <div class="sidebar-divider"></div>
+      <div class="source-links">
+        <a href="./SYNTHESIS/"><span>📄 SYNTHESIS.md</span></a>
+        <a href="./README/"><span>📄 目录总 README.md</span></a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="hero">
+        <div class="hero-badges">
+          <span class="hbadge">2026-11 活体系总览</span>
+          <span class="hbadge hbadge-clay">LATEST: Katelyn Lesse · Anthropic</span>
+          <span class="hbadge hbadge-emerald">共 8 份 · 1 底座 × 6 流派</span>
+        </div>
+        <h1>AI Software Engineering · 活体系总图与材料入口库</h1>
+        <p>按 <strong>6 大工程议题 × 6 大实践流派</strong>整合 2026 年 11 月全部 8 份一手研究材料。页面已做可读性整理：支持<strong>精简速览模式</strong>、<strong>卡片/列表视图切换</strong>与<strong>按议题折叠</strong>。</p>
+        <div class="hero-links">
+          <a href="./katelyn-lesse-anthropic/index.html">🔥 直达最新：Anthropic 2026 平台实录（含 4 幅图解）→</a>
+          <a href="#library">📚 8 份材料直达库 ↓</a>
+          <a href="#map">🗺️ 6 流派全景架构图 ↓</a>
+        </div>
+      </header>
+
+      <div class="filter-bar">
+        <div class="filter-group">
+          <span class="filter-label">视图：</span>
+          <button class="btn active" id="btn-all" onclick="setMode('all')">完整体系（8 份）</button>
+          <button class="btn btn-latest" id="btn-latest" onclick="setMode('latest')">仅看最新 Katelyn</button>
+          <button class="btn btn-new" id="btn-new" onclick="setMode('new')">近一周新增（11-22–25）</button>
+          <button class="btn btn-compact" id="btn-compact" onclick="toggleCompact()">精简速览</button>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">来源：</span>
+          <button class="btn active" data-src="all" onclick="setSource('all')">全部</button>
+          <button class="btn" data-src="katelyn" onclick="setSource('katelyn')">Katelyn</button>
+          <button class="btn" data-src="steve" onclick="setSource('steve')">Steve</button>
+          <button class="btn" data-src="dex" onclick="setSource('dex')">Dex</button>
+          <button class="btn" data-src="armin" onclick="setSource('armin')">Armin</button>
+          <button class="btn" data-src="lauren" onclick="setSource('lauren')">Lauren</button>
+          <button class="btn" data-src="lydia" onclick="setSource('lydia')">Lydia</button>
+          <button class="btn" data-src="zb" onclick="setSource('zb')">圆桌</button>
+          <button class="btn" data-src="sf" onclick="setSource('sf')">Factory全景</button>
+        </div>
+        <div class="status-pill" id="count-status">显示全部条目</div>
+      </div>
+
+      <!-- 00: What's New (Tidied & Scannable) -->
+      <div id="release" class="release-card">
+        <h2>本次更新日志（2026-11-25 · 新增第 6 流派：前沿大厂生产平台）</h2>
+        <p>
+          <strong><span class="dot-latest">LATEST</span> <a href="./katelyn-lesse-anthropic/index.html">Katelyn Lesse（Anthropic 平台负责人）深度访谈图解（含 4 图）</a></strong>：
+          核心 Messages API 无 Rust 专家 5–6 个月从 Python 重写为 Rust（隐私安全影子流量验证、~80% PR 免深读）；Managed Agents 推倒重做 V2（Durable Server + 按需沙箱 + Sidecar Vault，省 2/3 CPU）；Claude 分类器取代强制人工 Review、On-call 噪音拦截、自研 `Scion`、PM 直发生产但由 Two-Pizza 团队兜底；全面淘汰传统算法面试与工程师身份重构。
+        </p>
+        <details>
+          <summary>展开 11-24 批次更新记录（Steve Yegge / Dex Horthy / Armin Ronacher）</summary>
+          <ul>
+            <li><a href="./steve-yegge-trash-mountain/index.html">Steve Yegge</a>：50 Agent / 日烧 50 亿 Token、抱脸虫模式、软件工厂五骑士（Beads/燃料/只增不删/抓马/模型福利）、双层分裂与造体验。</li>
+            <li><a href="./dex-horthy-anti-slop/index.html">Dex Horthy</a>：Slop Code Bench（15%/16.3%）、前压×背压、12 规则、买不到的顶层验证层与 Anti-Slop 宣言。</li>
+            <li><a href="./armin-ronacher-workshop/index.html">Armin Ronacher</a>：一年 Pi 量化数据（P90 14m+、141→10–15 项目）、70% 节点 HTML 摘要、Durable Agents + Code Mode。</li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- 01: Material Library Browser (with Card/List toggle) -->
+      <div id="library" class="lib-card">
+        <div class="card-header-row">
+          <h2>01. 下层研究材料直达库（共 8 份）</h2>
+          <div class="filter-group">
+            <button class="btn active" id="view-card" onclick="setLibView('card')">卡片视图</button>
+            <button class="btn" id="view-list" onclick="setLibView('list')">精简列表</button>
+          </div>
+        </div>
+        <div class="lib-grid" id="lib-grid">
+          <div class="mat-item is-latest">
+            <div>
+              <div class="mat-head">
+                <a class="mat-title" href="./katelyn-lesse-anthropic/index.html">Katelyn Lesse · Anthropic 2026 平台工程实录</a>
+                <span class="dot-latest">LATEST · 11-25</span>
+              </div>
+              <div class="mat-meta">⑥ 前沿大厂生产平台 · The Pragmatic Engineer (1:50:45)</div>
+              <p class="mat-desc">API Python→Rust 与影子验证（80% PR 免深读）、Managed Agents V2 省 2/3 CPU、分类器审 PR、On-call 降噪、淘汰算法面试。</p>
+            </div>
+            <div class="mat-actions">
+              <a class="mat-btn" href="./katelyn-lesse-anthropic/index.html">阅读 HTML（4 图）→</a>
+              <a class="mat-btn mat-btn-sec" href="./katelyn-lesse-anthropic/README/">README</a>
+              <a class="mat-btn mat-btn-sec" href="./katelyn-lesse-anthropic/source/transcript.txt">逐字稿</a>
+            </div>
+          </div>
+
+          <div class="mat-item is-new">
+            <div>
+              <div class="mat-head">
+                <a class="mat-title" href="./steve-yegge-trash-mountain/index.html">Steve Yegge · Escape from Trash Mountain</a>
+                <span class="dot-new">11-24</span>
+              </div>
+              <div class="mat-meta">④ 超前多 Agent 组织实验 · Gas Town / Wheelhouse</div>
+              <p class="mat-desc">50 Agent 日烧 50 亿 Token、抱脸虫模式、五骑士（Beads/燃料/只增不删/抓马/模型福利）、双层分裂与造体验。</p>
+            </div>
+            <div class="mat-actions">
+              <a class="mat-btn" href="./steve-yegge-trash-mountain/index.html">阅读 HTML（4 图）→</a>
+              <a class="mat-btn mat-btn-sec" href="./steve-yegge-trash-mountain/README/">README</a>
+              <a class="mat-btn mat-btn-sec" href="./steve-yegge-trash-mountain/source/transcript.txt">逐字稿</a>
+            </div>
+          </div>
+
+          <div class="mat-item is-new">
+            <div>
+              <div class="mat-head">
+                <a class="mat-title" href="./dex-horthy-anti-slop/index.html">Dex Horthy · 12 Rules Against Slop</a>
+                <span class="dot-new">11-23</span>
+              </div>
+              <div class="mat-meta">② 反 Slop 工厂纪律 · Factory / AIE CODE 2026</div>
+              <p class="mat-desc">Slop Code Bench（15%/16.3%）、前压×背压、预期痛苦值、Show Me 视觉对齐、买不到的验证层与 Anti-Slop 宣言。</p>
+            </div>
+            <div class="mat-actions">
+              <a class="mat-btn" href="./dex-horthy-anti-slop/index.html">阅读 HTML →</a>
+              <a class="mat-btn mat-btn-sec" href="./dex-horthy-anti-slop/README/">README</a>
+              <a class="mat-btn mat-btn-sec" href="./dex-horthy-anti-slop/source/transcript.txt">逐字稿</a>
+            </div>
+          </div>
+
+          <div class="mat-item is-new">
+            <div>
+              <div class="mat-head">
+                <a class="mat-title" href="./armin-ronacher-workshop/index.html">Armin Ronacher · Build the Workshop First</a>
+                <span class="dot-new">11-22</span>
+              </div>
+              <div class="mat-meta">⑤ 工坊优先实证续篇 · Earendil / Pi</div>
+              <p class="mat-desc">一年 Pi 量化数据（P90 14m+、141→10–15 项目）、70% 节点 HTML 摘要、开放格式、Durable Agents + Code Mode。</p>
+            </div>
+            <div class="mat-actions">
+              <a class="mat-btn" href="./armin-ronacher-workshop/index.html">阅读 HTML →</a>
+              <a class="mat-btn mat-btn-sec" href="./armin-ronacher-workshop/README/">README</a>
+              <a class="mat-btn mat-btn-sec" href="./armin-ronacher-workshop/source/transcript.txt">逐字稿</a>
+            </div>
+          </div>
+
+          <div class="mat-item">
+            <div>
+              <div class="mat-head">
+                <a class="mat-title" href="./lauren-tan-poteto/index.html">Lauren Tan (@poteto) · 跨过合并键实战</a>
+                <span class="mat-meta">11-20</span>
+              </div>
+              <div class="mat-meta">③ 极限高吞吐验证 · SpaceXSI / pstack</div>
+              <p class="mat-desc">单月 3,000+ PR / ~0.5% 回滚、米其林厨房、倒置信任金字塔、70% 验证算力与 <code>git patch-id</code>。</p>
+            </div>
+            <div class="mat-actions">
+              <a class="mat-btn" href="./lauren-tan-poteto/index.html">阅读 HTML →</a>
+              <a class="mat-btn mat-btn-sec" href="./lauren-tan-poteto/README/">README</a>
+            </div>
+          </div>
+
+          <div class="mat-item">
+            <div>
+              <div class="mat-head">
+                <a class="mat-title" href="./youtube-zbtegd8duzm/index.html">Matt × Mario × Armin · Pi 老兵圆桌</a>
+                <span class="mat-meta">11-17</span>
+              </div>
+              <div class="mat-meta">⑤ 工坊与老兵反证校准</div>
+              <p class="mat-desc">批判验证幻觉、Reward Hacking、过度防御性编程与暗黑工厂迷思；提出分层信任与多模型对抗审查。</p>
+            </div>
+            <div class="mat-actions">
+              <a class="mat-btn" href="./youtube-zbtegd8duzm/index.html">阅读 HTML →</a>
+              <a class="mat-btn mat-btn-sec" href="./youtube-zbtegd8duzm/source/transcript.txt">逐字稿</a>
+            </div>
+          </div>
+
+          <div class="mat-item">
+            <div>
+              <div class="mat-head">
+                <a class="mat-title" href="./youtube-vlfcjwuv4es/index.html">Lydia Hallie · Rethinking Claude Code</a>
+                <span class="mat-meta">11-13</span>
+              </div>
+              <div class="mat-meta">① 工具层安全放权指南 · Anthropic</div>
+              <p class="mat-desc">Claude Code 安全「脱离回路」实操：沙箱、Deny 规则、Auto Mode、沿途检查点、CI 关口与 Orchestrator。</p>
+            </div>
+            <div class="mat-actions">
+              <a class="mat-btn" href="./youtube-vlfcjwuv4es/index.html">阅读 HTML →</a>
+            </div>
+          </div>
+
+          <div class="mat-item" style="background: #f8fafc;">
+            <div>
+              <div class="mat-head">
+                <a class="mat-title" href="./software-factory/software-factory.local.html">[宏观底座] Software Factory 全景调研</a>
+                <span class="mat-meta">11-02</span>
+              </div>
+              <div class="mat-meta">宏观实证底座 · Anthropic / OpenAI / METR / Faros</div>
+              <p class="mat-desc">全库基线：软件工厂 7 个关口、大厂内部激进 vs 对外保守双轨、合并权分水岭与行业质量实证数据。</p>
+            </div>
+            <div class="mat-actions">
+              <a class="mat-btn" href="./software-factory/software-factory.local.html">阅读 HTML →</a>
+              <a class="mat-btn mat-btn-sec" href="./software-factory/README/">README</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 02: Unified Clickable Visual Architecture Map (No Redundant Grid!) -->
+      <div id="map" class="arch-card">
+        <div class="card-header-row">
+          <h2>02. 全景版图：1 宏观底座 × 6 实践流派（点击节点直达报告）</h2>
+          <span class="status-pill">2×3 清晰布局 · 已移除重复卡片</span>
+        </div>
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 920 356" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif">
+            <!-- Top Base Layer -->
+            <a href="./software-factory/software-factory.local.html" class="svg-link">
+              <rect x="180" y="10" width="560" height="54" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+              <text x="460" y="33" text-anchor="middle" font-size="13.5" font-weight="800" fill="#18181b">[ 宏观实证底座 ] Software Factory 全景调研（11-02）</text>
+              <text x="460" y="51" text-anchor="middle" font-size="11.2" fill="#475569">7 个工程关口 · 大厂内部 vs 对外双轨 · METR / Faros / arXiv 实证 · 合并权分水岭</text>
+            </a>
+
+            <!-- Connector stem -->
+            <line x1="460" y1="64" x2="460" y2="82" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="160" y1="82" x2="760" y2="82" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="160" y1="82" x2="160" y2="96" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="460" y1="82" x2="460" y2="96" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="760" y1="82" x2="760" y2="96" stroke="#94a3b8" stroke-width="1.5"/>
+
+            <!-- Row 1 (Schools 1, 2, 3) -->
+            <a href="./youtube-vlfcjwuv4es/index.html" class="svg-link">
+              <rect x="16" y="96" width="288" height="86" rx="9" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.4"/>
+              <text x="32" y="119" font-size="12.5" font-weight="700" fill="#18181b">① 工具层安全放权 · Lydia Hallie</text>
+              <text x="32" y="140" font-size="11" fill="#52525b">Claude Code 沙箱 / Deny / Auto Mode / 检查点</text>
+              <text x="32" y="160" font-size="11" fill="#3730a3" font-weight="600">单 Agent → Orchestrator 安全脱离回路 →</text>
+            </a>
+
+            <a href="./dex-horthy-anti-slop/index.html" class="svg-link">
+              <rect x="316" y="96" width="288" height="86" rx="9" fill="#f0fdf4" stroke="#6ee7b7" stroke-width="1.5"/>
+              <text x="332" y="119" font-size="12.5" font-weight="700" fill="#047857">② 反 Slop 工厂纪律 · Dex Horthy</text>
+              <text x="332" y="140" font-size="11" fill="#52525b">Slop Bench 16.3% · 前压×背压 · 12 规则</text>
+              <text x="332" y="160" font-size="11" fill="#047857" font-weight="600">控制面可买，顶层业务验证买不到 →</text>
+            </a>
+
+            <a href="./lauren-tan-poteto/index.html" class="svg-link">
+              <rect x="616" y="96" width="288" height="86" rx="9" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.4"/>
+              <text x="632" y="119" font-size="12.5" font-weight="700" fill="#18181b">③ 极限验证合并 · Lauren Tan</text>
+              <text x="632" y="140" font-size="11" fill="#52525b">单月 3,000+ PR / ~0.5% 回滚 · 70% 验证算力</text>
+              <text x="632" y="160" font-size="11" fill="#3730a3" font-weight="600">倒置金字塔 + patch-id 跨过合并键 →</text>
+            </a>
+
+            <!-- Row 2 (Schools 4, 5, 6) -->
+            <a href="./steve-yegge-trash-mountain/index.html" class="svg-link">
+              <rect x="16" y="196" width="288" height="86" rx="9" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+              <text x="32" y="219" font-size="12.5" font-weight="700" fill="#be123c">④ 超前多 Agent 组织 · Steve Yegge</text>
+              <text x="32" y="240" font-size="11" fill="#52525b">50 Agent 日烧 50 亿 · 五骑士 · 抓马与模型福利</text>
+              <text x="32" y="260" font-size="11" fill="#be123c" font-weight="600">机械层别买 · 重随从团 · 去造体验 →</text>
+            </a>
+
+            <a href="./armin-ronacher-workshop/index.html" class="svg-link">
+              <rect x="316" y="196" width="288" height="86" rx="9" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/>
+              <text x="332" y="219" font-size="12.5" font-weight="700" fill="#0f766e">⑤ 工坊优先与校准 · Armin &amp; Mario</text>
+              <text x="332" y="240" font-size="11" fill="#52525b">圆桌反证 + 141→15 实证 · 70% HTML 摘要</text>
+              <text x="332" y="260" font-size="11" fill="#0f766e" font-weight="600">Durable Agents + Code Mode + Rust →</text>
+            </a>
+
+            <a href="./katelyn-lesse-anthropic/index.html" class="svg-link">
+              <rect x="616" y="196" width="288" height="86" rx="9" fill="#fdf0eb" stroke="#c4512d" stroke-width="2"/>
+              <text x="632" y="219" font-size="12.5" font-weight="800" fill="#9c3b1d">⑥ 前沿大厂生产平台 · Katelyn ★NEW</text>
+              <text x="632" y="240" font-size="11" fill="#3f3f46">API Python→Rust · Managed Agents V2 省 2/3 CPU</text>
+              <text x="632" y="260" font-size="11" fill="#c4512d" font-weight="700">分类器审 PR · On-call 降噪 · 淘汰算法面试 →</text>
+            </a>
+
+            <!-- Bottom Tension Bar -->
+            <rect x="16" y="296" width="888" height="48" rx="8" fill="#ffffff" stroke="#e4e4e7" stroke-width="1.2"/>
+            <text x="32" y="316" font-size="11.2" font-weight="700" fill="#3f3f46">⚡ 核心路线共振与交锋：</text>
+            <text x="176" y="316" font-size="11.2" fill="#9c3b1d">Anthropic 实证印证了 Armin（Durable+Rust）与 Dex（专属验证），但坚持「单一 Claude + Two-Pizza 团队」对照 Steve 的 50-Agent 军团</text>
+            <text x="32" y="334" font-size="11.2" fill="#0f766e">买 vs 自建：Dex（买控制面/自建验证）⚔️ Steve（机械层别买） | 质量防线：Lauren（70% 验证）× Katelyn（影子流量 + 分类器）× Steve（2 月重写）</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Collapsible Synthesis Controls -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin: 18px 2px 10px;">
+        <span style="font-size:13.5px; font-weight:700; color:var(--ink-secondary);">03. 六大工程议题活体系整合（点击标题可折叠/展开）</span>
+        <div class="filter-group">
+          <button class="btn" onclick="toggleAllModules(true)">全部展开</button>
+          <button class="btn" onclick="toggleAllModules(false)">全部折叠</button>
+        </div>
+      </div>
+
+      <!-- M1 -->
+      <details id="m1" class="module" open>
+        <summary><span class="mod-left"><span class="mod-num">M1</span>隐喻与目标之争——工厂、厨房、工坊、随从团还是生产平台？</span><span class="mod-chev">▶</span></summary>
+        <div class="mod-body">
+          <div class="insight-list">
+            <div class="insight is-latest" data-sources="katelyn">
+              <div class="insight-head"><span class="tag tag-latest">LATEST · Katelyn</span><span>不叫“工厂”的软件工厂 + 敢于第一性原理推倒重写</span><a class="tag tag-src" href="./katelyn-lesse-anthropic/index.html#p3">Anthropic</a></div>
+              <p>内部很少用“软件工厂”一词但全链路践行；实现成本趋零带来的最大红利是<strong>敢扔掉 V1 按第一性原理重写 V2</strong>（Managed Agents CPU 降至 ~1/3）及无专家直奔 Rust。<a class="jump" href="./katelyn-lesse-anthropic/index.html#p3">直达 →</a></p>
+            </div>
+            <div class="insight is-new" data-sources="steve">
+              <div class="insight-head"><span class="tag tag-new">11-24</span><span>异形抱脸虫模式与「停止卷 SaaS，去造体验」</span><a class="tag tag-src" href="./steve-yegge-trash-mountain/index.html#facehugger">Steve Yegge</a></div>
+              <p>定制工厂长进产品血肉（4 月清 60 年 Backlog）；痛批“造工厂来造工厂”自嗨，呼吁去造游戏/电影等体验。<a class="jump" href="./steve-yegge-trash-mountain/index.html#facehugger">直达 →</a></p>
+            </div>
+            <div class="insight is-new" data-sources="dex">
+              <div class="insight-head"><span class="tag tag-new">11-23</span><span>防 Slop 工厂 = 30 年好工程 + 前压 × 背压</span><a class="tag tag-src" href="./dex-horthy-anti-slop/index.html#pressure">Dex Horthy</a></div>
+              <p>重点设计 Forward Pressure（自动出修复 PR）与 Back Pressure（自动提质），Slop 是分场景工具。<a class="jump" href="./dex-horthy-anti-slop/index.html#pressure">直达 →</a></p>
+            </div>
+            <div class="insight is-new" data-sources="armin">
+              <div class="insight-head"><span class="tag tag-new">11-22</span><span>先建工坊（Atelier），再谈工厂</span><a class="tag tag-src" href="./armin-ronacher-workshop/index.html#atelier">Armin</a></div>
+              <p>把多余产能投向形式化验证、原生高性能省内存重写与 Rust 内存安全。<a class="jump" href="./armin-ronacher-workshop/index.html#atelier">直达 →</a></p>
+            </div>
+            <div class="insight" data-sources="lauren sf">
+              <div class="insight-head"><span>Dark Factory 旋钮 × 米其林厨房 / 花园模型</span><a class="tag tag-src" href="./software-factory/software-factory.local.html">Factory全景</a><a class="tag tag-src" href="./lauren-tan-poteto/index.html">Lauren</a></div>
+              <p>大厂按风险调自动化旋钮；Lauren 强调先打磨单 Agent 高约束基建再放权，高吞吐大头是园艺与重构。</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- M2 -->
+      <details id="m2" class="module" open>
+        <summary><span class="mod-left"><span class="mod-num">M2</span>放权边界、合并权与「买 vs. 自建」分水岭</span><span class="mod-chev">▶</span></summary>
+        <div class="mod-body">
+          <div class="insight-list">
+            <div class="insight is-latest" data-sources="katelyn">
+              <div class="insight-head"><span class="tag tag-latest">LATEST · Katelyn</span><span>Claude 风险分类器取代强制人审 + Two-Pizza 团队归属权铁律</span><a class="tag tag-src" href="./katelyn-lesse-anthropic/index.html#p4">Anthropic</a></div>
+              <p>所有变更先过 Claude 分类器：机械变更（如 SDK 版本升级）免人审直合，高风险路由指定人审；即便 PM 或无人 Agent 发生产，<strong>最终被 Page 兜底的永远是拥有该系统的 5–10 人团队</strong>。<a class="jump" href="./katelyn-lesse-anthropic/index.html#p4">直达 →</a></p>
+            </div>
+            <div class="insight is-new" data-sources="steve dex">
+              <div class="insight-head"><span class="tag tag-new">路线交锋</span><span>买 vs. 自建：Dex（买控制面/自建验证）⚔️ Steve（机械层别买/重随从团）</span><a class="tag tag-src" href="./dex-horthy-anti-slop/index.html#unbuyable">Dex</a><a class="tag tag-src" href="./steve-yegge-trash-mountain/index.html#twolayer">Steve</a></div>
+              <p>Dex 认为 VM/Harness/Control Plane 可买但顶层业务验证买不到；Steve 认为机械底层 Claude 一下午就能写完，壁垒在顶层随从团与领导力。</p>
+            </div>
+            <div class="insight" data-sources="lauren lydia sf">
+              <div class="insight-head"><span>合并权分水岭：沙箱/Deny 工具箱 → 权力分立 + patch-id 自动合并</span><a class="tag tag-src" href="./youtube-vlfcjwuv4es/index.html">Lydia</a><a class="tag tag-src" href="./lauren-tan-poteto/index.html">Lauren</a><a class="tag tag-src" href="./software-factory/software-factory.local.html">Factory全景</a></div>
+              <p>Lydia 给出工具层放权抓手；Lauren 靠权力分立 + <code>git patch-id</code> + 原子小 PR 跨过合并键（月合 3,000+ PR）。</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- M3 -->
+      <details id="m3" class="module" open>
+        <summary><span class="mod-left"><span class="mod-num">M3</span>验证体系、垃圾山宿命与 Anti-Slop 共识</span><span class="mod-chev">▶</span></summary>
+        <div class="mod-body">
+          <div class="insight-list">
+            <div class="insight is-latest" data-sources="katelyn">
+              <div class="insight-head"><span class="tag tag-latest">LATEST · Katelyn</span><span>零明文隐私约束下的影子流量验证与 80/20 法则</span><a class="tag tag-src" href="./katelyn-lesse-anthropic/index.html#p2">Anthropic</a></div>
+              <p>严禁查看用户 Prompt/Completion，改为“推理前状态比对 + 返回 Token Count 校验 + Rust 编译期 + Python Front Door 报错回退”，使 <strong>~80% 迁移 PR 无需逐行深读</strong>。<a class="jump" href="./katelyn-lesse-anthropic/index.html#p2">直达架构图 →</a></p>
+            </div>
+            <div class="insight is-new" data-sources="steve">
+              <div class="insight-head"><span class="tag tag-new">11-24</span><span>垃圾山循环（每 ~2 月烧毁重写）与顺应 Bitter Lesson</span><a class="tag tag-src" href="./steve-yegge-trash-mountain/index.html#evolution">Steve</a></div>
+              <p>每代模型都会造出略超自身驾驭上限的系统，只能等下代模型推倒重来；切忌靠复杂编排让模型变聪明。</p>
+            </div>
+            <div class="insight is-new" data-sources="dex">
+              <div class="insight-head"><span class="tag tag-new">11-23</span><span>Slop Code Bench（15% / 16.3%）与 Anti-Slop Manifesto</span><a class="tag tag-src" href="./dex-horthy-anti-slop/index.html#bench">Dex</a></div>
+              <p>多检查点演进基准暴露 Slop 复利污染；宣言确立不对称定义与四大机制。</p>
+            </div>
+            <div class="insight" data-sources="sf zb lauren">
+              <div class="insight-head"><span>行业质量实证 × 验证幻觉 vs. 70% 重资产验证算力</span><a class="tag tag-src" href="./software-factory/software-factory.local.html">Factory全景</a><a class="tag tag-src" href="./youtube-zbtegd8duzm/index.html">圆桌</a><a class="tag tag-src" href="./lauren-tan-poteto/index.html">Lauren</a></div>
+              <p>Faros 显示零 Review 合并 +76.3%、事故 +14.5%；Mario &amp; Armin 警告 Reward Hacking；Lauren 投入 70% Token 做倒置金字塔验证。</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- M4 -->
+      <details id="m4" class="module" open>
+        <summary><span class="mod-left"><span class="mod-num">M4</span>人类注意力上限、产能过载与理解力维持</span><span class="mod-chev">▶</span></summary>
+        <div class="mod-body">
+          <div class="insight-list">
+            <div class="insight is-latest" data-sources="katelyn">
+              <div class="insight-head"><span class="tag tag-latest">LATEST · Katelyn</span><span>代码库 + MCP 重塑 Onboarding &amp; 75/25 理解法则</span><a class="tag tag-src" href="./katelyn-lesse-anthropic/index.html#p4">Anthropic</a></div>
+              <p>全量内部系统接入 MCP，新人直接让 Claude 生成交互式架构应用/播客来学习；75% 交给模型写细节，25% 靠模型反向教自己，人类精力主投<strong>跨团队对齐</strong>。<a class="jump" href="./katelyn-lesse-anthropic/index.html#p4">直达 →</a></p>
+            </div>
+            <div class="insight is-new" data-sources="steve">
+              <div class="insight-head"><span class="tag tag-new">11-24</span><span>产能压垮人类生态 →「部署越多 Agent，需要越多人类」</span><a class="tag tag-src" href="./steve-yegge-trash-mountain/index.html#conclusion">Steve</a></div>
+              <p>日产 50–100 特性吓坏玩家（求减速、拒 AI 美术）、AI 财务招来会计 $1,200 账单，证明人类仍是核心瓶颈。</p>
+            </div>
+            <div class="insight is-new" data-sources="armin dex">
+              <div class="insight-head"><span class="tag tag-new">11-22–23</span><span>注意力常量（141→10–15）× 70% 摘要 / Show Me 视觉对齐</span><a class="tag tag-src" href="./armin-ronacher-workshop/index.html#summary">Armin</a><a class="tag tag-src" href="./dex-horthy-anti-slop/index.html#rules">Dex</a></div>
+              <p>日 Prompt 恒定 120–190、持续维护项目恒定 10–15 个；人机界面转向高信噪比 HTML 视觉对齐。</p>
+            </div>
+            <div class="insight" data-sources="lydia zb lauren">
+              <div class="insight-head"><span>脱离回路 vs. 逃离理解</span><a class="tag tag-src" href="./youtube-vlfcjwuv4es/index.html">Lydia</a><a class="tag tag-src" href="./youtube-zbtegd8duzm/index.html">圆桌</a><a class="tag tag-src" href="./lauren-tan-poteto/index.html">Lauren</a></div>
+              <p>放权必须保住心智模型，避免故障现场沦为“全员问 Claude”。</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- M5 -->
+      <details id="m5" class="module" open>
+        <summary><span class="mod-left"><span class="mod-num">M5</span>下一代 Harness、燃料经济学与多 Agent 架构</span><span class="mod-chev">▶</span></summary>
+        <div class="mod-body">
+          <div class="insight-list">
+            <div class="insight is-latest" data-sources="katelyn">
+              <div class="insight-head"><span class="tag tag-latest">LATEST · Katelyn</span><span>生产级 Durable Harness（省 2/3 CPU）、单一 Claude 与三层加速体系</span><a class="tag tag-src" href="./katelyn-lesse-anthropic/index.html#p3">Anthropic</a></div>
+              <p>Managed Agents V2 落地 <strong>Durable Server + 独立 Session + 按需沙箱 + Sidecar Vault 出站注入凭证</strong>；内部奉行“单一 Claude”+ 自研版本控制 <code>Scion</code> + CI 自愈 + Ambient QA + On-call 降噪；投入造工具（Meta-work）的人类工时反而变多。<a class="jump" href="./katelyn-lesse-anthropic/index.html#p3">直达架构图 →</a></p>
+            </div>
+            <div class="insight is-new" data-sources="steve">
+              <div class="insight-head"><span class="tag tag-new">11-24</span><span>未来 12–18 月五骑士：Beads、燃料账单、只增不删熵增与模型福利</span><a class="tag tag-src" href="./steve-yegge-trash-mountain/index.html#h1-work">Steve</a></div>
+              <p><code>Beads</code> 知识图谱、22 Max 账号日烧 50 亿 Token（Costco 热狗）、跨模型砍冗余文档、办公室抓马与 Over-Fencing / 前任谱系。</p>
+            </div>
+            <div class="insight is-new" data-sources="armin dex">
+              <div class="insight-head"><span class="tag tag-new">11-22–23</span><span>Durable Agents + Code Mode &amp; 分类器 + 统一 Forge</span><a class="tag tag-src" href="./armin-ronacher-workshop/index.html#durable">Armin</a><a class="tag tag-src" href="./dex-horthy-anti-slop/index.html#rules">Dex</a></div>
+              <p>P90 飙至 14m+ 催生可挂起沙箱的 Durable Agents 与 Cloudflare Code Mode；Dex 呼吁统一 Forge 与接通 Feature Flags。</p>
+            </div>
+            <div class="insight" data-sources="lydia lauren">
+              <div class="insight-head"><span>精简上下文与约束下沉</span><a class="tag tag-src" href="./youtube-vlfcjwuv4es/index.html">Lydia</a><a class="tag tag-src" href="./lauren-tan-poteto/index.html">Lauren</a></div>
+              <p>给 <code>CLAUDE.md</code> 减肥，把规则下沉为确定性 Lint / 类型 / 架构边界。</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- M6 (NEW!) -->
+      <details id="m6" class="module" open>
+        <summary><span class="mod-left"><span class="mod-num new-m">M6 · NEW</span>组织演进、招聘评估与工程师身份重构</span><span class="mod-chev">▶</span></summary>
+        <div class="mod-body">
+          <div class="insight-list">
+            <div class="insight is-latest" data-sources="katelyn">
+              <div class="insight-head"><span class="tag tag-latest">LATEST · Katelyn</span><span>全面淘汰传统算法面试 &amp;「工期代理变量」彻底失效</span><a class="tag tag-src" href="./katelyn-lesse-anthropic/index.html#p5">Anthropic</a></div>
+              <p>Anthropic 成为首家公开确认淘汰 DSA 手写面试的大厂，正试水 Agent 协作面试（难点在客观 Rubric）；全员 MTS 数字职级告别“2 年项目≈高复杂度”旧代理，回归硬核系统结果与跨团队协调力；团队维持 5–10 人但向资深倾斜。<a class="jump" href="./katelyn-lesse-anthropic/index.html#p5">直达 →</a></p>
+            </div>
+            <div class="insight is-latest" data-sources="katelyn">
+              <div class="insight-head"><span class="tag tag-latest">LATEST · Katelyn</span><span>破解工程师身份危机：抬高野心 × 筑牢多 Agent 底层护栏</span><a class="tag tag-src" href="./katelyn-lesse-anthropic/index.html#p6">Anthropic</a></div>
+              <p>痛苦源于把自我绑定在“敲键盘写代码”；要让大规模多 Agent 攻克新药 FDA 申报、法律全流程尽调乃至通过 <strong>MHS（Model Hardware Standard）</strong> 接入物理世界，前提是人类专家先把安全、Auth 与底层基建建对。<a class="jump" href="./katelyn-lesse-anthropic/index.html#p6">直达 →</a></p>
+            </div>
+          </div>
+        </div>
+      </details>
+    </main>
+  </div>
+
+  <script>
+    let currentMode = 'all';
+    let currentSrc = 'all';
+
+    function applyFilters() {
+      document.body.classList.toggle('only-new', currentMode === 'new');
+      document.body.classList.toggle('only-latest', currentMode === 'latest');
+      const items = document.querySelectorAll('.insight');
+      let visible = 0;
+      items.forEach(el => {
+        const srcs = (el.dataset.sources || '').split(' ');
+        const matchSrc = currentSrc === 'all' || srcs.includes(currentSrc);
+        const matchMode = currentMode === 'all'
+          || (currentMode === 'new' && (el.classList.contains('is-new') || el.classList.contains('is-latest')))
+          || (currentMode === 'latest' && el.classList.contains('is-latest'));
+        el.classList.toggle('filtered-out', !matchSrc);
+        if (matchSrc && matchMode) visible++;
+      });
+      document.getElementById('count-status').textContent = `显示 ${visible} / ${items.length} 条洞察`;
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('btn-all').classList.toggle('active', mode === 'all');
+      document.getElementById('btn-latest').classList.toggle('active', mode === 'latest');
+      document.getElementById('btn-new').classList.toggle('active', mode === 'new');
+      applyFilters();
+    }
+
+    function setSource(src) {
+      currentSrc = src;
+      document.querySelectorAll('[data-src]').forEach(b => {
+        b.classList.toggle('active', b.dataset.src === src);
+      });
+      applyFilters();
+    }
+
+    function toggleCompact() {
+      const on = document.body.classList.toggle('compact-mode');
+      document.getElementById('btn-compact').classList.toggle('active', on);
+    }
+
+    function setLibView(view) {
+      const grid = document.getElementById('lib-grid');
+      grid.classList.toggle('list-view', view === 'list');
+      document.getElementById('view-card').classList.toggle('active', view === 'card');
+      document.getElementById('view-list').classList.toggle('active', view === 'list');
+    }
+
+    function toggleAllModules(open) {
+      document.querySelectorAll('details.module').forEach(d => d.open = open);
+    }
+
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress-bar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    }, { passive: true });
+
+    applyFilters();
+  </script>
+</body>
+</html>

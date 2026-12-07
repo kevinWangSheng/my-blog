@@ -3,6 +3,7 @@ import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import rehypeVideoEmbed from './src/plugins/rehype-video-embed.mjs';
 import rehypeBaseUrl from './src/plugins/rehype-base-url.mjs';
+import rehypeReportLinks from './src/plugins/rehype-report-links.mjs';
 
 export default defineConfig({
   site: 'https://kevinwangsheng.github.io',
@@ -15,7 +16,7 @@ export default defineConfig({
     },
   },
   markdown: {
-    rehypePlugins: [rehypeVideoEmbed, [rehypeBaseUrl, '/my-blog']],
+    rehypePlugins: [rehypeVideoEmbed, [rehypeBaseUrl, '/my-blog'], [rehypeReportLinks, '/my-blog']],
     shikiConfig: {
       themes: {
         light: 'github-light',

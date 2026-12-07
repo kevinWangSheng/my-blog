@@ -1,0 +1,805 @@
+<title>Agent 记忆技术图谱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  --ground:#eef1ee;
+  --surface:#fbfcfa;
+  --surface-2:#e4e8e4;
+  --ink:#14181a;
+  --ink-soft:#59635f;
+  --ink-faint:#828c87;
+  --rule:#d2d8d3;
+  --rule-soft:#e0e5e0;
+  --brass:#8f6410;
+  --brass-bright:#b98a25;
+  --brass-wash:#f2e9d5;
+  --rust:#94402b;
+  --rust-wash:#f3e2dc;
+  --teal:#1a5a52;
+  --teal-wash:#dceae6;
+
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --f-mono:"IBM Plex Mono","SF Mono",Menlo,Consolas,monospace;
+
+  --measure:66ch;
+  --pad:clamp(1.1rem,4vw,2.6rem);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#111412;
+    --surface:#191d1a;
+    --surface-2:#222825;
+    --ink:#e9ece8;
+    --ink-soft:#9aa49e;
+    --ink-faint:#75807a;
+    --rule:#2b322e;
+    --rule-soft:#232a26;
+    --brass:#d6a54a;
+    --brass-bright:#e8bd68;
+    --brass-wash:#2b2415;
+    --rust:#d87f60;
+    --rust-wash:#2e1c15;
+    --teal:#5cb9a8;
+    --teal-wash:#152926;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#111412;
+  --surface:#191d1a;
+  --surface-2:#222825;
+  --ink:#e9ece8;
+  --ink-soft:#9aa49e;
+  --ink-faint:#75807a;
+  --rule:#2b322e;
+  --rule-soft:#232a26;
+  --brass:#d6a54a;
+  --brass-bright:#e8bd68;
+  --brass-wash:#2b2415;
+  --rust:#d87f60;
+  --rust-wash:#2e1c15;
+  --teal:#5cb9a8;
+  --teal-wash:#152926;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:var(--f-body);
+  font-size:17px;
+  line-height:1.68;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1160px;margin:0 auto;padding:0 var(--pad)}
+.col{max-width:var(--measure)}
+
+/* ---------- nav ---------- */
+nav{
+  position:sticky;top:0;z-index:20;
+  background:color-mix(in srgb,var(--ground) 92%,transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--rule);
+}
+nav .wrap{display:flex;gap:1.4rem;align-items:center;
+  height:46px;overflow-x:auto;scrollbar-width:none}
+nav .wrap::-webkit-scrollbar{display:none}
+nav a{
+  font-family:var(--f-mono);font-size:.7rem;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-soft);text-decoration:none;
+  white-space:nowrap;padding:2px 0;border-bottom:2px solid transparent;
+}
+nav a:hover,nav a:focus-visible{color:var(--brass);border-bottom-color:var(--brass)}
+
+/* ---------- header ---------- */
+header{padding:clamp(3rem,8vw,6rem) 0 clamp(2rem,5vw,3.4rem)}
+.eyebrow{
+  font-family:var(--f-mono);font-size:.72rem;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--brass);margin:0 0 1.4rem;
+}
+h1{
+  font-family:var(--f-display);font-weight:700;
+  font-size:clamp(2.3rem,6.4vw,4.15rem);line-height:1.02;
+  letter-spacing:-.028em;margin:0 0 1.5rem;text-wrap:balance;max-width:19ch;
+}
+h1 em{font-style:normal;color:var(--brass)}
+.standfirst{font-size:clamp(1.06rem,2.2vw,1.24rem);color:var(--ink-soft);
+  max-width:56ch;margin:0 0 2.2rem}
+.meta{
+  display:flex;flex-wrap:wrap;gap:0 2.2rem;
+  font-family:var(--f-mono);font-size:.75rem;color:var(--ink-faint);
+  border-top:1px solid var(--rule);padding-top:1rem;
+}
+.meta b{color:var(--ink-soft);font-weight:500}
+
+/* ---------- sections ---------- */
+section{padding:clamp(2.6rem,6vw,4.4rem) 0;border-top:1px solid var(--rule)}
+.sec-head{display:flex;gap:1rem;align-items:baseline;margin-bottom:1.8rem}
+.sec-num{font-family:var(--f-mono);font-size:.76rem;color:var(--brass);
+  letter-spacing:.08em;padding-top:.35rem}
+h2{font-family:var(--f-display);font-weight:600;
+  font-size:clamp(1.5rem,3.4vw,2.1rem);line-height:1.14;letter-spacing:-.02em;
+  margin:0;text-wrap:balance}
+h3{font-family:var(--f-display);font-weight:600;font-size:1.13rem;
+  letter-spacing:-.01em;margin:2.4rem 0 .7rem;text-wrap:balance}
+h4{font-family:var(--f-mono);font-weight:600;font-size:.82rem;
+  letter-spacing:.04em;margin:1.8rem 0 .5rem;color:var(--ink-soft)}
+p{margin:0 0 1.05rem}
+a{color:var(--brass);text-underline-offset:3px;text-decoration-thickness:1px}
+strong{font-weight:600}
+code{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);
+  padding:.1em .36em;border-radius:3px}
+
+/* ---------- verdict list ---------- */
+.verdicts{display:flex;flex-direction:column;gap:1.15rem;margin:0;padding:0;list-style:none;
+  max-width:74ch}
+.verdicts li{
+  display:grid;grid-template-columns:1.6rem 1fr;gap:0 1rem;
+  padding-bottom:1.15rem;border-bottom:1px solid var(--rule-soft);
+}
+.verdicts li:last-child{border-bottom:0;padding-bottom:0}
+.vk{font-family:var(--f-mono);font-size:.78rem;color:var(--brass);padding-top:.3rem}
+.verdicts b{display:block;font-family:var(--f-display);font-weight:600;
+  font-size:1.02rem;margin-bottom:.24rem;letter-spacing:-.005em}
+.verdicts p{margin:0;font-size:.97rem;color:var(--ink-soft)}
+
+/* ---------- generation timeline ---------- */
+.gens{display:grid;gap:1px;background:var(--rule);border:1px solid var(--rule);
+  grid-template-columns:1fr}
+@media(min-width:820px){.gens{grid-template-columns:repeat(3,1fr)}}
+.gen{background:var(--surface);padding:1.35rem 1.3rem}
+.gen .yr{font-family:var(--f-mono);font-size:.72rem;color:var(--ink-faint);
+  letter-spacing:.08em}
+.gen h3{margin:.45rem 0 .6rem;font-size:1.05rem}
+.gen p{font-size:.92rem;color:var(--ink-soft);margin:0 0 .8rem}
+.gen .who{font-family:var(--f-mono);font-size:.76rem;color:var(--ink-soft);
+  line-height:1.55;display:block;margin-bottom:.9rem}
+.status{display:inline-block;font-family:var(--f-mono);font-size:.68rem;
+  letter-spacing:.07em;text-transform:uppercase;padding:.24rem .55rem;border-radius:2px}
+.st-dead{background:var(--rust-wash);color:var(--rust)}
+.st-live{background:var(--teal-wash);color:var(--teal)}
+.st-front{background:var(--brass-wash);color:var(--brass)}
+
+/* ---------- layer stack ---------- */
+.stack{display:flex;flex-direction:column;gap:1px;background:var(--rule);
+  border:1px solid var(--rule)}
+.layer{background:var(--surface);padding:1.4rem var(--pad) 1.5rem;
+  display:grid;gap:.4rem 1.6rem;grid-template-columns:1fr}
+@media(min-width:900px){.layer{grid-template-columns:13rem 1fr}}
+.layer-id{font-family:var(--f-mono);font-size:.74rem;color:var(--brass);
+  letter-spacing:.1em}
+.layer-id b{display:block;font-family:var(--f-display);font-size:1.02rem;
+  color:var(--ink);letter-spacing:-.01em;margin-top:.3rem;font-weight:600}
+.layer-note{font-size:.9rem;color:var(--ink-faint);margin-top:.4rem;
+  font-family:var(--f-body);line-height:1.5}
+.layer-body p{font-size:.95rem;color:var(--ink-soft);margin:0 0 .9rem}
+
+/* ---------- tables ---------- */
+.scroll{overflow-x:auto;border:1px solid var(--rule);background:var(--surface);
+  margin:1.4rem 0}
+table{border-collapse:collapse;width:100%;font-size:.87rem;
+  font-family:var(--f-body);min-width:600px}
+th,td{text-align:left;padding:.62rem .85rem;border-bottom:1px solid var(--rule-soft);
+  vertical-align:top}
+th{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-faint);font-weight:500;
+  background:var(--surface-2);position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+td.num,th.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;
+  text-align:right;white-space:nowrap}
+td.mono{font-family:var(--f-mono);font-size:.82rem;white-space:nowrap}
+.dead td{color:var(--ink-faint)}
+.dead td:first-child{color:var(--rust);font-weight:600}
+.warn td:first-child{color:var(--brass)}
+tbody tr:hover{background:var(--surface-2)}
+
+/* status rail on kill list */
+.kill td:first-child{border-left:3px solid transparent;padding-left:.7rem}
+.kill.k-dead td:first-child{border-left-color:var(--rust)}
+.kill.k-watch td:first-child{border-left-color:var(--brass-bright)}
+.tag{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.06em;
+  text-transform:uppercase;padding:.2rem .45rem;border-radius:2px;white-space:nowrap}
+.t-dead{background:var(--rust-wash);color:var(--rust)}
+.t-watch{background:var(--brass-wash);color:var(--brass)}
+
+/* ---------- paradigm cards ---------- */
+.paras{display:grid;gap:1px;background:var(--rule);border:1px solid var(--rule);
+  grid-template-columns:1fr;margin:1.6rem 0}
+@media(min-width:860px){.paras{grid-template-columns:1fr 1fr}}
+.para{background:var(--surface);padding:1.5rem 1.4rem}
+.para .pk{font-family:var(--f-mono);font-size:.72rem;color:var(--brass);
+  letter-spacing:.08em}
+.para h3{margin:.4rem 0 .8rem;font-size:1.06rem}
+.para pre{font-family:var(--f-mono);font-size:.735rem;line-height:1.62;
+  background:var(--surface-2);padding:.85rem .9rem;overflow-x:auto;
+  margin:0 0 .95rem;color:var(--ink-soft);border-left:2px solid var(--brass)}
+.para p{font-size:.92rem;color:var(--ink-soft);margin:0 0 .6rem}
+.para .good,.para .bad{font-size:.9rem;display:flex;gap:.6rem;margin-bottom:.4rem}
+.para .lab{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.05em;
+  text-transform:uppercase;padding-top:.22rem;flex:0 0 3.4rem}
+.para .good .lab{color:var(--teal)}
+.para .bad .lab{color:var(--rust)}
+
+/* ---------- callout ---------- */
+.pull{border-left:3px solid var(--brass);padding:.2rem 0 .2rem 1.3rem;
+  margin:1.8rem 0;max-width:60ch}
+.pull p{font-size:1.06rem;color:var(--ink);margin:0}
+.note{background:var(--surface);border:1px solid var(--rule);
+  padding:1.15rem 1.3rem;margin:1.5rem 0;max-width:72ch}
+.note p{font-size:.93rem;color:var(--ink-soft);margin:0}
+.note p+p{margin-top:.7rem}
+
+/* ---------- unconfirmed ---------- */
+.unconf{list-style:none;padding:0;margin:0;max-width:74ch;
+  display:flex;flex-direction:column;gap:.75rem}
+.unconf li{display:grid;grid-template-columns:5.6rem 1fr;gap:1rem;
+  font-size:.94rem;color:var(--ink-soft);
+  padding-bottom:.75rem;border-bottom:1px solid var(--rule-soft)}
+.unconf li:last-child{border-bottom:0}
+.unconf .lab{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--brass);padding-top:.28rem}
+
+/* ---------- sources ---------- */
+.srcs{display:grid;gap:1.6rem;grid-template-columns:1fr}
+@media(min-width:760px){.srcs{grid-template-columns:repeat(3,1fr)}}
+.srcs h4{margin-top:0}
+.srcs ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.4rem}
+.srcs li{font-size:.87rem;line-height:1.45}
+
+footer{border-top:1px solid var(--rule);padding:2.4rem 0 4rem;
+  font-family:var(--f-mono);font-size:.75rem;color:var(--ink-faint)}
+footer p{margin:0 0 .5rem;max-width:70ch}
+
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<nav><div class="wrap">
+  <a href="#verdict">结论</a>
+  <a href="#gens">三代范式</a>
+  <a href="#map">四层图谱</a>
+  <a href="#kill">淘汰名单</a>
+  <a href="#tech">底层技术</a>
+  <a href="#bench">评测可信度</a>
+  <a href="#risk">风险</a>
+  <a href="#pick">选型</a>
+  <a href="#method">方法论缺陷</a>
+  <a href="#data">指标表</a>
+</div></nav>
+
+<header><div class="wrap">
+  <p class="eyebrow">深度调研 · 2026-08-30/31 数据快照 · v2 修订</p>
+  <h1>Agent 记忆<br>已经<em>换代</em>了</h1>
+  <p class="standfirst">
+    从「抽事实、存向量库、检索塞回去」,转向「记忆是 agent 用普通工具读写的文件与结构化状态,
+    后台再做整理」。这次换代发生在最近 6–9 个月内,而且 MemGPT 那条线是被它的作者自己终结的。
+  </p>
+  <div class="meta">
+    <span><b>指标来源</b> GitHub / PyPI / npm API 实测</span>
+    <span><b>剔除标准</b> 无维护 · 使用萎缩 · 技术落后 · 已被替代</span>
+    <span><b>证据分级</b> 官方文档 &gt; 论文 &gt; 厂商博客 &gt; 聚合文</span>
+    <span><b>v2 · 08-31</b> 补 Chroma Foundation / Context-1 / Fission,修正并发写结论</span>
+  </div>
+</div></header>
+
+<section id="verdict"><div class="wrap">
+  <div class="sec-head"><span class="sec-num">01</span><h2>一页结论</h2></div>
+  <ul class="verdicts">
+    <li><span class="vk">A</span><div>
+      <b>文件 &gt; 向量。</b>
+      <p>Anthropic 的 memory tool 是文件 CRUD;Letta 推倒了 MemGPT 式的 memory block,换成 git 版本化的 Markdown 文件树;EverOS 把「Markdown 是唯一真相源」写进 README 对比表第一行。向量检索没消失,但从<strong>记忆的载体</strong>退化为<strong>文件的索引</strong>。<br><span style="color:var(--brass)">v2 补正:</span>但「文件 + git」不是终点——Chroma 公开说他们早期 Foundation 原型正是用 git 做的,失败了。</p>
+    </div></li>
+    <li><span class="vk">B</span><div>
+      <b>MemGPT 那条线自己终结了自己。</b>
+      <p><code>letta-ai/letta</code>(24.5k★)的 README 现在写着这只是 landing page,V1 server 源码移到 <code>archive</code> 分支,「不受支持、不再修复、不应用于生产」。最后一个 release 停在 2026-05-14,近 90 天仅 8 次提交且全是 chore。</p>
+    </div></li>
+    <li><span class="vk">C</span><div>
+      <b>编码 agent 记忆是最热的子赛道,而且和通用记忆分叉了。</b>
+      <p>claude-mem 92.7k★、agentmemory 27.8k★、beads(Steve Yegge)26.7k★、腾讯云 TencentDB Agent Memory 25.3k★。它们要解决的不是「记住用户爱喝拿铁」,而是「别再重读一遍代码库」。</p>
+    </div></li>
+    <li><span class="vk">D</span><div>
+      <b>第一性问题不是存储,是写入。</b>
+      <p>各家真正的技术差异全在写入路径——什么时候写、写多少、冲突怎么消解、后台怎么整理。存储引擎那一层高度同质化。</p>
+    </div></li>
+    <li><span class="vk">E</span><div>
+      <b>公开 benchmark 基本不可信。</b>
+      <p>LoCoMo 上「什么记忆系统都不用」的全上下文基线约 73%,高过 Mem0 的最佳成绩约 68%——这个基准根本没压到记忆能力。目前的高分几乎都是厂商自报。<br><span style="color:var(--brass)">v2 补正:</span>更直接的证据——Hindsight、Cognee、Chroma Foundation <strong>三家都声称 BEAM SOTA</strong>,而三份榜单互不包含对方。</p>
+    </div></li>
+    <li><span class="vk">F</span><div>
+      <b>记忆是一个新的、持久的攻击面。</b>
+      <p>Memory &amp; Context Poisoning 已被列为 OWASP Agentic AI Top 10 的 ASI06(2026)。它和 prompt injection 的区别是<strong>时间解耦</strong>:今天写入,几个月后才发作。</p>
+    </div></li>
+    <li><span class="vk">G</span><div>
+      <b>省 token 的收益比「更聪明」的收益确定得多。</b>
+      <p>渐进式披露几乎是所有活跃项目的共同设计:claude-mem 三层工作流自报约 10× token 节省,MemOS 自报 35.24%。而「记忆让 agent 更聪明」缺乏独立验证。</p>
+    </div></li>
+  </ul>
+</div></section>
+
+<section id="gens"><div class="wrap">
+  <div class="sec-head"><span class="sec-num">02</span><h2>三代范式:从哪来,到哪去</h2></div>
+  <div class="gens">
+    <div class="gen">
+      <span class="yr">2023 · 第一代</span>
+      <h3>缓冲区</h3>
+      <span class="who">LangChain ConversationBufferMemory<br>ConversationSummaryMemory<br>Motorhead</span>
+      <p>把历史对话截断或摘要,拼进 prompt。</p>
+      <span class="status st-dead">已淘汰</span>
+    </div>
+    <div class="gen">
+      <span class="yr">2024–2025 · 第二代</span>
+      <h3>抽取式向量记忆</h3>
+      <span class="who">Mem0 · Zep · MemoryOS · A-Mem</span>
+      <p>LLM 抽事实 → 向量 / 图存储 → 检索时注入上下文。</p>
+      <span class="status st-live">仍是主力,但不再前沿</span>
+    </div>
+    <div class="gen">
+      <span class="yr">2026 · 第三代</span>
+      <h3>agent 自管理的结构化状态</h3>
+      <span class="who">Anthropic memory tool · Letta MemFS<br>Hindsight · beads · claude-mem</span>
+      <p>记忆是文件 / 图 / 任务表,agent 用 bash 和编辑器直接读写,后台再 consolidate。</p>
+      <span class="status st-front">当前前沿</span>
+    </div>
+  </div>
+  <div class="pull"><p>
+    第三代的思想源头很朴素:<strong>你不需要发明一套记忆 API,因为 agent 已经会用文件系统和 git 了。</strong>
+  </p></div>
+</div></section>
+
+<section id="map"><div class="wrap">
+  <div class="sec-head"><span class="sec-num">03</span><h2>全景图谱:四层</h2></div>
+</div>
+<div class="wrap"><div class="stack">
+
+  <div class="layer">
+    <div class="layer-id">L0
+      <b>模型 / 平台原生</b>
+      <span class="layer-note">2025 年底前这层基本是空的。现在是大多数团队应该先用完、再考虑第三方的一层。</span>
+    </div>
+    <div class="layer-body">
+      <p><strong>Anthropic</strong> — <code>memory_20250818</code> 文件 CRUD 工具 + context editing + 服务端 compaction。官方自报 context editing 单独 +29%,叠加 memory tool +39%。</p>
+      <p><strong>OpenAI</strong> — Agents SDK Sessions + Conversations API,<code>OpenAIResponsesCompactionSession</code> 做历史压缩。</p>
+      <p><strong>Google</strong> — Vertex AI Agent Engine:Sessions(短期)+ Memory Bank(长期),$0.25/1k events,检索并入同一计量。</p>
+      <p><strong>AWS</strong> — Bedrock AgentCore Memory,短期按 events、长期按存储 + 检索分开计费。</p>
+      <p><strong>Cloudflare</strong> — Agent Memory,跑在边缘的 Durable Objects 上;2026-04 Agents Week 发布,<strong>私有 beta,闭源,未公布定价</strong>(二手报道,未确认)。</p>
+      <div class="note"><p><strong>最值得细看的是 Anthropic 那套,因为它定义了范式。</strong>memory tool 是 client-side 的:模型只发出操作请求,存储完全在你的基础设施里,<code>/memories</code> 只是个可映射的前缀——<strong>它不是产品,是协议</strong>。而 API 自动注入的系统提示核心是一句:「假设随时会被中断,任何没写进记忆目录的进展都会丢失」——把记忆定义成<strong>崩溃恢复机制</strong>,而非个性化机制。这是与 Mem0 系最根本的世界观差异。</p></div>
+    </div>
+  </div>
+
+  <div class="layer">
+    <div class="layer-id">L1
+      <b>通用记忆服务 / 框架</b>
+      <span class="layer-note">记「用户是谁」。竞争最充分,也最同质化。</span>
+    </div>
+    <div class="layer-body">
+      <div class="scroll"><table>
+        <thead><tr><th>项目</th><th class="num">★</th><th>技术底色</th><th>判断</th></tr></thead>
+        <tbody>
+          <tr><td><b>Mem0</b></td><td class="num">64.4k</td><td>抽取 + ADD/UPDATE/DELETE/NOOP + 向量(图在 Pro 门槛后)</td><td>仍推荐。PyPI 367 万/月,生态最厚,技术已非前沿</td></tr>
+          <tr><td><b>Graphiti</b>(Zep)</td><td class="num">30.4k</td><td>双时间 + 边失效 + 向量/BM25/图遍历混合,不用 LLM rerank</td><td>「事实会变」的场景最强。注意自托管 CE 已退役</td></tr>
+          <tr><td><b>Cognee</b></td><td class="num">30.4k</td><td>ECL 管线,关系/向量/图三存储,多检索模式</td><td>Apache-2.0 不设付费门槛,90 天 1942 提交,最活跃</td></tr>
+          <tr><td><b>supermemory</b></td><td class="num">29.1k</td><td>托管记忆 API</td><td>活跃,npm 33 万/月</td></tr>
+          <tr><td><b>Hindsight</b></td><td class="num">21.9k</td><td>retain/recall/reflect;4 路并行检索 + RRF + cross-encoder;observation 带证据计数</td><td>架构最完整的一套</td></tr>
+          <tr><td><b>Memori</b></td><td class="num">16.3k</td><td>贴合已有数据设施,不做 rip-and-replace</td><td>偏企业销售,活跃度中等</td></tr>
+          <tr><td><b>MemOS</b>(MemTensor)</td><td class="num">11.1k</td><td>混合检索 + 跨任务技能复用</td><td>活跃,自报省 35.24% token 待验</td></tr>
+          <tr><td><b>Honcho</b></td><td class="num">7.0k</td><td>用户表征 / 心智模型,AGPL-3.0</td><td>活跃</td></tr>
+          <tr class="warn"><td><b>Letta</b></td><td class="num">24.5k</td><td>MemFS + git + dreaming</td><td>主仓库已废,认 <code>letta-code</code></td></tr>
+          <tr class="warn"><td><b>LangMem</b></td><td class="num">1.6k</td><td>依附 LangGraph BaseStore</td><td>PyPI 69 万/月,但最后发版停在 2025-10-27</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="layer">
+    <div class="layer-id">L2
+      <b>编码 agent 记忆</b>
+      <span class="layer-note">2026 年的新战场。记「这个代码库怎么回事、上次干到哪、哪些坑踩过」。</span>
+    </div>
+    <div class="layer-body">
+      <div class="scroll"><table>
+        <thead><tr><th>项目</th><th class="num">★</th><th>机制</th><th>值得注意</th></tr></thead>
+        <tbody>
+          <tr><td><b>Chroma Foundation</b></td><td class="num">闭源</td><td>从 Claude Code / Codex / Cursor / Slack / 任意 MCP agent 的会话持续抽取,构建<strong>自改进的 wiki</strong>;底座 = ChromaDB + Context-1 + <strong>Fission 并发协议</strong></td><td>本层唯一闭源商业产品($30/user/月,SOC 2 Type 2)。声称 BEAM SOTA 但不公布数字。技术深度最高</td></tr>
+          <tr><td><b>claude-mem</b></td><td class="num">92.7k</td><td>5 个生命周期 hook → Bun Worker → SQLite + FTS5 + Chroma → 3 层 MCP 检索</td><td>全领域星标最高。<code>search</code>(50–100 tok/条)→<code>timeline</code>→<code>get_observations</code>(500–1000 tok/条),自报 ~10× 节省</td></tr>
+          <tr><td><b>agentmemory</b></td><td class="num">27.8k</td><td>hooks/MCP/REST 捕获 → 压缩 observation → BM25 + 向量 + 图</td><td>跨 Claude Code / Cursor / Codex / Copilot</td></tr>
+          <tr><td><b>beads</b>(Steve Yegge)</td><td class="num">26.7k</td><td><strong>Dolt</strong> 版本化 SQL,依赖感知的任务图</td><td>范式外一支:记忆 = 结构化工作状态。cell-level merge、hash ID 防冲突、语义「记忆衰减」</td></tr>
+          <tr><td><b>TencentDB Agent Memory</b></td><td class="num">25.3k</td><td>四类资产:Chat Memory(L0对话→L1原子→L2场景→L3画像)、Skill、LLM-Wiki、Code-Graph</td><td>团队级记忆 + ACL 治理(private/team/restricted),Proxy 零改造接入</td></tr>
+          <tr><td><b>context-mode</b></td><td class="num">20.3k</td><td>工具输出沙箱化 + 会话记忆 + 跨平台路由</td><td>偏上下文治理而非记忆</td></tr>
+          <tr><td><b>EverOS</b></td><td class="num">12.6k</td><td>Markdown 为真相源 + SQLite/LanceDB 索引,可直接手改 .md</td><td>local-first、用户自有</td></tr>
+          <tr><td><b>basic-memory</b></td><td class="num">3.8k</td><td>本地 Markdown 知识库 + MCP</td><td>90 天 478 提交,非常活跃</td></tr>
+          <tr><td><b>letta-code / MemFS</b></td><td class="num">3.2k</td><td>Markdown + frontmatter + git commit;<code>system/</code> 目录常驻 system prompt;subagent 各自 worktree</td><td>概念最干净的第三代实现</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="layer">
+    <div class="layer-id">L3
+      <b>存储与检索底座</b>
+      <span class="layer-note">没有哪一层比这层更「不重要」——各家的差异不在这里。</span>
+    </div>
+    <div class="layer-body">
+      <p><strong>关系型 / 文档</strong> — Postgres(+pgvector)、SQLite(+FTS5,本地方案的绝对主力)</p>
+      <p><strong>图</strong> — Neo4j、FalkorDB、Kuzu(Graphiti / Cognee 可插拔)</p>
+      <p><strong>向量</strong> — Chroma(claude-mem)、LanceDB(EverOS)、pgvector、Pinecone(托管)</p>
+      <p><strong>版本化</strong> — git(Letta MemFS)、<strong>Dolt</strong>(beads,cell-level merge 是真正的差异化)</p>
+    </div>
+  </div>
+
+</div></div></section>
+
+<section id="kill"><div class="wrap">
+  <div class="sec-head"><span class="sec-num">04</span><h2>淘汰名单</h2></div>
+  <p class="col">按「无维护 / 使用萎缩 / 技术落后 / 已被替代」四条标准判定。所有日期与计数为 2026-08-30/31 GitHub API 实测,非二手引用。</p>
+  <div class="scroll"><table>
+    <thead><tr><th>项目</th><th>硬证据</th><th>理由</th><th>判定</th></tr></thead>
+    <tbody>
+      <tr class="kill k-dead dead"><td>LangChain 老 memory 类</td><td>v0.3.1 起 deprecated,计划 1.0 移除</td><td>已被 LangGraph checkpointer + BaseStore 替代</td><td><span class="tag t-dead">淘汰</span></td></tr>
+      <tr class="kill k-dead dead"><td>Motorhead</td><td>最后 release v3.0.2 @ <b>2023-12-19</b>;近 90 天 <b>0</b> 提交</td><td>无维护</td><td><span class="tag t-dead">淘汰</span></td></tr>
+      <tr class="kill k-dead dead"><td>GPTCache</td><td>最后 release 0.1.44 @ <b>2024-08-01</b>;近 90 天 <b>0</b> 提交</td><td>无维护;且语义缓存 ≠ 记忆,概念已被上下文管理吸收</td><td><span class="tag t-dead">淘汰</span></td></tr>
+      <tr class="kill k-dead dead"><td>MemGPT / Letta V1 server</td><td>官方 README 声明退役,源码移至 <code>archive</code> 分支;release 停在 2026-05-14</td><td>官方退役,继任者是 <code>letta-code</code></td><td><span class="tag t-dead">淘汰</span></td></tr>
+      <tr class="kill k-dead dead"><td>memobase</td><td>最后 commit <b>2026-01-11</b>;近 90 天 <b>0</b> 提交;PyPI <b>3,085</b>/月</td><td>无维护 + 几乎无使用</td><td><span class="tag t-dead">淘汰</span></td></tr>
+      <tr class="kill k-dead dead"><td>A-Mem</td><td>最后 commit <b>2025-12-12</b>;近 90 天 <b>0</b> 提交</td><td>论文原型,停更</td><td><span class="tag t-dead">淘汰</span></td></tr>
+      <tr class="kill k-dead dead"><td>MemoryOS(BAI-LAB)</td><td>近 90 天 <b>2</b> 提交;PyPI <b>56</b>/月</td><td>使用量趋近于零。<strong>注意与活跃的 MemTensor/MemOS 不是同一项目</strong></td><td><span class="tag t-dead">淘汰</span></td></tr>
+      <tr class="kill k-dead dead"><td>embedchain</td><td>仓库 404</td><td>已并入 mem0</td><td><span class="tag t-dead">已合并</span></td></tr>
+      <tr class="kill k-watch"><td>Zep 自托管 CE</td><td>官方退役,Graphiti 保持开源</td><td>自托管路线关闭</td><td><span class="tag t-watch">用 Graphiti</span></td></tr>
+      <tr class="kill k-watch"><td>memvid</td><td>最后 commit 2026-07-14;release @ 2026-05-27</td><td>未停更但明显放缓</td><td><span class="tag t-watch">观察</span></td></tr>
+      <tr class="kill k-watch"><td>cipher / byterover-cli</td><td>近 90 天 <b>2</b> 提交</td><td>明显放缓</td><td><span class="tag t-watch">观察</span></td></tr>
+      <tr class="kill k-watch"><td>LangMem</td><td>近 90 天 20 提交,但 PyPI 停在 0.0.30 @ <b>2025-10-27</b></td><td>半停滞;与 LangGraph 强耦合</td><td><span class="tag t-watch">谨慎</span></td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section id="tech"><div class="wrap">
+  <div class="sec-head"><span class="sec-num">05</span><h2>底层技术拆解</h2></div>
+  <p class="col">各家的营销词不同,底层只有六个问题。</p>
+
+  <h3>5.1 分类学:CoALA 四型仍是共识,但代码层比营销层稀薄</h3>
+  <div class="col">
+    <p><strong>Working</strong>(当前上下文,靠 compaction 管理)· <strong>Episodic</strong>(发生过什么)· <strong>Semantic</strong>(事实)· <strong>Procedural</strong>(怎么做)。</p>
+    <p>Episodic 的典型失败模式<strong>不是遗忘,是无纪律的累积</strong>——随交互线性增长,累积噪声,并可能泄露隐私内容。Procedural 是 2026 年工具化最薄弱的一环,也是变化最快的。</p>
+  </div>
+  <div class="note"><p><strong>落地与理论的落差:</strong>Mem0 文档里三种类型只有 <code>procedural_memory</code> 真正可用,semantic / episodic 定义了但会抛校验错误,实际走的是不分类型的统一管线。<strong>分类学在营销层比在代码层更常见。</strong></p></div>
+  <div class="col">
+    <p>Hindsight 用了另一套更实用的仿生分类:<strong>World facts</strong>(「炉子是烫的」)、<strong>Experiences</strong>(「我碰了炉子,很疼」)、<strong>Observations</strong>(多条记忆归纳出的、带证据的信念)、<strong>Mental models</strong>(合成的世界理解)。这个区分的价值在于:<strong>事实和经验的可信度衰减方式不同,混在一张表里就没法分别处理。</strong></p>
+  </div>
+
+  <h3>5.2 写入路径:真正的战场</h3>
+  <p class="col">这是各家唯一的实质差异。四种范式:</p>
+  <div class="paras">
+    <div class="para">
+      <span class="pk">范式 a</span>
+      <h3>抽取-判决式 <span style="font-weight:400;color:var(--ink-faint);font-size:.85rem">Mem0</span></h3>
+      <pre>新消息
+  → 取该 scope 近期消息
+  → embed,向量检索已有候选
+  → 单次 LLM 调用逐条判决
+      ADD / UPDATE / DELETE / NOOP</pre>
+      <p>Scope 由 <code>user_id</code> / <code>agent_id</code> / <code>run_id</code> / <code>app_id</code> 界定,可组合收窄。</p>
+      <div class="good"><span class="lab">优点</span><span>简单、可控、延迟低。</span></div>
+      <div class="bad"><span class="lab">弱点</span><span>判决由单次 LLM 调用完成,<strong>错判会静默污染</strong>,且没有证据链可回溯。</span></div>
+    </div>
+    <div class="para">
+      <span class="pk">范式 b</span>
+      <h3>时序图失效式 <span style="font-weight:400;color:var(--ink-faint);font-size:.85rem">Graphiti</span></h3>
+      <pre>episode 摄入(保留 provenance)
+  → 增量抽取实体与关系
+     事实 = 三元组(节点-边-节点)
+  → 新旧矛盾时不删除,
+     给旧边打上失效时间</pre>
+      <p><strong>双时间模型:</strong>边携带时间元数据,记录关系生命周期,支持时间点查询。与 GraphRAG 的根本差异是——GraphRAG 面向静态文档批处理 + LLM 摘要判断,Graphiti 面向持续变化的信息做增量更新,用时序失效而非摘要解决矛盾,延迟 &lt;200ms。</p>
+      <div class="good"><span class="lab">优点</span><span>「事实变了」被真正建模了,历史可查不丢。</span></div>
+      <div class="bad"><span class="lab">代价</span><span>抽取成本高,图维护复杂。</span></div>
+    </div>
+    <div class="para">
+      <span class="pk">范式 c</span>
+      <h3>证据累积式 <span style="font-weight:400;color:var(--ink-faint);font-size:.85rem">Hindsight</span></h3>
+      <pre>retain
+  → LLM 抽取事实/时间/实体/关系
+  → 规范化成 canonical 实体、
+     时间序列、检索索引
+  → 后台合并成 observation</pre>
+      <p><strong>关键设计:</strong>observation 保留支持证据的原文引用和 proof count。新证据到来时是 <strong>refine 而非 overwrite</strong>——新信息可以加强、削弱或扩展已有信念。</p>
+      <div class="good"><span class="lab">优点</span><span>冲突不再是二元覆盖决策,而是置信度的连续更新。对范式 a 最直接的修补。</span></div>
+    </div>
+    <div class="para">
+      <span class="pk">范式 d</span>
+      <h3>文件 / 版本化式 <span style="font-weight:400;color:var(--ink-faint);font-size:.85rem">MemFS · beads · claude-mem</span></h3>
+      <pre>agent 用 bash/编辑器直接读写 .md
+  → 每次修改自动生成
+     带说明的 git commit
+  → 多 subagent 各自 worktree
+     并发写,git 合并解决冲突</pre>
+      <p>Letta:Markdown + frontmatter,目录层级本身是导航信号,<code>system/</code> 下的文件始终全量载入 system prompt。beads 更进一步,用 Dolt 存依赖图,hash 型 ID(<code>bd-a1b2</code>)从设计上避免合并冲突。</p>
+      <div class="good"><span class="lab">优点</span><span>可审计、可 diff、可回滚、人能直接改——前三种范式都没有的运维属性。</span></div>
+      <div class="bad"><span class="lab">代价</span><span>无语义检索时规模一大就退化成 grep;需主动「碎片整理」(Letta 的 defrag 维持 15–25 个聚焦文件)。</span></div>
+    </div>
+  </div>
+
+  <h3>5.3 检索:混合检索是标配,渐进式披露是新共识</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>系统</th><th>检索通道</th><th>融合方式</th></tr></thead>
+    <tbody>
+      <tr><td>Graphiti</td><td>向量 + BM25 + 图遍历</td><td>单次排序,<strong>明确不用 LLM rerank</strong>;可按与中心节点距离重排</td></tr>
+      <tr><td>Hindsight</td><td>语义 + BM25 + 图(实体/时序/因果)+ 时间范围过滤,<strong>4 路并行</strong></td><td>RRF 倒数排名融合 + cross-encoder rerank + token 预算裁剪</td></tr>
+      <tr><td>claude-mem</td><td>SQLite FTS5 + Chroma 向量</td><td>混合</td></tr>
+      <tr><td>agentmemory</td><td>BM25 + 向量 + 图</td><td>混合</td></tr>
+    </tbody>
+  </table></div>
+  <div class="col">
+    <p>真正的新东西是<strong>渐进式披露</strong>——检索不再一次性返回全文:</p>
+    <p><strong>claude-mem 三层</strong>:<code>search</code> 返回紧凑索引 → <code>timeline</code> 看时间上下文 → <code>get_observations</code> 只对筛过的 ID 取全文。<br>
+    <strong>Anthropic JIT</strong>:不预先加载,agent 按需 <code>view</code>,<code>view_range</code> 分页读长文件。<br>
+    <strong>Letta 目录层级</strong>:文件夹结构本身就是导航信号。<br>
+    <strong>Hindsight mental models</strong>:常问问题的答案预先算好,读取时是<strong>一次数据库读,零检索零 LLM 调用</strong>。</p>
+  </div>
+  <div class="pull"><p>
+    这是本次调研里最值得直接抄的设计:大部分记忆系统的成本不在存储,在每次都把一堆全文塞进上下文。<strong>先给索引、再按需取全文,是确定性的收益。</strong>
+  </p></div>
+
+  <h3>5.4 后台计算:sleep-time / dreaming / consolidation</h3>
+  <div class="col">
+    <p>第三代范式的共同组件:<strong>记忆整理不在主循环里做。</strong></p>
+    <p><strong>Letta 的 dreaming</strong> — 后台 subagent 复盘近期对话,固化经验、更新记忆,不打断当前工作;可配置为每 N 条用户消息后或上下文压缩时触发。Letta 明确说这套工作流正在<strong>移到客户端</strong>,以便用上和主 agent 相同的计算机与工具。</p>
+    <p><strong>claude-subconscious</strong>(Letta 官方 demo,2.9k★)— 后台 agent 观察 Claude Code 的会话转录、读代码库、积累记忆,在下一个 prompt 前「耳语」回来,<strong>不写 CLAUDE.md</strong>。</p>
+    <p><strong>工程含义:</strong>主循环延迟和记忆质量解耦了。可以用便宜模型做实时写入、贵模型做夜间整理。</p>
+  </div>
+
+  <h3>5.5 遗忘:被普遍低估的一环</h3>
+  <div class="col">
+    <p>不主动删,episodic 存储就会:噪声淹没信号、隐私长期滞留、陈旧偏好被复用。实际在用的机制——</p>
+    <p><strong>TTL / 访问过期</strong>(Anthropic 官方建议定期删除长期未访问的记忆文件)· <strong>语义衰减压缩</strong>(beads 把已关闭的旧任务摘要化)· <strong>时序失效而非删除</strong>(Graphiti,<strong>最优雅的做法,因为「删掉」和「不再有效」是两件事</strong>)· <strong>碎片整理</strong>(Letta defrag)· <strong>容量上限</strong>(对文件大小和 <code>view</code> 返回字符数设上限)。</p>
+  </div>
+
+  <h3>5.6 多 agent 并发写入 <span style="font-weight:400;color:var(--brass);font-size:.82rem">v2 重写</span></h3>
+  <div class="note" style="border-color:var(--brass);background:var(--brass-wash)">
+    <p><strong>v1 的错误更正。</strong>本报告 v1 写的是「两个真实解法都来自版本控制而非数据库,向量库派对这个问题基本没有答案」。这是错的。Chroma 在 <em>Agent Swarms are a Distributed Systems Problem</em> 中给出了这个领域最深的分析,<strong>而且他们明确说自己用 git 试过并且失败了</strong>。</p>
+  </div>
+  <div class="col">
+    <p><strong>(1) git worktree 隔离 + 合并</strong>(Letta)— 每个 subagent 一个隔离 worktree,并发处理各自的记忆切片再合并。</p>
+    <p><strong>(2) Dolt cell-level merge + hash ID</strong>(beads)— 单元格级合并,hash 型 ID 天然不碰撞,支持在机器与 agent 间 push/pull。</p>
+    <p><strong>(3) Fission 协议</strong>(Chroma Foundation)— 这一支把问题的性质讲清楚了:</p>
+  </div>
+  <ul class="verdicts" style="max-width:74ch">
+    <li><span class="vk">▸</span><div><b>核心洞察:重试的成本变了</b><p>传统事务假设「重试很便宜」(毫秒级重跑代码),但 <strong>agent 推理「重试很贵」</strong>——一次事务几分钟、烧大量 token,回滚后 agent 必须<strong>通过搜索和推理重新发现自己的读集</strong>,而不是简单重执行代码。</p></div></li>
+    <li><span class="vk">▸</span><div><b>教科书方案全部失效</b><p><strong>OCC 不行</strong>:长事务在 commit 时才验证 = 完美的重试风暴。<strong>提前加锁也不行</strong>:读集是在搜索与推理中增量发现的,可能成环并死锁。</p></div></li>
+    <li><span class="vk">▸</span><div><b>git 也不行,而且他们实测过</b><p>早期 Foundation 原型用 git,结果 agent 为了躲开 merge conflict 会<strong>直接跳过更新页面</strong>——宁可丢弃有效编辑,也不去解决争用。</p></div></li>
+    <li><span class="vk">▸</span><div><b>Fission:显式打破原子性</b><p>abort 不回滚,而是当作「提前提交」,保留已完成的编辑。配合 wound-wait 死锁预防(首次读页时拿排它锁;被 wound 的事务立刻释放锁、用原时间戳重试,但<strong>先前的工作留存</strong>),每页原子性由 Chroma Cloud 事务保证,一致性交给推理模型维持。</p></div></li>
+    <li><span class="vk">▸</span><div><b>优化目标换了</b><p>不是全局原子性,而是 <strong>goodput</strong>——付费推理中「存活下来、没被丢弃重做」的比例。</p></div></li>
+  </ul>
+  <div class="pull"><p>
+    这是整份调研里最值得记住的一个概念转换:<strong>一旦你把 agent 的推理当作「昂贵且不可重放的工作」,数据库那套借来的正确性模型就不再适用了。</strong>这个洞察对任何多 agent 系统都成立,不只是记忆。
+  </p></div>
+
+  <h3>5.7 记忆与 KV cache 的隐藏代价</h3>
+  <div class="note">
+    <p><strong>最容易被忽略、但最影响账单的一点。</strong>清理或改写上下文会<strong>使 prompt cache 前缀失效</strong>并产生 cache write 成本。Anthropic 因此专门设计了 <code>clear_at_least</code> 参数:只有当能清掉足够多的 token 时,才值得触发一次清理。</p>
+    <p>同理,<strong>记忆注入在 prompt 的哪个位置至关重要</strong>——注入点之后的所有内容都无法复用缓存。频繁变化的记忆应尽可能靠后;只有稳定的记忆(如 Letta 的 <code>system/</code> 目录)才适合常驻 system prompt。</p>
+    <p>分工:<strong>context editing 是客户端定向清理特定 tool result;compaction 是服务端在接近上限时摘要整个对话。</strong>长跑 agent 两者都用——compaction 控制体积,memory 保住必须活过摘要的信息。</p>
+  </div>
+
+  <h3>5.8 一条正交的思路:记忆即工作状态</h3>
+  <div class="col">
+    <p>对编码 agent 来说,最有价值的持久状态不是「我们聊过什么」,而是<strong>依赖图、调用关系、影响路径、未完成任务的阻塞关系</strong>。</p>
+    <p>beads 的 README 明确要求 agent:「用 <code>bd remember</code> 做持久项目记忆;<strong>不要创建 MEMORY.md 文件</strong>;不要用 markdown TODO 列表做任务跟踪。」——它认为非结构化的 markdown 记忆本身就是问题。TencentDB 的 CodeGraph 同理:「不只告诉 agent 代码在哪,还告诉它改这里会影响哪些地方」。</p>
+    <p><strong>这与文件式记忆是有张力的两派,值得留意后续怎么收敛。</strong></p>
+  </div>
+
+  <h3>5.9 检索引擎本身也在被专门训练 <span style="font-weight:400;color:var(--brass);font-size:.82rem">v2 新增</span></h3>
+  <div class="col">
+    <p>前面把检索当成了「拼装组件」(向量 + BM25 + 图 + rerank)。这漏掉一个方向:<strong>把检索器做成一个专门训练的模型。</strong></p>
+    <p><strong>Chroma Context-1</strong>(技术报告 2026-03-26,权重与数据生成代码 Apache-2.0 开源):</p>
+  </div>
+  <ul class="verdicts" style="max-width:74ch">
+    <li><span class="vk">▸</span><div><b>20B 参数的检索子 agent</b><p>从 gpt-oss-20B 衍生。它不直接回答问题,而是把排好序的文档交给下游推理模型。B200 上 400–500 tok/s。</p></div></li>
+    <li><span class="vk">▸</span><div><b>「自编辑」= 自己管理上下文窗口</b><p>检索途中可调用 <code>prune_chunks()</code> 主动丢掉噪声,腾出空间继续探索——直接对抗 context rot(Chroma 正是 context rot 研究的提出方)。harness 持续给压力:每轮显示 token 用量,约 24k 处软阈值提示收尾,超硬上限只允许剪枝或终止。</p></div></li>
+    <li><span class="vk">▸</span><div><b>训练方法</b><p>SFT(Kimi K2.5 生成轨迹,按 recall 过滤,<strong>成功和失败的 rollout 都保留</strong>)+ RL(CISPO,GRPO 变体),8000+ 条合成多约束问题,覆盖 web / 金融 / 法律 / 邮件四域、1–4 跳。奖励里 <strong>recall 权重是 precision 的 16 倍</strong>,再用课程学习从 16:1 退火到 4:1。</p></div></li>
+    <li><span class="vk">▸</span><div><b>结果</b><p>BrowseComp-Plus 0.87(单次)/ 0.96(4 次并行);FRAMES 0.87 / 0.96;Seal-0 0.32 / 0.52。声称逼近 Claude Opus 4.6 与 GPT-5.4,而<strong>并行跑 4 次仍比调一次前沿模型便宜</strong>。</p></div></li>
+  </ul>
+  <div class="pull"><p>
+    前面所有系统的检索质量都受限于「通用 embedding + 通用 reranker」。如果检索器可以被专门训练、并且自己会剪上下文,记忆系统的上限就不再由存储结构决定。<strong>这是唯一一条能绕过「向量 vs 图 vs 文件」之争的技术路径。</strong>
+  </p></div>
+</div></section>
+
+<section id="bench"><div class="wrap">
+  <div class="sec-head"><span class="sec-num">06</span><h2>评测:目前基本不可信</h2></div>
+  <h3>LoCoMo 已被实证证伪为有效基准</h3>
+  <p class="col">Zep 的公开质证(厂商博客,但论据可验证):</p>
+  <ul class="verdicts" style="max-width:74ch">
+    <li><span class="vk">1</span><div><b>压力不足</b><p>对话平均 16k–26k tokens,现代模型上下文轻松容纳。<strong>全上下文基线约 73%,而 Mem0 最佳约 68%</strong>——「什么都不用」反而更好。这一条足以否定该基准对记忆能力的区分度。</p></div></li>
+    <li><span class="vk">2</span><div><b>缺失关键能力</b><p>不测知识更新(事实随时间改变),而这恰是真实场景的核心。</p></div></li>
+    <li><span class="vk">3</span><div><b>数据质量问题</b><p>Category 5 缺 ground truth;BLIP 生成的多模态描述有误;部分问题说话人归属错误;存在多个合法答案的歧义题。</p></div></li>
+    <li><span class="vk">4</span><div><b>对手实现有误</b><p>Mem0 论文中的 Zep 实现有三处错误:两个参与者都设成 user 角色、时间戳附加到消息文本而非用 <code>created_at</code> 字段、串行而非并行搜索(人为抬高延迟)。修正后 Zep 得 <strong>75.14%</strong> 而非论文中的 65.99%,p95 延迟 0.632s 而非 0.778s。</p></div></li>
+  </ul>
+  <h3>BEAM 上出现了三家互不包含的 SOTA 声称 <span style="font-weight:400;color:var(--brass);font-size:.82rem">v2 新增</span></h3>
+  <p class="col">BEAM(<em>Beyond a Million Tokens</em>)是为「上下文塞不下」的规模设计的,分 100K / 500K / 1M / 10M 四档,比 LoCoMo 好得多——但围绕它的分数已经开始不可比了:</p>
+  <div class="scroll"><table>
+    <thead><tr><th>声称方</th><th class="num">日期</th><th>声称</th><th>榜单里有谁</th></tr></thead>
+    <tbody>
+      <tr><td><b>Hindsight</b></td><td class="num">2026-04-02</td><td>10M 档 <b>64.1%</b>;100K 73.4% / 500K 71.1% / 1M 73.9%</td><td>Honcho 40.6%、LIGHT 26.6%、RAG 24.9% —— <strong>无 Chroma、无 Cognee</strong></td></tr>
+      <tr><td><b>Cognee</b></td><td class="num">2026-06-26</td><td>100K <b>0.79</b>(超「reported SOTA」0.735 达 6.5%)、10M <b>0.67</b>(超 0.641)</td><td><strong>不点名任何对手</strong>,只对比「reported SOTA」数字</td></tr>
+      <tr><td><b>Chroma Foundation</b></td><td class="num">2026-08</td><td>「SOTA on the BEAM memory benchmark」</td><td><strong>完全不公布数字</strong></td></tr>
+    </tbody>
+  </table></div>
+  <p class="col">三份声称时间错开、方法不统一、互不包含对方。而 Cognee 自己坦承 10M 那次「参数探索比我们希望的多」、是「单次运行,要打个折扣」。</p>
+  <div class="pull"><p><strong>结论不变,而且更强了:榜单排名反映的是谁最近跑了一次评测并发了博客,不是谁的系统更好。</strong></p></div>
+
+  <h3>现在该看什么</h3>
+  <div class="col">
+    <p><strong>LongMemEval</strong>(对话平均 ~115k tokens,显式测试时序推理与知识更新,人工校准)· <strong>BEAM</strong>(100K / 500K / 1M / 10M 多档)· <strong>PersonaMem</strong> · <strong>LifeBench</strong> · <strong>LoCoMo-Plus</strong>(测「超越事实」的认知记忆)。</p>
+    <p>但当前分数仍要打问号。Hindsight 自报 LongMemEvalS 94.6% / LoComo10 92% / BEAM10M 64.1%,论文报 LongMemEval 91.4%(基线 GPT-4o 全上下文 39%)。README 声称结果被 Virginia Tech Sanghani Center 与 The Washington Post 的研究合作者独立复现,<strong>并明确注明「其他系统的分数是厂商自报」</strong>——这个坦白是加分项,但也说明横向对比数据整体不可比。</p>
+  </div>
+  <div class="pull"><p>
+    <strong>不要根据任何公开榜单选型。</strong>用你自己的 20–50 条真实多会话样本跑一遍,重点测三件事:①事实更新后能否用新值 ②矛盾信息如何处理 ③无关记忆是否被错误召回。
+  </p></div>
+</div></section>
+
+<section id="risk"><div class="wrap">
+  <div class="sec-head"><span class="sec-num">07</span><h2>反面证据与风险</h2></div>
+  <h3>记忆投毒:已是正式威胁分类</h3>
+  <div class="col">
+    <p><strong>OWASP Agentic AI Top 10(2026)的 ASI06</strong> 正式收录 Memory &amp; Context Poisoning。与 prompt injection 的本质区别是<strong>时间解耦</strong>:prompt injection 会话结束即失效;记忆投毒写入长期存储后,影响每一个未来会话,直到被发现并清除。攻击者今天写,agent 几个月后才犯错。</p>
+    <p>研究报告的攻击成功率在 <strong>80%、95%、甚至 99.8%</strong> 量级(不同实现与设定,未在本机复现)。现有防护里比较实的一条是 Hindsight 的 <strong>Memory Defense</strong>:每次 retain 按 45 种模式扫描密钥与 PII,命中则脱敏(<code>[REDACTED:github_token]</code>)或直接拦截。</p>
+  </div>
+  <h3>非对抗性风险同样严重</h3>
+  <div class="col">
+    <p><strong>状态混淆</strong>(跨会话状态不一致或损坏)· <strong>弱推理被固化成稳定事实</strong>(某条记忆与更新证据冲突,或把脆弱推断存成看似确定的结论——这正是 Hindsight「refine 而非 overwrite」与 Graphiti「失效而非删除」要解决的)· <strong>无纪律累积</strong>。</p>
+  </div>
+  <h3>成本与复杂度</h3>
+  <div class="col">
+    <p>抽取式记忆的每条写入都是 LLM 调用,高频写入的账单可能超过省下的上下文成本;记忆改写破坏 prompt cache;引入记忆服务 = 引入一个有状态依赖、一套备份策略、一个新攻击面。</p>
+  </div>
+  <div class="note">
+    <p><strong>需要保持怀疑的市场信号。</strong>本次调研中大量出现的「2026 最佳记忆框架 Top N」文章,多数由记忆厂商自己或 SEO 站发布,排名与作者利益高度相关(Cognee 的博客把 Cognee 排第一,Vectorize 的博客推 Hindsight)。已全部降权为线索。</p>
+    <p>部分 2026 年新库在数月内冲到 2 万+ star,fork 数与 contributor 数看起来正常,但<strong>星标增速与生产采用不能画等号</strong>。PyPI / npm 下载量是更硬的指标。</p>
+  </div>
+</div></section>
+
+<section id="pick"><div class="wrap">
+  <div class="sec-head"><span class="sec-num">08</span><h2>选型建议</h2></div>
+  <div class="scroll"><table>
+    <thead><tr><th>场景</th><th>推荐</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr><td><strong>给 Claude Code / Codex 加项目记忆</strong></td><td>先用 CLAUDE.md + Anthropic memory tool 模式;要自动化再上 <b>claude-mem</b> 或 <b>basic-memory</b></td><td>零依赖、可 diff、可 git 管。claude-mem 的三层渐进式检索是当前最成熟的省 token 设计</td></tr>
+      <tr><td>事实会随时间变化(用户状态、企业实体)</td><td><b>Graphiti</b></td><td>双时间 + 边失效是唯一正经建模了「事实变更」的方案</td></tr>
+      <tr><td>要自托管、要图、不想碰付费墙</td><td><b>Cognee</b></td><td>Apache-2.0 不设门槛,90 天 1942 提交</td></tr>
+      <tr><td>快速给聊天产品加个性化</td><td><b>Mem0</b></td><td>生态最厚、文档最全、时间成本最低。接受它技术上不是最前沿</td></tr>
+      <tr><td>要「学习」而不只是「回忆」</td><td><b>Hindsight</b></td><td>observations + mental models + reflect 是架构上最完整的一套</td></tr>
+      <tr><td>长跑有状态 agent</td><td><b>letta-code</b>(不是 <code>letta</code>)</td><td>MemFS + dreaming + git 并发写</td></tr>
+      <tr><td>团队共享记忆、要权限治理</td><td><b>TencentDB Agent Memory</b></td><td>ACL + 四类资产 + 零改造 Proxy 接入</td></tr>
+      <tr><td>多 agent 长程任务编排</td><td><b>beads</b></td><td>记忆 = 依赖图,Dolt cell-level merge</td></tr>
+      <tr><td>团队跨 agent 会话知识沉淀,愿意付费买闭源</td><td><b>Chroma Foundation</b></td><td>唯一同时解决了并发写(Fission)、专用检索器(Context-1)与访问控制的产品。代价:闭源、$30/user/月、benchmark 不公开</td></tr>
+      <tr><td>自建检索层想要更高上限</td><td><b>Context-1</b>(Apache-2.0 权重)</td><td>专门训练的检索子 agent,可自剪上下文;绕开「向量 vs 图 vs 文件」之争</td></tr>
+      <tr><td>已重度使用 LangGraph</td><td>LangGraph checkpointer + BaseStore(<strong>不要</strong>用老 memory 类)</td><td>LangMem 半停滞,谨慎</td></tr>
+    </tbody>
+  </table></div>
+  <div class="pull"><p>
+    <strong>如果只给一条建议:先别装框架。</strong>按 Anthropic 那套做——一个 <code>/memories</code> 目录、Markdown 文件、agent 自己 CRUD、加渐进式检索。跑两周,看你的记忆里到底沉淀了什么。大概率你会发现真正有价值的记忆只有几十条,而且是决策和踩坑,不是对话。到那时你才知道该不该上向量库,以及该存什么。
+  </p></div>
+</div></section>
+
+<section id="unconf"><div class="wrap">
+  <div class="sec-head"><span class="sec-num">09</span><h2>未确认 / 待验证</h2></div>
+  <ul class="unconf">
+    <li><span class="lab">未确认</span><span>Hindsight 声称的 Virginia Tech / Washington Post 独立复现,未见复现方发布的一手材料。</span></li>
+    <li><span class="lab">未确认</span><span>MemOS「35.24% token 节省」、agentmemory「95.2% recall」、context-mode「98% 削减」均为自报,未复现。</span></li>
+    <li><span class="lab">未确认</span><span>Anthropic 的 +29% / +39% 提升为官方博客数据,未见完整实验细节。</span></li>
+    <li><span class="lab">未确认</span><span>记忆投毒 80–99.8% 攻击成功率的具体实验条件未逐一核查。</span></li>
+    <li><span class="lab">未确认</span><span>claude-mem 92.7k★ / TencentDB 25.3k★ 等高星新项目的真实生产采用率(星标 ≠ 采用)。</span></li>
+    <li><span class="lab">未读</span><span>多篇 2026 年 arXiv 综述(Always-On Agents 2606.30306、Anatomy of Agentic Memory 2602.19320、Rethinking Memory Mechanisms 2602.06052)仅读了摘要级信息,未精读。</span></li>
+    <li><span class="lab">未确认</span><span>Chroma Foundation 的 BEAM「SOTA」无任何公开数字,无法核验;Fission 协议的 goodput 提升幅度也未给出量化结果。</span></li>
+    <li><span class="lab">未确认</span><span>Cloudflare Agent Memory 仅有二手报道,未读到官方文档。</span></li>
+    <li><span class="lab">可复现</span><span>Context-1 的 benchmark 为 Chroma 自报,但权重与数据生成代码已 Apache-2.0 开源 —— <strong>是本报告中唯一可被独立复现的性能声称</strong>。</span></li>
+    <li><span class="lab">下一步</span><span>选 2–3 个候选(建议 claude-mem / Graphiti / 纯文件方案),用自己的真实会话数据做一次 A/B,重点测「事实更新」与「错误召回」。</span></li>
+  </ul>
+</div></section>
+
+<section id="method"><div class="wrap">
+  <div class="sec-head"><span class="sec-num">10</span><h2>本次调研的方法论缺陷</h2></div>
+  <div class="col">
+    <p>v1 漏掉了 Chroma Foundation。这不是偶然疏漏,而是方法本身的系统性偏差,值得写下来。</p>
+    <p><strong>缺陷:用 GitHub 仓库扫描作为发现候选的主轴。</strong>按 <code>agent memory</code> 搜仓库、按 star 排序、用提交频率与下载量做淘汰。这套方法对开源项目非常有效——淘汰名单因此站得住脚——但有一个结构性盲区:</p>
+  </div>
+  <div class="pull"><p><strong>闭源产品没有可扫描的源码仓库,因此在这套方法里是不可见的。</strong></p></div>
+  <div class="col">
+    <p>Chroma Foundation 的公开仓库 <code>chroma-core/foundation-releases</code> 只有 0 star,描述写着「CLI + Mac app binaries;<strong>source is closed</strong>」。按 star 排序它永远不会出现——尽管它是这个领域技术深度最高的方案之一,而且<strong>就装在本机 <code>/Applications/Foundation.app</code>(v0.5.22,构建于 2026-08-25)</strong>。</p>
+    <p>同类被漏掉的还有 Cloudflare Agent Memory(私有 beta);Cursor、Windsurf 等编辑器的内置 memories 同理不可扫描。</p>
+    <p><strong>修正后的做法应该是三条腿:</strong>① GitHub 扫描(找开源项目、做淘汰判定)② 厂商产品页与定价页(找闭源商业产品)③ <strong>本机已安装的东西</strong>——最容易被忽略,但对「什么真的在被用」是最直接的证据。</p>
+  </div>
+  <div class="note"><p><strong>这个缺陷不影响淘汰名单</strong>(淘汰的都是开源项目,证据是提交与下载数据),<strong>但影响图谱的完整性</strong>:L1 / L2 层的商业闭源一侧,本报告的覆盖仍然是不完整的。</p></div>
+</div></section>
+
+<section id="data"><div class="wrap">
+  <div class="sec-head"><span class="sec-num">11</span><h2>实测指标表</h2></div>
+  <p class="col">2026-08-30/31 通过 GitHub / PyPI / npm API 直接采集。加粗行为淘汰或观察对象。PyPI 数字含 CI 与镜像流量,仅作数量级参考。</p>
+  <div class="scroll"><table>
+    <thead><tr><th>项目</th><th class="num">★</th><th class="num">近90天提交</th><th class="num">最后提交</th><th class="num">PyPI/月</th><th class="num">npm/月</th><th>License</th></tr></thead>
+    <tbody>
+      <tr><td>claude-mem</td><td class="num">92,680</td><td class="num">—</td><td class="num">2026-08-31</td><td class="num">—</td><td class="num">—</td><td>Apache-2.0</td></tr>
+      <tr><td>mem0</td><td class="num">64,386</td><td class="num">395</td><td class="num">2026-08-28</td><td class="num">3,667,458</td><td class="num">451,591</td><td>Apache-2.0</td></tr>
+      <tr><td>chroma-core/chroma</td><td class="num">29,192</td><td class="num">185</td><td class="num">2026-08-30</td><td class="num">11,643,986</td><td class="num">—</td><td>Apache-2.0</td></tr>
+      <tr><td>Chroma Foundation</td><td class="num">闭源</td><td class="num">—</td><td class="num">app v0.5.22<br>@2026-08-25</td><td class="num">—</td><td class="num">—</td><td>商业 $30/user/月</td></tr>
+      <tr><td>graphiti</td><td class="num">30,439</td><td class="num">125</td><td class="num">2026-08-30</td><td class="num">1,121,689</td><td class="num">—</td><td>Apache-2.0</td></tr>
+      <tr><td>cognee</td><td class="num">30,361</td><td class="num">1,942</td><td class="num">2026-08-30</td><td class="num">—</td><td class="num">—</td><td>Apache-2.0</td></tr>
+      <tr><td>supermemory</td><td class="num">29,146</td><td class="num">232</td><td class="num">2026-08-29</td><td class="num">—</td><td class="num">331,528</td><td>MIT</td></tr>
+      <tr><td>agentmemory</td><td class="num">27,814</td><td class="num">—</td><td class="num">2026-08-24</td><td class="num">—</td><td class="num">—</td><td>Apache-2.0</td></tr>
+      <tr><td>beads</td><td class="num">26,745</td><td class="num">—</td><td class="num">2026-08-31</td><td class="num">—</td><td class="num">—</td><td>MIT</td></tr>
+      <tr><td>TencentDB Agent Memory</td><td class="num">25,304</td><td class="num">—</td><td class="num">2026-08-27</td><td class="num">—</td><td class="num">—</td><td>NOASSERTION</td></tr>
+      <tr class="warn"><td>letta(旧主仓库)</td><td class="num">24,499</td><td class="num">8</td><td class="num">2026-08-23</td><td class="num">203,244</td><td class="num">325,926</td><td>Apache-2.0</td></tr>
+      <tr><td>hindsight</td><td class="num">21,897</td><td class="num">—</td><td class="num">2026-08-31</td><td class="num">—</td><td class="num">—</td><td>MIT</td></tr>
+      <tr><td>context-mode</td><td class="num">20,261</td><td class="num">—</td><td class="num">2026-08-30</td><td class="num">—</td><td class="num">—</td><td>NOASSERTION</td></tr>
+      <tr class="warn"><td>memvid</td><td class="num">16,455</td><td class="num">—</td><td class="num">2026-07-14</td><td class="num">—</td><td class="num">—</td><td>Apache-2.0</td></tr>
+      <tr><td>Memori</td><td class="num">16,288</td><td class="num">19</td><td class="num">2026-08-21</td><td class="num">—</td><td class="num">—</td><td>NOASSERTION</td></tr>
+      <tr><td>memU</td><td class="num">14,363</td><td class="num">—</td><td class="num">2026-08-31</td><td class="num">—</td><td class="num">—</td><td>NOASSERTION</td></tr>
+      <tr><td>EverOS</td><td class="num">12,570</td><td class="num">—</td><td class="num">2026-08-28</td><td class="num">—</td><td class="num">—</td><td>Apache-2.0</td></tr>
+      <tr><td>MemOS(MemTensor)</td><td class="num">11,100</td><td class="num">311</td><td class="num">2026-08-28</td><td class="num">—</td><td class="num">—</td><td>Apache-2.0</td></tr>
+      <tr><td>honcho</td><td class="num">6,952</td><td class="num">134</td><td class="num">2026-08-29</td><td class="num">1,201,031</td><td class="num">229</td><td>AGPL-3.0</td></tr>
+      <tr><td>zep</td><td class="num">4,879</td><td class="num">56</td><td class="num">2026-08-28</td><td class="num">339,871</td><td class="num">477,351</td><td>Apache-2.0</td></tr>
+      <tr><td>basic-memory</td><td class="num">3,809</td><td class="num">478</td><td class="num">2026-08-31</td><td class="num">51,052</td><td class="num">—</td><td>AGPL-3.0</td></tr>
+      <tr><td>letta-code</td><td class="num">3,158</td><td class="num">—</td><td class="num">2026-08-31</td><td class="num">—</td><td class="num">—</td><td>—</td></tr>
+      <tr class="warn"><td>langmem</td><td class="num">1,631</td><td class="num">20</td><td class="num">2026-08-11</td><td class="num">690,250</td><td class="num">—</td><td>MIT</td></tr>
+      <tr class="dead"><td>MemoryOS(BAI-LAB)</td><td class="num">1,567</td><td class="num">2</td><td class="num">2026-07-07</td><td class="num">56</td><td class="num">—</td><td>Apache-2.0</td></tr>
+      <tr class="dead"><td>memobase</td><td class="num">2,871</td><td class="num">0</td><td class="num">2026-01-11</td><td class="num">3,085</td><td class="num">—</td><td>Apache-2.0</td></tr>
+      <tr class="dead"><td>A-mem</td><td class="num">1,160</td><td class="num">0</td><td class="num">2025-12-12</td><td class="num">—</td><td class="num">—</td><td>MIT</td></tr>
+      <tr class="dead"><td>GPTCache</td><td class="num">8,171</td><td class="num">0</td><td class="num">2025-07-11</td><td class="num">302,850</td><td class="num">—</td><td>MIT</td></tr>
+      <tr class="dead"><td>motorhead</td><td class="num">917</td><td class="num">0</td><td class="num">2025-06-10</td><td class="num">—</td><td class="num">—</td><td>Apache-2.0</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section id="src"><div class="wrap">
+  <div class="sec-head"><span class="sec-num">12</span><h2>主要来源</h2></div>
+  <div class="srcs">
+    <div>
+      <h4>官方文档与仓库(一手)</h4>
+      <ul>
+        <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool">Anthropic Memory tool</a></li>
+        <li><a href="https://platform.claude.com/docs/en/build-with-claude/context-editing">Anthropic Context editing</a></li>
+        <li><a href="https://github.com/letta-ai/letta">letta-ai/letta README</a></li>
+        <li><a href="https://www.letta.com/blog/context-repositories/">Letta Context Repositories</a></li>
+        <li><a href="https://help.getzep.com/graphiti/graphiti/overview">Graphiti overview</a></li>
+        <li><a href="https://docs.mem0.ai/core-concepts/memory-types">Mem0 memory types</a></li>
+        <li><a href="https://docs.cognee.ai/core-concepts/architecture">Cognee architecture</a></li>
+        <li><a href="https://github.com/vectorize-io/hindsight">vectorize-io/hindsight</a></li>
+        <li><a href="https://github.com/thedotmack/claude-mem">thedotmack/claude-mem</a></li>
+        <li><a href="https://github.com/gastownhall/beads">gastownhall/beads</a></li>
+        <li><a href="https://github.com/TencentCloud/TencentDB-Agent-Memory">TencentDB Agent Memory</a></li>
+        <li><a href="https://www.trychroma.com/foundation">Chroma Foundation</a></li>
+        <li><a href="https://www.trychroma.com/engineering/transactions">Agent Swarms are a Distributed Systems Problem(Fission)</a></li>
+        <li><a href="https://www.trychroma.com/research/context-1">Chroma Context-1 研究报告</a></li>
+        <li><a href="https://hindsight.vectorize.io/blog/2026/04/02/beam-sota">Hindsight: BEAM SOTA 榜单</a></li>
+        <li><a href="https://www.cognee.ai/blog/deep-dives/benchmarking-cognee-on-beam">Cognee on BEAM</a></li>
+        <li><a href="https://openai.github.io/openai-agents-python/sessions/">OpenAI Agents SDK Sessions</a></li>
+        <li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html">AWS AgentCore Memory</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>质证与批评</h4>
+      <ul>
+        <li><a href="https://blog.getzep.com/lies-damn-lies-statistics-is-mem0-really-sota-in-agent-memory/">Zep: Is Mem0 Really SOTA in Agent Memory?</a></li>
+        <li><a href="https://www.forcepoint.com/blog/x-labs/persistent-memory-poisoning-ai-agents">Forcepoint: Persistent Memory Poisoning</a></li>
+        <li><a href="https://workos.com/blog/ai-agent-memory-poisoning">WorkOS: Memory and context poisoning</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>论文(作者自报,未复现)</h4>
+      <ul>
+        <li><a href="https://arxiv.org/abs/2512.12818">Hindsight — 2512.12818</a></li>
+        <li><a href="https://arxiv.org/pdf/2506.06326">Memory OS of AI Agent — 2506.06326</a></li>
+        <li><a href="https://arxiv.org/html/2602.19320v1">Anatomy of Agentic Memory — 2602.19320</a></li>
+        <li><a href="https://arxiv.org/pdf/2606.30306">Always-On Agents survey — 2606.30306</a></li>
+        <li><a href="https://arxiv.org/html/2602.10715v1">LoCoMo-Plus — 2602.10715</a></li>
+        <li><a href="https://arxiv.org/html/2607.05029v1">Forged Reasoning Attacks — 2607.05029</a></li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <p>指标为 2026-08-30/31 通过 GitHub / PyPI / npm API 实测,非二手引用。论文与厂商 benchmark 结果均为作者/厂商自报,未在本机复现。</p>
+  <p>「2026 最佳记忆框架 Top N」类 SEO 文章与厂商博客已降权,仅作线索。领域变化极快,注意时效。</p>
+</div></footer>
