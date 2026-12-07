@@ -1,0 +1,471 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="Voice agent 产品与技术版图（截至 2026-09-27）"><link rel="canonical" href="https://kevinwangsheng.github.io/my-blog/reports/voice-agent/voice-agent-research-landscape/"><link rel="icon" type="image/svg+xml" href="/my-blog/favicon.svg"><link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/my-blog/rss.xml"><meta property="og:title" content="Voice agent 产品与技术版图（截至 2026-09-27） — piggy"><meta property="og:description" content="Voice agent 产品与技术版图（截至 2026-09-27）"><meta property="og:type" content="article"><meta property="og:url" content="https://kevinwangsheng.github.io/my-blog/reports/voice-agent/voice-agent-research-landscape/"><meta property="og:site_name" content="piggy"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><title>Voice agent 产品与技术版图（截至 2026-09-27） — piggy</title><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/my-blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.D1flA_eR.js"></script><!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions --><script>
+      (function () {
+        function applySavedTheme(doc) {
+          try {
+            const target = doc || document;
+            const saved = localStorage.getItem('toybox-theme');
+            if (saved === 'dark') {
+              target.documentElement.classList.add('dark');
+            } else {
+              target.documentElement.classList.remove('dark');
+            }
+          } catch (e) {}
+        }
+
+        applySavedTheme(document);
+
+        if (!window.__toyboxThemeSyncBound) {
+          window.__toyboxThemeSyncBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              applySavedTheme(ev.newDocument);
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applySavedTheme(document);
+          });
+        }
+      })();
+    </script><link rel="stylesheet" href="/my-blog/_astro/BaseLayout.nqNoHpE-.css"></head><body class="min-h-screen flex flex-col selection:bg-[#FF4826]/20 selection:text-[#FF4826] reading-mode"><header class="sticky top-0 z-40 w-full backdrop-blur-md transition-colors duration-300 bg-[var(--bg-canvas)]/88 border-b border-[var(--border-subtle)]"><div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4"><!-- Brand Mark --><a href="/my-blog/" class="group inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none" aria-label="回到首页"><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--accent-red)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] flex items-center justify-center text-white font-display font-extrabold text-xs sm:text-sm transition-transform duration-150 group-hover:-rotate-6 group-hover:scale-105">GG</span><div class="flex flex-col leading-none"><span class="font-display font-bold text-sm sm:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">piggy</span><span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider hidden sm:block">AGENT INFRA · WORKBENCH</span></div></a><!-- Minimal Primary Navigation --><nav aria-label="主导航" class="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 rounded-2xl bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] min-w-0"><a href="/my-blog/" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Home</a><a href="/my-blog/notes" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Notes</a><a href="/my-blog/reports" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 bg-[var(--text-primary)] text-[var(--bg-surface)]" aria-current="page">Reports</a><a href="/my-blog/playground" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Playground</a></nav><!-- Compact Theme Toggle (Pure vanilla JS — CSS Grid overlap locks exact width across themes) --><button id="nav-theme-toggle" type="button" class="toy-btn shrink-0 px-2 sm:px-2.5 justify-center py-1.5 text-xs font-mono" aria-label="切换明暗主题" title="切换明暗工作台"><span class="inline-grid items-center justify-items-center"><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap dark:invisible"><svg class="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><span class="hidden md:inline">DAY</span></span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap invisible dark:visible"><svg class="w-3.5 h-3.5 shrink-0 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span class="hidden md:inline text-[#00E5FF]">GEEK</span></span></span></button></div></header><script>
+  (function () {
+    function bindNavThemeToggle() {
+      const btn = document.getElementById('nav-theme-toggle');
+      if (!btn || btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try {
+          localStorage.setItem('toybox-theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('toybox:theme-change', { detail: { isDark: nextDark } }));
+      });
+    }
+
+    bindNavThemeToggle();
+    if (!window.__toyboxNavThemeBound) {
+      window.__toyboxNavThemeBound = true;
+      document.addEventListener('astro:page-load', bindNavThemeToggle);
+    }
+  })();
+</script><main class="flex-1 w-full"><article class="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"><div class="mb-8 flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--text-muted)]"><a href="/my-blog/reports" class="inline-flex items-center gap-1.5 font-medium hover:text-[var(--text-primary)] transition-colors"><span>←</span><span>返回研究报告</span></a><span>·</span><span>voice-agent/voice-agent-research-landscape.md</span></div><div class="prose-article min-w-0"><h1 id="voice-agent-产品与技术版图截至-2026-09-27">Voice agent 产品与技术版图（截至 2026-09-27）</h1>
+<blockquote>
+<p>子报告：产品/平台/开源项目与组件级技术路线。本文只把可从官方文档、官方 GitHub、论文或厂商公告复核的项目列入主表；X、Reddit、YouTube 仅作为采用信号或问题线索，不作为产品能力的唯一证据。</p>
+<p><strong>证据等级</strong>：A = 官方 API/文档/源码/论文；B = 官方博客/发布视频或官方仓库 issue；C = 社区讨论（用于发现问题，不单独支撑关键能力）。日期是页面给出的发布日期/版本；没有发布日期的实时文档记“页面于 2026-09-27 复核”。“过时风险”表示 API/模型会被替换、预览状态或项目维护不确定性，不是对产品价值的判断。</p>
+</blockquote>
+<h2 id="1-先统一voice-agent边界">1. 先统一“voice agent”边界</h2>
+<p>Voice agent 是一个持续的、低延迟的语音交互会话：输入不是一次上传的音频文件，而是用户不断产生的流式语音；系统要在说话、停顿、插话、工具调用、转人工和会话结束之间保持状态。生产系统至少包含：</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>麦克风/电话 RTP</span></span>
+<span class="line"><span>  -> 音频前端（采样率、编解码、AEC/降噪、VAD）</span></span>
+<span class="line"><span>  -> 端点/轮次模型（谁在说、何时结束、是否允许 barge-in）</span></span>
+<span class="line"><span>  -> 语音理解（ASR 或原生音频编码器）</span></span>
+<span class="line"><span>  -> agent runtime（会话状态、LLM、工具/RAG/记忆、策略/转人工）</span></span>
+<span class="line"><span>  -> 语音生成（TTS 或原生音频解码器）</span></span>
+<span class="line"><span>  -> WebRTC/WebSocket/SIP/电话网播放</span></span></code></pre>
+<p>“语音聊天”只有问答；“voice agent”还要在通话中调用业务工具、保持上下文、控制电话、记录可审计轨迹并处理失败恢复。模型是否直接生成音频与 agent 是否能完成任务是两个正交维度：原生 speech-to-speech 模型并不自动拥有工具、权限、业务状态或电话网能力。</p>
+<h2 id="2-当前实际存在的四条技术路线">2. 当前实际存在的四条技术路线</h2>
+<h3 id="21-串联-stt--llmagent--tts生产默认">2.1 串联 STT → LLM/agent → TTS（生产默认）</h3>
+<p>客户端持续上传 PCM/Opus 或电话 μ-law；流式 ASR 输出 partial/final transcript；端点检测确认一轮后，LLM 以流式文本和工具调用响应；TTS 按句子/短 token 流式合成，播放器可在完整回答前开始播放。VAD、endpointing、interruption 和音频队列通常由 runtime 负责。</p>
+<ul>
+<li><strong>优点</strong>：每层可替换、文字 transcript 可审计、工具调用和 JSON/schema 输出成熟、容易做领域词和合规隔离。</li>
+<li><strong>代价</strong>：多次网络/队列 hop，误差会级联；ASR 先把语气和副语言信息压成文字；端点过早/过晚会让体验变成“抢话”或长等待。</li>
+<li><strong>可核验基线</strong>：LiveKit 把这种模式列为生产默认，强调“每层可换、全文本链路可观察”；Vapi 明确把 transcriber、model、voice 作为可替换三模块，并建议在每层 50–100ms 级流式传输；2026 年企业教程实测 cascaded streaming 的 P50 首音约 947ms（最好 729ms），说明“实时”主要靠流水线而不只靠某个模型。<a href="https://docs.livekit.io/agents/models/pipelines/">LiveKit pipeline types</a>（页面 2026-09-27 复核，A）；<a href="https://docs.vapi.ai/quickstart">Vapi Core Models</a>（页面 2026-09-27 复核，A）；<a href="https://arxiv.org/abs/2603.05413">arXiv:2603.05413</a>（2026，A）。</li>
+</ul>
+<h3 id="22-原生-speech-to-speech--realtime-model">2.2 原生 speech-to-speech / realtime model</h3>
+<p>模型从连续音频（有时也有图像/文本）直接生成音频，内部完成声学编码、语义推理和声学解码；会话一般通过持久 WebSocket/WebRTC/SIP 连接。模型可在音频中保留停顿、音调、笑声等副语言信号，天然支持更平滑的全双工和 barge-in。</p>
+<ul>
+<li><strong>优点</strong>：少一层显式转码，首音延迟和情感/韵律通常更好；模型可同时看屏幕/图像和听声音。</li>
+<li><strong>代价</strong>：推理与供应商绑定，文字中间态、审计、精确脚本、确定性工具调用和 provider 切换较难；长会话 token/连接寿命、实时模型的工具调用语义需要额外设计。</li>
+<li><strong>可核验例子</strong>：OpenAI <code>gpt-realtime</code>（GA 2025-08-28）支持音频/文本输入输出、WebRTC/WebSocket/SIP；GA 增加异步 function calling、MCP、音频 token→文本、图像输入和 trace。<a href="https://platform.openai.com/docs/api-reference/realtime">OpenAI Realtime API reference</a>（A）；<a href="https://developers.openai.com/blog/realtime-api">OpenAI Developer notes, 2025-08-28 GA</a>（B）；<a href="https://developers.openai.com/api/docs/models/gpt-realtime">GPT-Realtime model page</a>（模型快照 <code>gpt-realtime-2025-08-28</code>，页面 2026-09-27 复核，A）。</li>
+<li>Google Gemini Live API 的原生音频模式在 Vertex AI 于 2025-12-12 GA（当时为 Gemini 2.5 Flash Native Audio），截至复核文档已列 <code>gemini-3.8-live</code>、Extended Thinking 和 <code>gemini-3.1 Flash Live Preview</code>；具备 affective dialog、proactive audio、工具调用和会话恢复，但 AI Studio 文档仍标注 Live API 为 preview，模型别名会变化。<a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-use-gemini-live-api-native-audio-in-vertex-ai">Vertex GA announcement, 2025-12-12</a>（B）；<a href="https://ai.google.dev/gemini-api/docs/live-api/capabilities">Gemini Live capabilities</a>（页面 2026-09-27 复核，A）；<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session">Gemini Enterprise Live session limits</a>（A）。</li>
+<li>Amazon Nova 2 Sonic（Bedrock，文档示例模型 <code>amazon.nova-2-sonic-v1:0</code>）使用 <code>InvokeModelWithBidirectionalStream</code>，16kHz mono 输入/24kHz 输出；官方示例有 8 分钟连接限制和续接模式。<a href="https://docs.aws.amazon.com/nova/latest/nova2-userguide/sonic-getting-started.html">Nova 2 Sonic getting started</a>（页面 2026-09-27 复核，A）；<a href="https://docs.aws.amazon.com/nova/latest/userguide/speech-bidirection.html">Nova bidirectional API</a>（A）。</li>
+<li>Azure Voice Live API（API version <code>2026-04-10</code>）在 Foundry 资源上提供与 Azure OpenAI Realtime 类似的 WebSocket 事件，推荐客户端使用 WebRTC；可选 <code>gpt-realtime</code> 等模型。Azure Speech 资源不支持 Foundry Agent Service 集成和 BYOM，属于有边界的托管路线。<a href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/voice-live-how-to">Microsoft Voice Live how-to</a>（API 2026-04-10，页面 2026-09-27 复核，A）。</li>
+</ul>
+<h3 id="23-half-cascade原生理解--独立-tts">2.3 Half-cascade（原生理解 + 独立 TTS）</h3>
+<p>实时模型负责听、理解、轮次和工具决策，输出文本或 speech intent；专用 TTS 负责最终音频。这样保留 prosody-aware comprehension，又能锁定品牌音色、可控发音和脚本。LiveKit 把它作为独立路线，指出供应商并非都支持 text-only 输出。<a href="https://docs.livekit.io/agents/models/pipelines/">LiveKit half-cascade</a>（A）。</p>
+<h3 id="24-telephony-relay电话平台托管-stttts应用只处理文本事件">2.4 Telephony relay（电话平台托管 STT/TTS，应用只处理文本事件）</h3>
+<p>Twilio ConversationRelay、某些 CPaaS 产品让电话 RTP、ASR、TTS、打断和 DTMF 在平台内完成，应用通过 WebSocket 收到结构化 transcript，流式返回 text/play token。它不是原生 S2S：业务 LLM 仍是应用侧，平台负责语音边界与电话协议。</p>
+<ul>
+<li>Twilio <code>&#x3C;ConversationRelay></code> 通过 TwiML <code>&#x3C;Connect></code> 建立 WebSocket；Twilio 处理 STT/TTS，应用处理对话逻辑；当前文档列 Deepgram Nova2、Google Speech/Google TTS、Amazon Polly 等可选供应商，并支持 DTMF、PCI/HIPAA 配置约束。<a href="https://www.twilio.com/docs/voice/conversationrelay">ConversationRelay</a>；<a href="https://www.twilio.com/docs/voice/conversationrelay/websocket-messages">WebSocket message protocol</a>；<a href="https://www.twilio.com/docs/voice/twiml/connect/conversationrelay">TwiML reference</a>（页面 2026-09-27 复核，A）。</li>
+<li>这种路线适合已有电话号、录音、呼叫路由、合规与客服系统的企业；代价是音频层和底层模型被平台抽象，若要完全自定义 barge-in 或原生多模态模型，需要转到 media streams/WebRTC 或自建 runtime。</li>
+</ul>
+<h2 id="3-组件级工程清单产品比较时不能只看是否支持语音">3. 组件级工程清单（产品比较时不能只看“是否支持语音”）</h2>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>关键组件</th>
+<th>目前成熟做法</th>
+<th>主要差异/风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>传输</td>
+<td>WebRTC、WebSocket、SIP/RTP、电话 CPaaS</td>
+<td>WebRTC 低延迟双向媒体；WebSocket 传音频和事件；SIP 接 PBX/运营商</td>
+<td>WebRTC 需 TURN/NAT、浏览器权限；SIP 需 codec/DTMF/录音/转接；长 WebSocket 要续接</td>
+</tr>
+<tr>
+<td>音频前端</td>
+<td>PCM/Opus/μ-law、重采样、AEC、降噪、回声/扬声器泄漏</td>
+<td>浏览器 AudioWorklet；电话 G.711；服务端 audio queue</td>
+<td>采样率/声道不匹配会造成音调、断裂；回声和双讲误触发 VAD</td>
+</tr>
+<tr>
+<td>VAD/端点</td>
+<td>server/client VAD、endpointing、turn detector</td>
+<td>静音阈值 + learned turn detector；proactive audio</td>
+<td>过早 endpoint 破坏完整实体；过晚 endpoint 增加首音延迟</td>
+</tr>
+<tr>
+<td>打断</td>
+<td>barge-in、cancel、truncate、播放队列清理</td>
+<td>Realtime 事件 <code>response.cancel</code>/truncate；串联 TTS 逐 chunk 可丢弃</td>
+<td>必须同时停止合成、播放和未完成工具结果，否则“幽灵语音”继续播</td>
+</tr>
+<tr>
+<td>ASR</td>
+<td>streaming ASR、partial/final、语言/口音/领域词、diarization</td>
+<td>Deepgram Nova/Flux、AssemblyAI Universal、Speechmatics、Whisper/faster-whisper</td>
+<td>partial transcript 不能直接当确定输入；数字、姓名、代码、医疗词要 keyterm/后校正</td>
+</tr>
+<tr>
+<td>语义/LLM</td>
+<td>流式 token、function calling、结构化输出、MCP、并发/异步工具</td>
+<td>OpenAI/Anthropic/Google 等文本 LLM，或原生 realtime</td>
+<td>语音模型通常受 context、工具并发、审计和 deterministic output 限制；异步工具需占位语句和权限策略</td>
+</tr>
+<tr>
+<td>Agent runtime</td>
+<td>状态机/工作流、handoff、任务/子 agent、重试、超时、取消</td>
+<td>LiveKit AgentSession、Pipecat frame pipeline、Vapi Assistants/Squads、ElevenAgents Workflows</td>
+<td>需要把“说话回合”与“业务事务”分离；工具幂等和重复调用是生产风险</td>
+</tr>
+<tr>
+<td>知识/记忆</td>
+<td>RAG、结构化业务 API、短期 transcript、跨会话 profile</td>
+<td>向量检索 + metadata；CRM/日历/订单工具；摘要压缩</td>
+<td>RAG 召回延迟；音频未必适合全量嵌入；隐私、保留期、租户隔离</td>
+</tr>
+<tr>
+<td>TTS</td>
+<td>streaming TTS、voice clone、SSML/发音、情感/语言切换</td>
+<td>ElevenLabs、Cartesia Sonic、Deepgram Aura、Azure TTS、开源 Orpheus/CosyVoice</td>
+<td>需要首 byte 快、chunk 可取消、音色授权和水印/滥用控制</td>
+</tr>
+<tr>
+<td>电话控制</td>
+<td>号码、呼入/呼出、SIP trunk、转人工、IVR/DTMF、录音</td>
+<td>Twilio、Retell/Vapi、LiveKit SIP、ElevenLabs SIP</td>
+<td>合规、主叫号码信誉、录音同意、地域数据和拨号法规不能由模型决定</td>
+</tr>
+<tr>
+<td>可观察/评测</td>
+<td>event trace、per-stage latency、成本、转人工、成功率、录音/文本审计</td>
+<td>Realtime trace、ElevenAgents eval/analytics、AssemblyAI session_id、Pipecat/LiveKit logs</td>
+<td>只测 TTFT 不够；应测首音、完整回应、打断恢复、工具成功、业务 outcome、ASR 词错率</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-闭源商业托管版图">4. 闭源/商业托管版图</h2>
+<p>“闭源”表示核心服务/模型不能在本地完整部署；很多平台允许自带 LLM 或开放 SDK，但它们的会话编排、turn model、语音权重或电话基础设施仍是托管的。</p>
+<table>
+<thead>
+<tr>
+<th>产品/厂商</th>
+<th>状态（截至复核）</th>
+<th>技术路线与组件</th>
+<th>适合场景</th>
+<th>证据/版本</th>
+<th>过时风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OpenAI Realtime API / <code>gpt-realtime</code></strong></td>
+<td>闭源模型、托管 API</td>
+<td>原生音频/文本 I/O；WebRTC/WebSocket/SIP；工具调用、MCP、异步 function calling、图像输入、session trace；可用 GA snapshot <code>gpt-realtime-2025-08-28</code></td>
+<td>通用语音助手、多模态客服、电话 agent</td>
+<td><a href="https://platform.openai.com/docs/api-reference/realtime">API reference</a>；<a href="https://developers.openai.com/blog/realtime-api">GA notes</a>，2025-08-28，A/B</td>
+<td>snapshot 会弃用；模型能力强但中间 transcript/精确脚本和成本需单独评估</td>
+</tr>
+<tr>
+<td><strong>Google Gemini Live API / Vertex AI</strong></td>
+<td>闭源、Google AI Studio/Vertex 托管</td>
+<td>原生 native-audio，多模态音频+图像+文本；WebSocket；工具/搜索/代码执行；affective dialog、proactive audio、thinking；Vertex GA 2025-12-12，当期为 Gemini 2.5 Flash Native Audio；AI Studio 文档当前仍 preview</td>
+<td>视觉+语音助手、支持、教育、现场协作</td>
+<td><a href="https://ai.google.dev/gemini-api/docs/live-api/capabilities">Live capabilities</a>；<a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-use-gemini-live-api-native-audio-in-vertex-ai">Vertex GA</a>，A/B</td>
+<td>文档中的 <code>gemini-3.8-live</code> 等别名和会话限制会变；连接约 10 分钟/音频上下文限制需做 resume</td>
+</tr>
+<tr>
+<td><strong>Microsoft Azure Voice Live / Azure OpenAI Realtime</strong></td>
+<td>闭源、Azure Foundry 托管</td>
+<td>Voice Live WebSocket 复用 Realtime 事件；WebRTC；Azure Speech TTS、<code>gpt-realtime</code> 等；Foundry Agent Service 集成；API <code>2026-04-10</code></td>
+<td>企业合规、Microsoft/Azure 现有身份和数据边界</td>
+<td><a href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/voice-live-how-to">Voice Live how-to</a>，A，2026-04-10</td>
+<td>Azure Speech 资源不支持 BYOM/Foundry Agent Service；区域与模型可用性需验证</td>
+</tr>
+<tr>
+<td><strong>Amazon Nova 2 Sonic / Bedrock</strong></td>
+<td>闭源、AWS 托管</td>
+<td>Bedrock <code>InvokeModelWithBidirectionalStream</code>；16kHz 输入/24kHz 输出；原生 speech-to-speech，SigV4；工具/RAG 要由 Bedrock 应用层组合</td>
+<td>AWS 内部客服、联络中心、受 IAM/VPC 约束的 agent</td>
+<td><a href="https://docs.aws.amazon.com/nova/latest/nova2-userguide/sonic-getting-started.html">Getting started</a>，模型 <code>amazon.nova-2-sonic-v1:0</code>，A</td>
+<td>官方样例连接限制 8 分钟；Nova 1 与 Nova 2 文档并存，必须锁模型 ID</td>
+</tr>
+<tr>
+<td><strong>Deepgram Voice Agent API</strong></td>
+<td>闭源托管，但可 BYO LLM/TTS</td>
+<td>单 WebSocket；默认/托管 STT（Nova/Flux）、LLM orchestration、TTS（Aura/Flux），endpointing、barge-in、function calling、多 agent handoff；可带第三方 TTS/LLM</td>
+<td>电话和 Web 低延迟、需保留模型选择/地区端点的企业</td>
+<td><a href="https://developers.deepgram.com/docs/voice-agent">Getting started</a>；<a href="https://developers.deepgram.com/docs/configure-voice-agent">Configure</a>；<a href="https://deepgram.com/voice-agent-api-generally-available">GA architecture</a>，GA 2025-06-16，A/B</td>
+<td>宣传中的 $4.50/hr 和 VAQI 属厂商口径；会话自动 2h 关闭，需 replay context</td>
+</tr>
+<tr>
+<td><strong>AssemblyAI Voice Agent API</strong></td>
+<td>闭源托管</td>
+<td>单 WebSocket speech-in/speech-out；内部为 Voice Focus 降噪、Universal-3/3.5 Pro ASR+understanding、turn detection、interruption、agent reasoning、TTS；工具调用、临时 token、session resume</td>
+<td>快速浏览器/电话 agent、已有 AssemblyAI STT 团队</td>
+<td><a href="https://www.assemblyai.com/docs/voice-agents/voice-agent-api">Voice Agent API</a>；<a href="https://www.assemblyai.com/docs/voice-agents/voice-agent-api/overview">API overview</a>；2025–2026 文档，A</td>
+<td>供应商全托管，想换特定 LLM/TTS 时要回到 streaming STT + 自建 runtime；定价/模型名在变</td>
+</tr>
+<tr>
+<td><strong>ElevenLabs ElevenAgents（原 Conversational AI）</strong></td>
+<td>闭源托管；SDK/CLI/MCP 可编程</td>
+<td>4 核心：fine-tuned ASR、可选 LLM/BYO LLM、低延迟 TTS（5k+ voices/70+ languages）、proprietary turn-taking；RAG KB、tools、Workflows、telephony/SIP/Twilio、evals/analytics、agent versioning</td>
+<td>语音质量/品牌声音优先的客服、内容、网站/移动/电话</td>
+<td><a href="https://elevenlabs.io/docs/eleven-agents/overview">Overview/architecture</a>；<a href="https://elevenlabs.io/docs/eleven-agents/quickstart">Quickstart</a>；官方发布视频 2024-12-03，A/B</td>
+<td>核心编排和 turn model 不可自托管；voice clone 授权和跨语言质量需要单独验证</td>
+</tr>
+<tr>
+<td><strong>Vapi</strong></td>
+<td>闭源托管编排层，模型可选</td>
+<td><code>transcriber → model → voice</code> 三模块可换（OpenAI、Anthropic、Google、Deepgram、ElevenLabs、PlayHT 等）；流式音频、电话/Web、工具、Assistants 与多 agent Squads、结构化输出；平台优化扩缩容/延迟</td>
+<td>需要快速接电话、换供应商、团队不想维护媒体层</td>
+<td><a href="https://docs.vapi.ai/quickstart/introduction">Introduction</a>；<a href="https://docs.vapi.ai/quickstart">Core Models</a>，页面当前声明 sub-600ms，A</td>
+<td>“&#x3C;500–700ms”是目标而非保证；多供应商组合的故障、数据流和计费要实际压测</td>
+</tr>
+<tr>
+<td><strong>Retell AI</strong></td>
+<td>闭源托管电话/网页 voice runtime</td>
+<td>Retell 处理电话、STT/TTS、打断、分析；Custom LLM 通过 WebSocket 接收 transcript/interrupt/call metadata，流式回文本；支持 IVR/DTMF、SIP、CRM/知识库、WebRTC widget</td>
+<td>呼叫中心、预约/销售、需要电话号与业务 CRM 快速落地</td>
+<td><a href="https://www.retellai.com/integrations/custom-llm">Custom LLM</a>；<a href="https://docs.retellai.com/knowledge/audio-basics">IVR navigation</a>；<a href="https://docs.retellai.com/deploy/chat-widget">Widget</a>，页面 2026-09-27 复核，A</td>
+<td>历史 API/Audio WebSocket 有弃用记录；以 changelog 和当前 docs 为准；电话侧 SIP BYE/codec 等社区反馈是 C 级线索</td>
+</tr>
+<tr>
+<td><strong>Hume EVI 3 / EVI 4-mini</strong></td>
+<td>闭源托管、情绪/表达建模特色</td>
+<td>WebSocket <code>wss://api.hume.ai/v0/evi/chat</code>；分析音调、节奏、音色等 vocal expression，由 speech-language model 决定文字和声音；Voice library/clone、tools、config、chat history；文档列 EVI 3 English、EVI 4-mini 多语言、30 分钟会话上限</td>
+<td>心理/教练、陪伴、客户安抚、AR/游戏/机器人</td>
+<td><a href="https://dev.hume.ai/docs/speech-to-speech-evi/overview">EVI overview</a>；<a href="https://dev.hume.ai/reference/speech-to-speech-evi/chat">WebSocket API</a>，A</td>
+<td>情绪识别不等于可靠心理判断；会话上限/语言和模型版本变化；医疗用途需额外验证</td>
+</tr>
+<tr>
+<td><strong>Twilio ConversationRelay</strong></td>
+<td>闭源 CPaaS/电话层，不是完整 LLM</td>
+<td>TwiML <code>&#x3C;ConversationRelay></code> + WebSocket；Twilio 做语音识别、TTS、轮次与电话媒体，应用回传 text/play token；可选 Deepgram/Google/Amazon 等语音供应商、DTMF、转接、合规</td>
+<td>已有 Twilio 号码、呼叫中心、PCI/HIPAA 需要电话基础设施</td>
+<td><a href="https://www.twilio.com/docs/voice/conversationrelay">ConversationRelay</a>；<a href="https://www.twilio.com/docs/voice/conversationrelay/websocket-messages">Message protocol</a>，GA 相关公告 2025-05-14，A/B</td>
+<td>仅语音 relay；要自定义原生 S2S、音频特征或本地模型需换架构；provider 默认值曾变化</td>
+</tr>
+<tr>
+<td><strong>Cartesia Sonic/Ink</strong></td>
+<td>闭源模型 API（语音组件，不是完整 agent runtime）</td>
+<td>Sonic 3.5 流式 TTS/voice clone，官方称首 byte 约 90ms；Ink 2 流式 STT + native turn detection；通常与 LiveKit/Pipecat/Vapi/自建 LLM 组合</td>
+<td>对首音/表现力要求高的 TTS/STT 层、实时 avatar</td>
+<td><a href="https://docs.cartesia.ai/get-started/overview">Cartesia docs</a>；页面当前列 Sonic 3.5/Ink 2，A</td>
+<td>供应商首 byte 是基准条件下指标；不能当完整 agent 能力；模型版本（Sonic 2/3.5）更替快</td>
+</tr>
+<tr>
+<td><strong>Speechmatics Flow</strong></td>
+<td>闭源托管/可部署 speech API</td>
+<td>Flow 提供面向 voice agent 的 turn-based STT，另有 TTS、SDK 和云/自托管/GPU/Kubernetes 部署；常与自建 LLM/runtime 组合</td>
+<td>多语言/口音、企业私有部署</td>
+<td><a href="https://docs.speechmatics.com/">Speechmatics docs</a>；<a href="https://docs.speechmatics.com/sdk/flow-python-sdk">Flow Python SDK</a>，A</td>
+<td>主要是 speech layer，不应与完整 agent 平台混淆；Flow API/SDK 页面更新时间不一致</td>
+</tr>
+</tbody>
+</table>
+<h3 id="41-不应混淆的商业产品类别">4.1 不应混淆的商业产品类别</h3>
+<ul>
+<li><strong>模型 API</strong>：OpenAI Realtime、Gemini Live、Nova Sonic 直接给原生音频会话；需要自行做业务 agent、权限、RAG、观测。</li>
+<li><strong>语音基础设施/编排</strong>：LiveKit Cloud、Pipecat Cloud、Vapi、Retell、ElevenAgents、Deepgram/AssemblyAI Voice Agent 负责部分或全部 runtime。</li>
+<li><strong>电话/CPaaS relay</strong>：Twilio ConversationRelay 解决号码、SIP、录音、媒体与 TTS/ASR relay，业务逻辑仍在应用侧。</li>
+<li><strong>语音组件供应商</strong>：Cartesia、ElevenLabs TTS、Deepgram/AssemblyAI/Speechmatics STT；仅有 STT/TTS 并不等于能处理工具、交易一致性或人工转接。</li>
+</ul>
+<h2 id="5-开源与开放权重版图">5. 开源与开放权重版图</h2>
+<p>开放要拆成三层看：<strong>框架代码</strong>、<strong>模型权重</strong>、<strong>托管服务</strong>。仓库 Apache/MIT 不代表每个权重、训练数据或商用条款都开放；反过来，开放权重模型也需要自建 GPU、媒体服务器、VAD、工具和评测。</p>
+<h3 id="51-开源-agent-runtime--媒体层">5.1 开源 agent runtime / 媒体层</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>开放状态与组件</th>
+<th>证据/版本</th>
+<th>主要限制与过时风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LiveKit Agents + LiveKit Server</strong></td>
+<td>Agents/Server Apache-2.0；Go WebRTC SFU + Python/Node SDK；AgentSession 支持 STT-LLM-TTS、realtime、half-cascade；turn detector、interrupt、tool、handoff、telephony/SIP、MCP、测试；可 self-host 或 LiveKit Cloud</td>
+<td><a href="https://github.com/livekit/agents">LiveKit Agents GitHub</a>（仓库当前 README，Apache-2.0，A）；<a href="https://github.com/livekit/livekit">Server GitHub</a>（Go/Pion SFU，A）；<a href="https://docs.livekit.io/agents/">Docs</a></td>
+<td>自托管只解决 transport/runtime，仍需模型/电话/监控；插件随供应商 API 变化；“Cloud inference/observability”是商业增值</td>
+</tr>
+<tr>
+<td><strong>Pipecat</strong></td>
+<td>Daily 维护的 BSD-2-Clause Python 框架；frame-based pipeline，transport WebRTC/WebSocket/电话，STT/LLM/TTS/vision/audio processors 可插拔；Pipecat Flows、multi-agent handoff/fan-out、客户端 SDK、Cloud/Enterprise</td>
+<td><a href="https://github.com/pipecat-ai/pipecat">GitHub</a>（当前 README，BSD-2-Clause，A）；<a href="https://github.com/pipecat-ai/docs/blob/main/llms.txt">Docs index</a>（2026-09-26 更新，A）</td>
+<td>供应商适配器和 pipeline 组装需要工程能力；Pipecat Cloud 是托管层，非开源核心的一部分</td>
+</tr>
+<tr>
+<td><strong>Vocode Core</strong></td>
+<td>开源模块库；实时 streaming；电话呼入/呼出、Zoom；集成 transcription、LLM、TTS；适合 Python 快速原型</td>
+<td><a href="https://github.com/vocodedev/vocode-core">GitHub</a>（当前 README，A）</td>
+<td>README 明确在寻找社区维护者，维护活跃度和 API 稳定性低于 LiveKit/Pipecat；生产采用前应检查最近 commit/release</td>
+</tr>
+<tr>
+<td><strong>Hugging Face <code>speech-to-speech</code></strong></td>
+<td>端到端可本地运行的模块化参考服务器：VAD→STT→LLM→TTS；OpenAI Realtime event set over WebSocket/WebRTC；LLM OpenAI-compatible，可接 vLLM/llama.cpp；记录每段 STT/LLM/首个 TTS/总延迟</td>
+<td><a href="https://github.com/huggingface/speech-to-speech">GitHub</a>（当前 README，A）</td>
+<td>参考实现/测试子集，不声称完全兼容 OpenAI；需自行运维模型、GPU、部署、电话与合规</td>
+</tr>
+</tbody>
+</table>
+<h3 id="52-开放权重或源码级-speech-to-speech--audio-llm">5.2 开放权重或源码级 speech-to-speech / audio LLM</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>组件与路线</th>
+<th>版本/日期、证据</th>
+<th>真实可用性与风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Kyutai Moshi</strong></td>
+<td>全双工 speech-text foundation model；Mimi neural codec + Moshi 语音/文本 token，Python/Rust/MLX；论文目标理论延迟 160ms、实测约 200ms；MIT Python/Apache Rust（仓库说明）</td>
+<td><a href="https://arxiv.org/abs/2410.00037">Paper</a>（2024-09，A）；<a href="https://github.com/kyutai-labs/moshi">GitHub</a>（A）</td>
+<td>研究级本地 S2S，工具/电话/企业权限仍需外围 agent runtime；硬件、语言和维护版本需先实测</td>
+</tr>
+<tr>
+<td><strong>Ultravox</strong></td>
+<td>Fixie 的 audio projector 把音频直接投影到任意 open-weight LLM；当前 README 仍是“输入音频、输出 streaming text”，未来才计划 speech tokens + vocoder；默认 Llama 3.3 70B、另有 8B；另有托管 Ultravox Realtime</td>
+<td><a href="https://github.com/fixie-ai/ultravox">GitHub</a>（README 列 0.7 于 2025-12，A）；<a href="https://docs.ultravox.ai/">Ultravox Realtime</a></td>
+<td>它当前开源仓库核心更像 audio→text/LLM，不应误写成完整本地 speech-in/speech-out；权重/模型条款与 Fixie 托管服务分开核查</td>
+</tr>
+<tr>
+<td><strong>Qwen2.5-Omni 3B/7B</strong></td>
+<td>Thinker-Talker 架构；音频/图像/视频/文本输入，流式文本与自然语音输出；官方仓库/论文列 ASR、翻译、音频理解、speech generation 基准</td>
+<td><a href="https://github.com/QwenLM/Qwen2.5-Omni">GitHub README</a>；<a href="https://arxiv.org/abs/2503.20215">Technical report</a>（2025-03，A）</td>
+<td>开放权重模型不包含生产会话层；第三方企业教程报告原生模型首音约 13s（实现/硬件条件相关），不应直接作为所有 S2S 模型结论：<a href="https://arxiv.org/abs/2603.05413">arXiv:2603.05413</a></td>
+</tr>
+<tr>
+<td><strong>Step-Audio / Step-Audio 2 mini</strong></td>
+<td>Step-Audio-Chat + speech tokenizer + flow-matching speech decoder；VAD、streaming audio tokenizer、Controller、Context Manager；支持 tool calling 和 multimodal RAG；Step-Audio 2 mini/Base/Think 2025-08/09/15 开放，Apache-2.0</td>
+<td><a href="https://github.com/stepfun-ai/Step-Audio">Step-Audio GitHub</a>（2025-02/08 更新，A）；<a href="https://github.com/stepfun-ai/Step-Audio2">Step-Audio2</a>（2025-08-29、09-15，A）</td>
+<td>原始 Step-Audio-Chat 130B 需约 265GB GPU；官方建议 4×A800/H800；mini 才接近可试验，生产延迟/多语言/工具稳定性要自测</td>
+</tr>
+<tr>
+<td><strong>GLM-4-Voice</strong></td>
+<td>Apache-2.0 代码；Whisper encoder+VQ tokenizer（约 12.5 audio token/s）、GLM-4-9B、CosyVoice flow-matching decoder；文本与语音交错输出，支持情绪/语速/方言</td>
+<td><a href="https://github.com/zai-org/GLM-4-Voice">GitHub</a>（2024-12，A）；<a href="https://arxiv.org/abs/2412.02612">Paper</a>（A）</td>
+<td>仓库注明 GLM-4 权重需另遵循模型协议；Gradio streaming playback 已知不稳定；研究/本地 demo，不是电话级 production runtime</td>
+</tr>
+<tr>
+<td><strong>Orpheus TTS</strong></td>
+<td>Apache-2.0；Llama-3B backbone 的 autoregressive TTS，情绪 token/流式输出；2025-04 多语言 preview，2025-05 Baseten fp8/fp16 优化</td>
+<td><a href="https://github.com/canopyai/Orpheus-TTS">GitHub</a>（A）</td>
+<td>是 TTS 组件，不是 STT/LLM/agent；需自行做 VAD、LLM、打断和传输；多语言/商业使用看各模型卡</td>
+</tr>
+<tr>
+<td><strong>CosyVoice / F5-TTS / Kokoro / Whisper/faster-whisper</strong></td>
+<td>开源 ASR/TTS 组件生态，常被 LiveKit/Pipecat/HF pipeline 组合；适合 self-host cascaded 路线</td>
+<td><a href="https://github.com/FunAudioLLM/CosyVoice">CosyVoice</a>、<a href="https://github.com/SWivid/F5-TTS">F5-TTS</a>、<a href="https://github.com/hexgrad/kokoro">Kokoro</a>、<a href="https://github.com/openai/whisper">Whisper</a></td>
+<td>单组件指标不能推导端到端首音、打断或任务成功；许可证、模型权重和声音数据来源逐项确认</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-从产品到系统的推荐组合按约束选择">6. 从产品到系统的推荐组合（按约束选择）</h2>
+<ol>
+<li><strong>电话客服/预约，要求快速上线</strong>：Twilio/Retell/Vapi/ElevenAgents + 串联 STT/LLM/TTS；先用平台的 turn/recording/transfer，再用自定义 LLM WebSocket 保留业务逻辑。验收重点是转人工、DTMF、录音同意、幂等工具和真实通话完成率。</li>
+<li><strong>需要模型/供应商可替换、团队有后端能力</strong>：LiveKit Agents 或 Pipecat + Deepgram/AssemblyAI/Speechmatics STT + 任意流式 LLM + Cartesia/ElevenLabs/Deepgram TTS。把 <code>audio→transcript→tool→text→audio</code> 全部写入 trace，确保一层替换不改业务状态机。</li>
+<li><strong>多模态/自然表达优先</strong>：OpenAI Realtime、Gemini Live、Nova 2 Sonic 或 Azure Voice Live；用 half-cascade 给品牌音色/可控播报兜底。要显式保留模型输出 transcript、工具事件、session resume 和 fallback cascaded pipeline。</li>
+<li><strong>数据必须留在自有 GPU/边缘设备</strong>：LiveKit Server + Pipecat/HF speech-to-speech + Whisper/faster-whisper + 本地 LLM/vLLM + CosyVoice/Orpheus/Kokoro；Moshi/Qwen2.5-Omni/Step-Audio 作为原生 S2S 研究路径。先测 GPU 上的 P50/P95 首音、并发、打断和工具失败，不以单句 demo 作为生产证据。</li>
+<li><strong>情绪/副语言是业务核心</strong>：Hume EVI 或 Gemini affective dialog 可缩短原型时间；但情绪标签需当作不确定信号，不能直接驱动医疗、信贷、解雇等高风险决策；保留人工复核和文本/声学证据。</li>
+</ol>
+<h2 id="7-过时与误判清单主动排除">7. 过时与误判清单（主动排除）</h2>
+<ul>
+<li>只把“上传录音后转写”称为 voice agent：没有连续轮次、打断和输出语音，不在主版图。</li>
+<li>只根据 2024 年博客写“OpenAI realtime 仍是 preview”：GA 已在 2025-08-28；应使用 GA endpoint/model 和 migration notes。</li>
+<li>把 <code>GPT-4o</code>、<code>Gemini Live</code>、<code>Nova Sonic</code> 的旧 preview 名当作当前稳定模型：必须记录 snapshot/model ID，并检查弃用页。</li>
+<li>把 WebRTC/SIP 媒体服务器当作 agent：LiveKit Server/Twilio relay 是基础设施；是否有 LLM、工具、状态机要单独列。</li>
+<li>把原生 S2S 的自然语音等同于更高任务成功率：原生路线仍要验证工具 schema、权限、事务幂等、RAG grounding 和审计；串联路线的 transcript 可观测性常更强。</li>
+<li>把“open source”写成所有模型权重/数据/服务都可自托管：GLM-4-Voice、Ultravox、Step-Audio 等代码、权重、模型协议不同；逐项看 LICENSE/模型卡和 GPU 需求。</li>
+<li>把供应商宣称的延迟（例如 sub-600ms、首 byte 90ms）当作端到端 SLO：这些通常只覆盖一个层或最佳条件，必须在相同编解码、网络、工具调用和打断场景压测。</li>
+</ul>
+<h2 id="8-公开社区信号仅作-bc-级线索">8. 公开社区信号（仅作 B/C 级线索）</h2>
+<ul>
+<li>ElevenLabs 官方 2024-12-03 发布视频明确其托管了 STT、LLM integration、TTS、turn-taking、interruption，并展示 Twilio、server/client tools；可作为产品方向信号，但 API 细节以当前 docs 为准：<a href="https://www.youtube.com/watch?v=v-EYzZCLF48">YouTube</a>（B）。</li>
+<li>Reddit 的生产者讨论反复提到“首音前 ASR/endpointing 经常是延迟瓶颈”、SIP BYE/转接和知识库更新困难；这些与官方文档中需要 endpointing、session resume、SIP teardown 的边界相符，但帖子不是可复现基准：<a href="https://www.reddit.com/r/SelfHostedAI/comments/1vn98mt/what_sttllmtts_stack_are_you_using_for_production/">r/SelfHostedAI 生产 STT/LLM/TTS 讨论</a>、<a href="https://www.reddit.com/r/ElevenLabs/comments/1k8jued/anyone_actually_using_a_sip_trunk_with_conversational_ai/">ElevenLabs SIP trunk issue</a>（C）。</li>
+<li>Pipecat/LiveKit GitHub 活跃度和官方 docs 更新频率显示开源 runtime 正从“单 Python demo”转向 transport、multi-agent、Cloud、测试和可观测生态；这只能说明工程生态活跃，不能证明任何单一框架的生产 SLA。<a href="https://github.com/pipecat-ai/pipecat">Pipecat GitHub</a>、<a href="https://github.com/livekit/agents">LiveKit Agents GitHub</a>（A）。</li>
+</ul>
+<h2 id="9-结论当前技术路线的实际分化">9. 结论：当前技术路线的实际分化</h2>
+<p>截至 2026-09，行业不是“STT→LLM→TTS 已被原生 S2S 彻底取代”。更准确的图景是：</p>
+<ul>
+<li><strong>任务/合规/可观测性</strong>继续由串联 pipeline 与工作流 runtime 主导；</li>
+<li><strong>自然轮次/副语言/多模态</strong>推动原生 realtime 模型进入托管 API；</li>
+<li><strong>half-cascade</strong>把两者拼在一起：原生模型负责听和理解，专用 TTS 负责品牌输出；</li>
+<li><strong>电话企业市场</strong>仍由 CPaaS/SIP relay 和转人工能力决定，模型只是其中一层；</li>
+<li><strong>开放生态</strong>以 LiveKit/Pipecat/HF 等模块化 runtime 为主，Moshi/Qwen/Step/GLM/Ultravox 等开放权重模型提供研究和私有化路线，但距离“下载即生产电话 agent”仍差媒体、工具、权限、观测和合规层。</li>
+</ul>
+<p>未来产品竞争的可测单位会从“声音像不像人”转为每次会话的 <strong>首音延迟 + 打断恢复 + 工具成功/事务正确 + 业务 outcome + 成本/并发 + 数据边界</strong>。任何厂商若只给单轮 demo 或 TTS 主观评分而不公布这些指标，应按未验证处理。</p></div></article></main><footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-[var(--border-subtle)] text-xs font-mono text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3"><div class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-[var(--accent-red)]"></span><span>PIGGY // CRAFTED WITH ASTRO & THREE.JS</span></div><div class="flex items-center gap-4"><a href="/my-blog/notes" class="hover:text-[var(--text-primary)] transition-colors">Notes</a><a href="/my-blog/playground" class="hover:text-[var(--text-primary)] transition-colors">Playground</a><a href="/my-blog/rss.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a><span>© 2026</span></div></footer><!-- Lazy video facade upgrade + progressive prose enhancements (ClientRouter compatible) --><script>
+      (function () {
+        function initVideoEmbeds() {
+          document.querySelectorAll('.video-embed:not([data-ready]) .video-embed__btn').forEach(function (btn) {
+            var box = btn.closest('.video-embed');
+            if (!box) return;
+            box.setAttribute('data-ready', '1');
+            btn.addEventListener('click', function () {
+              var src = box.getAttribute('data-embed-src');
+              if (!src) return;
+              var iframe = document.createElement('iframe');
+              iframe.src = src;
+              iframe.title = box.getAttribute('data-title') || '视频播放器';
+              iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+              iframe.setAttribute('allowfullscreen', '');
+              iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+              box.replaceChildren(iframe);
+            });
+          });
+        }
+
+        function enhanceProseMedia() {
+          document.querySelectorAll('.prose-article img:not([loading])').forEach(function (img) {
+            img.setAttribute('loading', 'lazy');
+            img.setAttribute('decoding', 'async');
+          });
+          document.querySelectorAll('.prose-article > table').forEach(function (table) {
+            if (table.parentElement && table.parentElement.classList.contains('prose-table-wrap')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'prose-table-wrap';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+          });
+        }
+
+        function runEnhancements() {
+          initVideoEmbeds();
+          enhanceProseMedia();
+        }
+
+        if (!window.__piggyVideoEmbedsBound) {
+          window.__piggyVideoEmbedsBound = true;
+          document.addEventListener('astro:page-load', runEnhancements);
+        }
+        runEnhancements();
+      })();
+    </script><!-- Persistent Floating Mini Desktop Companion (omitted on reading pages to keep three.js off article routes) --></body></html>

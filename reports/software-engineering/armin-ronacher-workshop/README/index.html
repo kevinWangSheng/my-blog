@@ -1,0 +1,312 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="Armin Ronacher（Earendil / Pi）·《Build the Workshop Before the Software Factory》"><link rel="canonical" href="https://kevinwangsheng.github.io/my-blog/reports/software-engineering/armin-ronacher-workshop/README/"><link rel="icon" type="image/svg+xml" href="/my-blog/favicon.svg"><link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/my-blog/rss.xml"><meta property="og:title" content="Armin Ronacher（Earendil / Pi）·《Build the Workshop Before the Software Factory》 — piggy"><meta property="og:description" content="Armin Ronacher（Earendil / Pi）·《Build the Workshop Before the Software Factory》"><meta property="og:type" content="article"><meta property="og:url" content="https://kevinwangsheng.github.io/my-blog/reports/software-engineering/armin-ronacher-workshop/README/"><meta property="og:site_name" content="piggy"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><title>Armin Ronacher（Earendil / Pi）·《Build the Workshop Before the Software Factory》 — piggy</title><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/my-blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.D1flA_eR.js"></script><!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions --><script>
+      (function () {
+        function applySavedTheme(doc) {
+          try {
+            const target = doc || document;
+            const saved = localStorage.getItem('toybox-theme');
+            if (saved === 'dark') {
+              target.documentElement.classList.add('dark');
+            } else {
+              target.documentElement.classList.remove('dark');
+            }
+          } catch (e) {}
+        }
+
+        applySavedTheme(document);
+
+        if (!window.__toyboxThemeSyncBound) {
+          window.__toyboxThemeSyncBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              applySavedTheme(ev.newDocument);
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applySavedTheme(document);
+          });
+        }
+      })();
+    </script><link rel="stylesheet" href="/my-blog/_astro/BaseLayout.nqNoHpE-.css"></head><body class="min-h-screen flex flex-col selection:bg-[#FF4826]/20 selection:text-[#FF4826] reading-mode"><header class="sticky top-0 z-40 w-full backdrop-blur-md transition-colors duration-300 bg-[var(--bg-canvas)]/88 border-b border-[var(--border-subtle)]"><div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4"><!-- Brand Mark --><a href="/my-blog/" class="group inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none" aria-label="回到首页"><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--accent-red)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] flex items-center justify-center text-white font-display font-extrabold text-xs sm:text-sm transition-transform duration-150 group-hover:-rotate-6 group-hover:scale-105">GG</span><div class="flex flex-col leading-none"><span class="font-display font-bold text-sm sm:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">piggy</span><span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider hidden sm:block">AGENT INFRA · WORKBENCH</span></div></a><!-- Minimal Primary Navigation --><nav aria-label="主导航" class="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 rounded-2xl bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] min-w-0"><a href="/my-blog/" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Home</a><a href="/my-blog/notes" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Notes</a><a href="/my-blog/reports" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 bg-[var(--text-primary)] text-[var(--bg-surface)]" aria-current="page">Reports</a><a href="/my-blog/playground" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Playground</a></nav><!-- Compact Theme Toggle (Pure vanilla JS — CSS Grid overlap locks exact width across themes) --><button id="nav-theme-toggle" type="button" class="toy-btn shrink-0 px-2 sm:px-2.5 justify-center py-1.5 text-xs font-mono" aria-label="切换明暗主题" title="切换明暗工作台"><span class="inline-grid items-center justify-items-center"><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap dark:invisible"><svg class="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><span class="hidden md:inline">DAY</span></span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap invisible dark:visible"><svg class="w-3.5 h-3.5 shrink-0 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span class="hidden md:inline text-[#00E5FF]">GEEK</span></span></span></button></div></header><script>
+  (function () {
+    function bindNavThemeToggle() {
+      const btn = document.getElementById('nav-theme-toggle');
+      if (!btn || btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try {
+          localStorage.setItem('toybox-theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('toybox:theme-change', { detail: { isDark: nextDark } }));
+      });
+    }
+
+    bindNavThemeToggle();
+    if (!window.__toyboxNavThemeBound) {
+      window.__toyboxNavThemeBound = true;
+      document.addEventListener('astro:page-load', bindNavThemeToggle);
+    }
+  })();
+</script><main class="flex-1 w-full"><article class="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"><div class="mb-8 flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--text-muted)]"><a href="/my-blog/reports" class="inline-flex items-center gap-1.5 font-medium hover:text-[var(--text-primary)] transition-colors"><span>←</span><span>返回研究报告</span></a><span>·</span><span>software-engineering/armin-ronacher-workshop/README.md</span></div><div class="prose-article min-w-0"><h1 id="armin-ronacherearendil--pibuild-the-workshop-before-the-software-factory">Armin Ronacher（Earendil / Pi）·《Build the Workshop Before the Software Factory》</h1>
+<blockquote>
+<p><strong>来源</strong>：AI Engineer CODE 2026 Keynote（<code>2026-11-22</code>，19:56）· <a href="https://www.youtube.com/watch?v=JNexz3Tbiu8">YouTube 原片</a> · <a href="/my-blog/reports/software-engineering/armin-ronacher-workshop/source/transcript.txt">原始逐字稿</a> · <a href="/my-blog/reports/software-engineering/armin-ronacher-workshop/index.html">HTML 完整精读版</a><br>
+<strong>演讲人</strong>：Armin Ronacher（<code>@mitsuhiko</code>，Earendil CTO / Pi Coding Agent 核心推动者 / Flask 作者）<br>
+<strong>前序关联</strong>：<a href="/my-blog/reports/software-engineering/youtube-zbtegd8duzm/index.html">youtube-zbtegd8duzm/</a>（Matt Pocock × Mario Zechner × Armin Ronacher 圆桌访谈）的个人实证续篇。<br>
+<strong>说明</strong>：本篇按演讲原时间轴<strong>完整保留全部实质信息、统计数据、案例与技术推演</strong>（仅剔除口语废话与现场衔接词，不做内容精简）。</p>
+</blockquote>
+<hr>
+<h2 id="30-秒增量跳读卡相对本库已有材料尤其是-zbtegd8duzm">30 秒增量跳读卡（相对本库已有材料，尤其是 <code>zbtegd8duzm</code>）</h2>
+<table>
+<thead>
+<tr>
+<th align="left">分类</th>
+<th align="left">内容与直达锚点</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">🟢 <strong>纯新增（直接跳读）</strong></td>
+<td align="left"><a href="#02-harness-%E6%B2%A1%E5%8F%98%E5%8F%98%E7%9A%84%E6%98%AF%E6%A8%A1%E5%9E%8B%E6%9C%AC%E8%BA%AB">§2–§5 一年 Pi 量化实证数据</a></td>
+<td align="left">Harness 未变而插件自然过期（<code>PiAutoResearch</code>）；P90 2.5m→14m+；日 Prompt 120–190 持平；<strong>141 个项目只活 10–15 个</strong></td>
+</tr>
+<tr>
+<td align="left">🟢 <strong>纯新增（直接跳读）</strong></td>
+<td align="left"><a href="#07-%E7%94%A8-executive-summaries-%E6%9B%BF%E4%BB%A3%E9%80%90%E8%A1%8C%E8%AF%BB%E4%BB%A3%E7%A0%81">§7 立场演进：70% 节点的 HTML Executive Summaries</a></td>
+<td align="left">坦承自己很多时候也不再逐行读代码，改在进入验证前生成精排 HTML 摘要保住理解力</td>
+</tr>
+<tr>
+<td align="left">🟢 <strong>纯新增（直接跳读）</strong></td>
+<td align="left"><a href="#08-%E5%A4%B1%E6%8E%A7%E8%86%A8%E8%83%80wildwuchs%E4%B8%8E%E5%85%B1%E4%BA%AB%E6%96%87%E4%BB%B6%E6%A0%BC%E5%BC%8F">§8–§9 失控膨胀（Wildwuchs）、开放格式与卓越软件三方向</a></td>
+<td align="left">警惕 <code>tar</code> 解析分歧、私有克隆孤岛与开源 Fork 泛滥；点出形式化验证、原生省内存重写、Rust 三大趋势</td>
+</tr>
+<tr>
+<td align="left">🟢 <strong>纯新增（直接跳读）</strong></td>
+<td align="left"><a href="#10-durable-agents%E5%8F%AF%E6%8C%82%E8%B5%B7%E4%B8%8E%E6%81%A2%E5%A4%8D%E7%9A%84%E6%8C%81%E4%B9%85%E5%8C%96-agent">§10–§11 Durable Agents + Code Mode &#x26; 分类器模型</a></td>
+<td align="left">Flex Scheduling 挂起沙箱省算力；Cloudflare Code Mode（JS 编排）+ 廉价分类器秒刷 3,000 工单</td>
+</tr>
+<tr>
+<td align="left">⚪ <strong>与 <code>zbtegd8duzm</code> 重合（已完整保留，可按需跳过）</strong></td>
+<td align="left">批判盲目建工厂、RL 奖励只看目标不管长期架构、故障现场全员问 Agent</td>
+<td align="left">完整保留本场新增例证（辛普森汽车、与儿子共用 Agent 提 PR 的质量鸿沟、朋友关掉全自动开源项目）</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="01-先建工坊atelier--workshop再谈软件工厂-00000143">01. 先建工坊（Atelier / Workshop），再谈软件工厂 <code>[00:00–01:43]</code></h2>
+<ul>
+<li>Armin 开宗明义：要为一个核心主张辩护——<strong>在建造「软件工厂（Software Factory）」之前，先建造「工坊（Atelier / Workshop）」</strong>。</li>
+<li>大家都切身感受到 Coding Agents 正处在能力爆发的指数曲线上。Armin 给出的核心类比是艺术家与现代工具：
+<ul>
+<li>一位杰出的艺术家可以用上最新最强的技术——<strong>CNC 机床、3D 打印机、顶级电动工具</strong>——目的不是为了量产更多廉价货，而是为了<strong>抬高艺术创作的野心上限</strong>。</li>
+<li>软件工程也应该这样看：<strong>少想着造出多得多的软件，而是想着造出更有野心、质量高得多的软件。</strong></li>
+</ul>
+</li>
+<li>利益声明：Earendil 正在做 <strong>Pi Coding Agent</strong>，因此他们看问题的视角自然带有切身实践经验。</li>
+</ul>
+<hr>
+<h2 id="02-harness-没变变的是模型本身-01430317">02. Harness 没变，变的是模型本身 <code>[01:43–03:17]</code></h2>
+<ul>
+<li><strong>一个反直觉的事实</strong>：<strong>Pi Coding Agent 的核心 Harness 在过去一年里几乎没有变化</strong>——它今天拥有的核心工具集，和去年 12 月完全一样。但 Armin 今天用 Pi 能做到的事情却强大得多，<strong>纯粹是因为底层模型变强了</strong>。这意味着即便 Harness 核心一行没改，大家的能力也在同步跃升。</li>
+<li><strong>过去一年半的 Prompt 技巧与 Harness 花活正在成批过时</strong>：
+<ul>
+<li>过去社区发明了大量“怎么更好 Prompt 机器”或“怎么在 Harness 里加精巧机制”的技巧，如今其中<strong>绝大多数已不再需要</strong>。</li>
+<li><strong>具体例证</strong>：Armin 曾非常喜欢一个叫 <strong><code>PiAutoResearch</code></strong> 的插件（用来驱动 Agent 持续朝着诸如性能优化这样的目标迭代）。但换上今天的 SOTA 模型后，你会发现<strong>整个插件已经完全多余</strong>——模型原生就会把这件事做好。</li>
+</ul>
+</li>
+<li><strong>默认配置下的个人会话统计</strong>：Armin 过滤出只使用<strong>默认配置</strong>的 Pi 会话，并用分类器模型对其进行分析，发现：
+<ul>
+<li><strong>人工纠正（corrections）的总次数</strong>随着每一代新模型的发布<strong>持续单调下降</strong>——他对最新模型 Push Back 的次数远低于去年 12 月；</li>
+<li><strong>引导上手（onboarding）的频率</strong>也在同步下降。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="03-单任务-p90-运行时长从-25-分钟飙到-14-分钟-03170447">03. 单任务 P90 运行时长从 2.5 分钟飙到 14 分钟+ <code>[03:17–04:47]</code></h2>
+<ul>
+<li><strong>最令他震撼的会话指标（P90 单任务响应时长）</strong>：
+<ul>
+<li>去年 12 月使用 <strong>Opus 4.6</strong> 时，给 Agent 一个任务，第 90 百分位（P90）的运行时长大约是 <strong>2.5 分钟</strong>；</li>
+<li>如今使用最新模型，P90 运行时长已经拉长到 <strong>14 分钟甚至更久</strong>。</li>
+<li>尽管 Pi 本身没有任何改动，但这种量级变化已经实质性地改变了人类与 Harness 协作的方式。</li>
+</ul>
+</li>
+<li><strong>工具使用的涌现行为</strong>：
+<ul>
+<li>只要你平时会观察 Agent 在干什么，就会发现今天的模型<strong>远比过去更倾向于直接使用 <code>Bash</code></strong>，而非其他提供的封装工具——配置并未改变，这完全是模型自身的涌现行为。</li>
+<li>（注：图表里暂未列出 <strong>Astra</strong> 和 <strong>Soul</strong>，是因为 Armin 测试集样本量还不够画进图里，但据他实测，二者的行为模式与 Opus 非常相似。）</li>
+<li>图表里还出现了一条不起眼的紫色新趋势——<strong>Code Mode</strong> 正在悄悄抬头（下文 §11 展开）。</li>
+</ul>
+</li>
+<li><strong>不变的常量</strong>：即便基础设施没变、模型行为剧变，过去一年里真正<strong>没有改变</strong>的，是<strong>我们依然是人类，依然受限于人类的基本认知能力</strong>。</li>
+</ul>
+<hr>
+<h2 id="04-人类注意力才是终极上限-04470617">04. 人类注意力才是终极上限 <code>[04:47–06:17]</code></h2>
+<ul>
+<li>随着野心变大、机器干得更多，Armin 并不想把人类贬低为“瓶颈（bottleneck）”，但人类确实是<strong>决定整个系统节奏的定速器（the thing that paces what they can do）</strong>——尤其是<strong>人类注意力（Human Attention）</strong>，无论个人还是团队部署 Coding Agent，可用注意力都是一个稳定的常量。</li>
+<li><strong>启动变极易，维护未变易</strong>：每当新模型发布，大家都兴奋地去试最新最酷的东西（从 3D 游戏到各种自动化），开启一个新项目已经变得不可思议地容易，但<strong>长期维护它们并没有变得更容易</strong>。</li>
+<li><strong>外部生态正在承受非预期冲击</strong>：
+<ul>
+<li>GitHub 上的 Commit 数和仓库数正在暴涨；</li>
+<li>更隐蔽的问题是，互联网上许多历史悠久的老牌网站因为被 Agent 赋予了新用途，正突然遭受海量 Agent 流量直接冲击，而它们<strong>完全没有为此做好准备</strong>。我们所有人在同时把东西往外推，却冲击了许多本未准备好迎接 Agent 浪潮的外部系统。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="05-一年量化真相141-个新建项目只维护了-1015-个-06170747">05. 一年量化真相：141 个新建项目，只维护了 10–15 个 <code>[06:17–07:47]</code></h2>
+<p>Armin 展示了自己过去一年的两组硬核个人图表：</p>
+<ol>
+<li><strong>每日主动 Prompt 数 vs. Agent 活跃时长</strong>：
+<ul>
+<li>他每天主动发出的 Prompt 数量全年<strong>基本持平</strong>（按月略有波动，稳定在 <strong>120–190 条/天</strong>）；</li>
+<li>与此同时，Agent 为他活跃工作的时间却从<strong>不到一个工作日</strong>，指数飙升到<strong>数倍于一个工作日</strong>（且 11 月还没结束，曲线仍在陡峭上扬）。</li>
+</ul>
+</li>
+<li><strong>累计新建仓库 vs. 定期维护项目</strong>：
+<ul>
+<li>过去一年他累计创建了 <strong>141 个不同的 Git 仓库</strong>；</li>
+<li>但他会<strong>定期持续提交</strong>（定义为持续提交超过 5 天、并且之后会反复回访维护）的项目数，全年几乎是一条水平线——<strong>稳定在 10 到 15 个之间</strong>。</li>
+<li>他在朋友圈做了非正式调研，发现这是一种普遍规律：真正持续维护项目依然很难。</li>
+</ul>
+</li>
+<li><strong>全自动开源项目的反例</strong>：
+<ul>
+<li>Armin 一位朋友看到这张图后说：“我有一个开源项目已经完全自动化了——Issue 进来，Agent 自动审查、自动提交、自动发回，这样就能把人拿出去、实现扩展。”</li>
+<li><strong>但结果呢？这位朋友后来自己把它关掉了。</strong> 原因很现实：不再亲自参与之后，他<strong>不再那么在乎这个项目了</strong>，宁愿把 Token 额度省下来用在自己真正关心的其他事情上。</li>
+<li>结论：<strong>即使你能把项目完全自动化，人类对项目的注意力与关心依然至关重要</strong>；一旦停止亲自使用和投入，我们就会自然放弃照料它。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="06-工坊技艺-知道何时对-agent-说不true-skill-vs-agent-skill-07471002">06. 工坊技艺 ①：知道何时对 Agent 说不（True Skill vs. Agent Skill） <code>[07:47–10:02]</code></h2>
+<p>如果认同“先建好工坊以产出高质量软件”，那么最核心的三件事之首就是：<strong>真正知道何时向 Agent 说不（Push Back）</strong>，明确指出“你这样做是不对的”。</p>
+<ul>
+<li><strong>RL 奖励陷阱与「辛普森汽车」</strong>：
+<ul>
+<li>Agent 得到的激励仅仅是“完成当前目标”（与训练时 RL 环境的奖励方式如出一辙），很容易判断它有没有完成任务，但<strong>并不意味着交付物能让我们长期发自内心满意</strong>。</li>
+<li>随着 Commit 越来越多、软件越来越大，Agent 极易把所有功能硬塞成一辆内部复杂度爆炸的 <strong>“辛普森汽车（Simpson car）”</strong>。要让软件内在浑然一体、内部复杂度不失控，仍需要人在工作过程中实时介入把控。</li>
+</ul>
+</li>
+<li><strong>True Skill vs. Agent Skill（真实工程力 vs. 调 Agent 技巧）</strong>：
+<ul>
+<li>资深软件工程师与非工程师使用同一个 Agent 之间，存在清晰可见的鸿沟。</li>
+<li><strong>最鲜活的证据</strong>：Armin 的儿子现在和他一起做一个项目，也在给他提 Pull Request——<strong>父子俩用的是完全一样的 Agent 系统去 Prompt，但儿子提的 PR 与他的质量差距肉眼可见</strong>，因为儿子不是软件工程师。</li>
+</ul>
+</li>
+<li><strong>最令人挫败的失控现场</strong>：Armin 自己经历过、也从许多同行那里听过——在真正关键的时刻，会议室里其他人全都在去问自己的 Agent 才能回答问题，<strong>已经没人真正理解自己的系统在做什么、也没人真正吃透手头要解决的根本问题</strong>。因此，依然保有理解力极其重要，这也意味着<strong>必须主动节制开发速度，让它停留在人类理解力可覆盖的范围内</strong>。</li>
+</ul>
+<hr>
+<h2 id="07-工坊技艺-用-executive-summaries-替代逐行读代码-10021132">07. 工坊技艺 ②：用 Executive Summaries 替代逐行读代码 <code>[10:02–11:32]</code></h2>
+<p>这是 Armin 相对早期“核心代码必看 Diff”立场的一次重要务实演进：</p>
+<ul>
+<li>当自己的 Commit 吞吐量彻底冲破天花板后，Armin 坦承：<strong>在很多情况下，我自己也已经不再逐行阅读代码了。</strong></li>
+<li>他的解法是回看自己的 Agent 会话轨迹，思考：<strong>能否在任务收尾前找一个固定切入点，让自己用一致的方式评估到底发生了什么？</strong></li>
+<li><strong>具体做法</strong>：他开始给 Agent 加提示——在会话推进到 <strong>大约 70%（即将进入验证阶段之前）</strong> 时，先停下来输出一份<strong>非常精炼的短篇 Executive Summary，并渲染成排版美观的 HTML 页面</strong>，让他趁任务收尾前真正理解 Agent 正在做什么。</li>
+<li>得益于最新模型文字质量的显著改善，现在读模型生成的摘要不再像过去那样折磨人；这成为他在“不再逐行读代码”与“保住系统理解力”之间找到的有效平衡点。</li>
+</ul>
+<hr>
+<h2 id="08-失控膨胀wildwuchs与共享文件格式-11321302">08. 失控膨胀（<em>Wildwuchs</em>）与共享文件格式 <code>[11:32–13:02]</code></h2>
+<ul>
+<li>Armin 本人一直极度推崇<strong>少依赖、多自己写代码</strong>，因此非常喜欢 Agent 革命带来的“自己写更轻松”的红利。</li>
+<li>但他紧接着用德语词 <em><strong>Wildwuchs</strong></em>（意为“野蛮失控的生长”）警示另一面的风险：当本来需要协同工作的软件各自失控生长时，会带来严重的负面后果。</li>
+<li><strong>具体例证</strong>：近期社区热议过一篇博客——有人构造了一个特殊的 <code>tar</code> 归档文件，结果<strong>不同的 <code>tar</code> 实现对它的解析结果完全不同</strong>。</li>
+<li><strong>孤岛化隐忧</strong>：如今我们随时可以让 Agent 实现任何想要的格式或软件，但各个实现之间必然存在细微差异。想象一下这样的未来：<strong>每个人都有自己的迷你 Photoshop 克隆版，却再也无法互相发送文件，因为彼此的实现已经分叉得太远了。</strong></li>
+<li><strong>协作难的从来不是技术</strong>：让人类协同工作最难的，从来不是写代码的技术难题，而是<strong>人与人之间如何就标准、共同规范、共享文件格式以及如何解释这些格式达成一致</strong>。人类协作至今和过去一样艰难，这在客观上会“拖慢”我们，但也恰恰是必须坚守的底线。</li>
+<li><strong>开源社区的现实冲击</strong>：来自开源背景的 Armin 观察到一个极具冲击力的现象——<strong>如今开源项目里真正的人类协作正在大幅减少，越来越多项目分裂出无数孤立的 Fork</strong>，因为让 Agent 直接 Fork 改一版，比花精力说服上游合入变更容易太多了。我们有时必须克制“干脆让 Agent 自己重做一个”的冲动，退一步想想：这是否是一个本来就应该和别人协作解决的问题？</li>
+</ul>
+<hr>
+<h2 id="09-追求卓越的软件striving-for-excellence-13021517">09. 追求卓越的软件（Striving for Excellence） <code>[13:02–15:17]</code></h2>
+<p>Armin 强力呼吁把 AI 释放的冗余精力投向<strong>追求卓越（Excellence）</strong>，并点出三个已经萌芽、令他振奋的趋势：</p>
+<ol>
+<li><strong>Verified Software（形式化验证软件）</strong>：最近出现了一波不小的爆发。虽然技术栈还远未成熟到开箱即用，但它极具潜力，值得长期推进以换取根本上更稳定的软件。</li>
+<li><strong>更快、更省内存的原生软件重写</strong>：多年来 Armin 一直对“电脑里大量内存都被无意义的东西吃掉”感到沮丧；如今出现了一股显著趋势——大家开始用<strong>原生语言</strong>重建软件，而不是动辄再套一个 <strong>Electron 外壳</strong>。</li>
+<li><strong>Rust 与内存安全</strong>：大家应该都已经见识到强模型寻找安全漏洞有多厉害，这为内存安全软件提供了极强理由。如今连过去绝不会碰 Rust 的人也开始尝试，因为借助 Agent，内存安全的红利几乎可以“免费”获得。</li>
+</ol>
+<hr>
+<h2 id="10-durable-agents可挂起与恢复的持久化-agent-15171651">10. Durable Agents：可挂起与恢复的持久化 Agent <code>[15:17–16:51]</code></h2>
+<p>在演讲最后，Armin 转向 <strong>Harness 层在长时运行任务下真正值得解决的两个架构问题</strong>。第一个是 <strong>Durable Agents（持久化 Agent）</strong>：</p>
+<ul>
+<li><strong>从手动兜底到自我恢复</strong>：如果一个任务只跑 2 分钟，你完全愿意盯着它；哪怕它中途崩了或没跑完，手动重启让它继续就行。但当任务拉长到 14 分钟+、甚至你要让自动化 Agent <strong>过夜跑几千个 Issue</strong> 时，你必须拥有能<strong>自我重启</strong>的 Durable Agents，并且它们在自我编排时创建的也是 <strong>Durable Workflows</strong>——随时可以启动、停止、挂起（suspend）、再恢复（resume）。</li>
+<li><strong>算力与推理成本经济学</strong>：大家现在都受限于算力和推理成本，当前做法存在大量浪费。
+<ul>
+<li><strong>关键场景</strong>：如果你按原始 Token 成本付费，使用 <strong>Flex Scheduling（弹性调度）</strong> 能拿到非常可观的折扣；但代价是<strong>可能连续好几分钟没有任何 Token 返回</strong>。</li>
+<li>如果此时你的系统能<strong>把 Agent 连同它的 Sandbox（沙箱）一起挂起</strong>，就能避免在干等 Token 时白白空烧同样昂贵的沙箱计算资源。随着模型越来越强，如何更聪明地调度算力资源会变得越来越关键。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="11-code-mode-与-classifier-models代码模式--分类器模型-16511906">11. Code Mode 与 Classifier Models（代码模式 + 分类器模型） <code>[16:51–19:06]</code></h2>
+<p>第二个 Harness 演进方向，是针对大规模工具编排与非 LLM 决策的 <strong>Code Mode + 分类器模型</strong>：</p>
+<ul>
+<li><strong>从“Bash 是一切”到新的编排需求</strong>：Pi 刚推出时很大一个理念是“Bash 就是你需要的一切”，今天他们大体依然信奉这一点；但现在涌现出两类新需求——<strong>编排大量 Subagent</strong>，以及<strong>调用非 LLM 的决策/分类器模型（Classifier Models）</strong>。这时就需要组合工作流。</li>
+<li><strong>源自 Cloudflare 的 Code Mode</strong>（Codex、Pi 及许多其他 Harness 现已支持）：
+<ul>
+<li>与其把几千个工具定义塞进 Context，不如在 Bash 之外给 Agent 提供 <strong>JavaScript</strong> 执行环境，让 Agent 原本要做的所有工具调用都通过 JS 代码来编排执行。</li>
+<li>这项设计已经从一个新奇点子，演变成<strong>极其有用的核心能力</strong>：Harness 可以借此编排超大规模的工具调用，彻底绕过低效的 Context 往返。</li>
+</ul>
+</li>
+<li><strong>叠加 Classifier / Decision Models 的威力</strong>：
+<ul>
+<li>分类器模型既<strong>非常便宜、非常快</strong>，而且<strong>不受缺少活跃 KV Cache 的成本惩罚</strong>——这让许多过去太慢、太贵而无法自动化的任务一夜之间变得可行。</li>
+<li><strong>实战场景</strong>：假设你需要瞬间处理 <strong>3,000 条涌入的客户支持请求</strong>，沿途对每一条做分支判断（是转交给 Coding Agent 处理，还是要求客户补充更多反馈）：
+<ul>
+<li>在 Code Mode 下，Agent 可以按需即时写一个微型工作流；</li>
+<li>工作流里的每一个 <code>if</code> 条件分支都不走昂贵的大模型，而是直接走廉价分类器；</li>
+<li>原本在 Coding Agent 里要跑几个小时的批处理，现在以极低成本瞬间跑完。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="12-结语造更有野心的软件-19061956">12. 结语：造更有野心的软件 <code>[19:06–19:56]</code></h2>
+<blockquote>
+<p><strong>「既然现在我们什么都能造了，也许正因如此我们不该什么都造；而应该把精力真正推向比过去更令人愉悦、也更有野心的软件。」</strong></p>
+</blockquote></div></article></main><footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-[var(--border-subtle)] text-xs font-mono text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3"><div class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-[var(--accent-red)]"></span><span>PIGGY // CRAFTED WITH ASTRO & THREE.JS</span></div><div class="flex items-center gap-4"><a href="/my-blog/notes" class="hover:text-[var(--text-primary)] transition-colors">Notes</a><a href="/my-blog/playground" class="hover:text-[var(--text-primary)] transition-colors">Playground</a><a href="/my-blog/rss.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a><span>© 2026</span></div></footer><!-- Lazy video facade upgrade + progressive prose enhancements (ClientRouter compatible) --><script>
+      (function () {
+        function initVideoEmbeds() {
+          document.querySelectorAll('.video-embed:not([data-ready]) .video-embed__btn').forEach(function (btn) {
+            var box = btn.closest('.video-embed');
+            if (!box) return;
+            box.setAttribute('data-ready', '1');
+            btn.addEventListener('click', function () {
+              var src = box.getAttribute('data-embed-src');
+              if (!src) return;
+              var iframe = document.createElement('iframe');
+              iframe.src = src;
+              iframe.title = box.getAttribute('data-title') || '视频播放器';
+              iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+              iframe.setAttribute('allowfullscreen', '');
+              iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+              box.replaceChildren(iframe);
+            });
+          });
+        }
+
+        function enhanceProseMedia() {
+          document.querySelectorAll('.prose-article img:not([loading])').forEach(function (img) {
+            img.setAttribute('loading', 'lazy');
+            img.setAttribute('decoding', 'async');
+          });
+          document.querySelectorAll('.prose-article > table').forEach(function (table) {
+            if (table.parentElement && table.parentElement.classList.contains('prose-table-wrap')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'prose-table-wrap';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+          });
+        }
+
+        function runEnhancements() {
+          initVideoEmbeds();
+          enhanceProseMedia();
+        }
+
+        if (!window.__piggyVideoEmbedsBound) {
+          window.__piggyVideoEmbedsBound = true;
+          document.addEventListener('astro:page-load', runEnhancements);
+        }
+        runEnhancements();
+      })();
+    </script><!-- Persistent Floating Mini Desktop Companion (omitted on reading pages to keep three.js off article routes) --></body></html>

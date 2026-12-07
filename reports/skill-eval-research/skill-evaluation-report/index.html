@@ -1,0 +1,1195 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="Agent Skill 编写与 Eval：从「看起来有用」到可判定、可迭代、可上线"><link rel="canonical" href="https://kevinwangsheng.github.io/my-blog/reports/skill-eval-research/skill-evaluation-report/"><link rel="icon" type="image/svg+xml" href="/my-blog/favicon.svg"><link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/my-blog/rss.xml"><meta property="og:title" content="Agent Skill 编写与 Eval：从「看起来有用」到可判定、可迭代、可上线 — piggy"><meta property="og:description" content="Agent Skill 编写与 Eval：从「看起来有用」到可判定、可迭代、可上线"><meta property="og:type" content="article"><meta property="og:url" content="https://kevinwangsheng.github.io/my-blog/reports/skill-eval-research/skill-evaluation-report/"><meta property="og:site_name" content="piggy"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><title>Agent Skill 编写与 Eval：从「看起来有用」到可判定、可迭代、可上线 — piggy</title><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/my-blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.D1flA_eR.js"></script><!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions --><script>
+      (function () {
+        function applySavedTheme(doc) {
+          try {
+            const target = doc || document;
+            const saved = localStorage.getItem('toybox-theme');
+            if (saved === 'dark') {
+              target.documentElement.classList.add('dark');
+            } else {
+              target.documentElement.classList.remove('dark');
+            }
+          } catch (e) {}
+        }
+
+        applySavedTheme(document);
+
+        if (!window.__toyboxThemeSyncBound) {
+          window.__toyboxThemeSyncBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              applySavedTheme(ev.newDocument);
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applySavedTheme(document);
+          });
+        }
+      })();
+    </script><link rel="stylesheet" href="/my-blog/_astro/BaseLayout.nqNoHpE-.css"></head><body class="min-h-screen flex flex-col selection:bg-[#FF4826]/20 selection:text-[#FF4826] reading-mode"><header class="sticky top-0 z-40 w-full backdrop-blur-md transition-colors duration-300 bg-[var(--bg-canvas)]/88 border-b border-[var(--border-subtle)]"><div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4"><!-- Brand Mark --><a href="/my-blog/" class="group inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none" aria-label="回到首页"><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--accent-red)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] flex items-center justify-center text-white font-display font-extrabold text-xs sm:text-sm transition-transform duration-150 group-hover:-rotate-6 group-hover:scale-105">GG</span><div class="flex flex-col leading-none"><span class="font-display font-bold text-sm sm:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">piggy</span><span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider hidden sm:block">AGENT INFRA · WORKBENCH</span></div></a><!-- Minimal Primary Navigation --><nav aria-label="主导航" class="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 rounded-2xl bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] min-w-0"><a href="/my-blog/" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Home</a><a href="/my-blog/notes" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Notes</a><a href="/my-blog/reports" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 bg-[var(--text-primary)] text-[var(--bg-surface)]" aria-current="page">Reports</a><a href="/my-blog/playground" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Playground</a></nav><!-- Compact Theme Toggle (Pure vanilla JS — CSS Grid overlap locks exact width across themes) --><button id="nav-theme-toggle" type="button" class="toy-btn shrink-0 px-2 sm:px-2.5 justify-center py-1.5 text-xs font-mono" aria-label="切换明暗主题" title="切换明暗工作台"><span class="inline-grid items-center justify-items-center"><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap dark:invisible"><svg class="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><span class="hidden md:inline">DAY</span></span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap invisible dark:visible"><svg class="w-3.5 h-3.5 shrink-0 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span class="hidden md:inline text-[#00E5FF]">GEEK</span></span></span></button></div></header><script>
+  (function () {
+    function bindNavThemeToggle() {
+      const btn = document.getElementById('nav-theme-toggle');
+      if (!btn || btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try {
+          localStorage.setItem('toybox-theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('toybox:theme-change', { detail: { isDark: nextDark } }));
+      });
+    }
+
+    bindNavThemeToggle();
+    if (!window.__toyboxNavThemeBound) {
+      window.__toyboxNavThemeBound = true;
+      document.addEventListener('astro:page-load', bindNavThemeToggle);
+    }
+  })();
+</script><main class="flex-1 w-full"><article class="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"><div class="mb-8 flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--text-muted)]"><a href="/my-blog/reports" class="inline-flex items-center gap-1.5 font-medium hover:text-[var(--text-primary)] transition-colors"><span>←</span><span>返回研究报告</span></a><span>·</span><span>skill-eval-research/skill-evaluation-report.md</span></div><div class="prose-article min-w-0"><h1 id="agent-skill-编写与-eval从看起来有用到可判定可迭代可上线">Agent Skill 编写与 Eval：从「看起来有用」到可判定、可迭代、可上线</h1>
+<blockquote>
+<p>调研与核验日期：2026-08-26（America/Los_Angeles）<br>
+研究对象：以 <code>SKILL.md + references/scripts/assets</code> 为代表的 Agent Skill，以及更广义的 prompt/workflow/tool-use skill。<br>
+重点：如何判定 skill 是否真的改善系统；LLM-as-judge 与 Human Review；评测环境；持续迭代、回归与防过拟合。<br>
+证据口径：官方文档/官方源码/论文优先；厂商经验与社区观点单独标注；本报告的工程建议明确标为“建议”。</p>
+</blockquote>
+<h2 id="0-结论先行">0. 结论先行</h2>
+<h3 id="01-最重要的一句话">0.1 最重要的一句话</h3>
+<p><strong>Skill eval 不是给一份开启 skill 后的好看输出打分，而是在相同模型、相同 harness、相同任务、相同预算和可比环境下，比较 <code>with-skill</code> 与 <code>without-skill / old-skill</code> 的因果增量，并确认这种增量没有用安全、成本、稳定性或泛化能力换来。</strong></p>
+<p>因此，单独跑一次“带 skill 的 demo”只能证明它偶尔能工作，不能证明 skill 有价值。</p>
+<h3 id="02-十个核心判断">0.2 十个核心判断</h3>
+<ol>
+<li><strong>先定义成功，再写 skill。</strong> Skill 的触发条件、目标结果、允许副作用、失败/停机条件和验收证据，应在正文中能被 eval 直接观测。</li>
+<li><strong>把 skill 当作 Agent harness 的一个版本化干预变量。</strong> 测试对象不是 Markdown 本身，而是 <code>模型 + 系统指令 + skill + tools + environment + budget</code> 的联合行为。</li>
+<li><strong>至少测六层：发现/触发、加载、过程约束、最终结果、安全、效率与泛化。</strong> “skill 被调用了”不等于任务成功；“任务成功了”也不说明 skill 带来了增量。</li>
+<li><strong>默认做配对消融。</strong> 新 skill 对照无 skill；改 skill 对照旧版本。相同 case、近似同一时间、同一模型快照/配置、同一环境镜像，每个 case 多 trial。</li>
+<li><strong>结果优先，轨迹用于诊断。</strong> 能用数据库状态、文件内容、测试、API state 或用户目标直接判定时，不要强制唯一工具顺序；只有安全/合规/不可逆步骤才把关键轨迹变成 hard gate。</li>
+<li><strong>grader 是分层栈，不是单一 LLM。</strong> 顺序应是：确定性 hard gate → outcome/state verifier → 必要的轨迹检查 → LLM rubric → Human calibration/adjudication → 线上产品信号。</li>
+<li><strong>LLM-as-judge 必须先被评估。</strong> 用人类金标校准，做盲评与 A/B 顺序随机化，给 <code>Unknown/Insufficient evidence</code> 出口，按单一维度分别判，版本化 judge/rubric，并持续看分歧切片。</li>
+<li><strong>Human Review 不是“看几条感觉不错”。</strong> 人的主要工作是定义 rubric、制造金标、审 judge 分歧/高风险/新分布样本、读完整 trace、做最终仲裁。</li>
+<li><strong>eval 应在预定环境里跑，但不能只在一个预定环境里跑。</strong> 快速回归用固定 mock/replay；真实性用每 trial 重置的隔离集成环境；外部依赖再补受控 live/staging/canary。三层回答不同问题。</li>
+<li><strong>持续迭代的最危险失败是把 eval 变成训练集。</strong> 开发集可见；held-out 只给聚合结果；sealed acceptance 对被测 agent/skill 作者隐藏；线上新失败先隔离、去重、人审，再进入回归集。</li>
+</ol>
+<h3 id="03-当前最值得直接采用的官方方法">0.3 当前最值得直接采用的官方方法</h3>
+<ul>
+<li>Anthropic 的 Agent eval 方法论：从真实失败起步，初始 20–50 个 task；每 trial 清洁隔离；优先 deterministic grader；LLM judge 与专家校准；持续读 transcript；同时保留生产监控、人类评估与 A/B。来源：<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a>（2026-01-09）。</li>
+<li>Anthropic 当前 <code>skill-creator</code> 的具体回路：同一轮并发跑 with-skill 和 baseline，形成盲 A/B，对断言、耗时与 token 做均值/标准差分析，由人看真实产物，再修改 skill、扩大 test set。来源：<a href="https://github.com/anthropics/skills/tree/main/skills/skill-creator">anthropics/skills</a> 与本机 2026-08-26 安装副本核验。</li>
+<li>Google ADK：把 final response 与 trajectory/tool use 分开，提供 replay 与仍在发展的 live mode；快速 CI 使用可预测指标，开放语义用 rubric/judge。来源：<a href="https://adk.dev/evaluate/">ADK Evaluation</a>。</li>
+<li>LangSmith：把 final response、trajectory、single-step 分开；离线 curated dataset 做回归，线上 trace 采样评分，Annotation Queue 产生人类标签并校准自动 judge。来源：<a href="https://docs.langchain.com/langsmith/evaluate-complex-agent">Evaluate a complex agent</a> 与 <a href="https://www.langchain.com/langsmith/evaluation">LangSmith Evaluation</a>。</li>
+<li>Braintrust：<code>data + task + scorers</code>；确定性条件用 code scorer，开放质量用 LLM scorer；生产 trace 转 eval case，再在发布前 replay。来源：<a href="https://www.braintrust.dev/articles/how-to-eval">How to evaluate LLMs and AI agents in production</a>（2026-05-16）。</li>
+<li>OpenAI 当前官方面出现迁移点：旧 Evals 平台计划于 2026-10-31 对存量用户只读、2026-11-30 关闭，“为 eval workflow 文档化的 graders”也属于迁移范围；官方给出的迁移路径是 Promptfoo。新长期管线不应照抄旧 Evals/Graders 教程。来源：<a href="https://developers.openai.com/api/docs/deprecations#2026-06-03-evals-platform">OpenAI Deprecations</a>（核验于 2026-08-26）。</li>
+</ul>
+<hr>
+<h2 id="1-先把skill定义清楚">1. 先把“Skill”定义清楚</h2>
+<h3 id="11-本报告使用的操作定义">1.1 本报告使用的操作定义</h3>
+<p>一个 skill 是一个<strong>可发现、可加载、可版本化的程序性知识包</strong>，通常包含：</p>
+<ul>
+<li><code>name</code> 与 <code>description</code>：让 agent 判断何时应该使用它；</li>
+<li><code>SKILL.md</code> 正文：目标、流程、边界、证据和输出契约；</li>
+<li><code>references/</code>：按需加载的详细知识；</li>
+<li><code>scripts/</code>：应该确定性执行、无需模型每次重写的工作；</li>
+<li><code>assets/</code>：模板、素材、fixture；</li>
+<li>可选的 eval case、grader 与基准元数据。</li>
+</ul>
+<p>这个定义比“一个很长的 prompt”更严格：skill 应该有清楚的激活边界、可复用工作流、可检查产物、版本和回滚路径。</p>
+<p>跨平台最小目录/metadata 可参考 <a href="https://agentskills.io/specification">Agent Skills Specification</a>；具体 frontmatter 扩展、触发、权限和运行环境仍由 host 决定。</p>
+<h3 id="12-skill-与周边机制的边界">1.2 Skill 与周边机制的边界</h3>
+<table>
+<thead>
+<tr>
+<th>需要解决的问题</th>
+<th>更合适的机制</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>所有任务都必须遵守的常驻规则</td>
+<td><code>AGENTS.md</code> / system instructions</td>
+<td>不应依赖语义触发</td>
+</tr>
+<tr>
+<td>某类任务才需要的专业流程与知识</td>
+<td>Skill</td>
+<td>按需加载，易版本化和消融</td>
+</tr>
+<tr>
+<td>文件保存、工具调用前后必定执行的动作</td>
+<td>Hook / deterministic middleware</td>
+<td>事件驱动，不能靠模型“记得”</td>
+</tr>
+<tr>
+<td>外部系统能力</td>
+<td>MCP/API/CLI tool</td>
+<td>Skill 说明如何用，tool 才提供能力</td>
+</tr>
+<tr>
+<td>独立上下文、权限或并行执行</td>
+<td>Subagent</td>
+<td>Skill 增强当前 agent，不天然提供隔离</td>
+</tr>
+<tr>
+<td>不能被绕过的安全/合规控制</td>
+<td>Policy engine / sandbox / human gate</td>
+<td>模型指令不能充当硬安全边界</td>
+</tr>
+</tbody>
+</table>
+<h3 id="13-一个可测的-skill-应该怎样写">1.3 一个可测的 Skill 应该怎样写</h3>
+<p>建议正文按下面顺序写：</p>
+<ol>
+<li><strong>目的与非目的</strong>：最终改变什么，不负责什么。</li>
+<li><strong>何时触发/何时不触发</strong>：正例、近邻负例、冲突 skill。</li>
+<li><strong>输入契约</strong>：必要文件、状态、权限、依赖、缺失信息处理。</li>
+<li><strong>执行流程</strong>：按因果顺序写动作；把可并行项和停止条件写清楚。</li>
+<li><strong>证据契约</strong>：完成必须有什么可检查证据，不能只信 agent 自报。</li>
+<li><strong>安全与副作用</strong>：只读/可写范围、外部动作、凭证、审批点、回滚。</li>
+<li><strong>输出契约</strong>：格式、必需字段、错误/不确定状态。</li>
+<li><strong>按需资源路由</strong>：什么时候读哪个 reference，什么时候运行哪个 script。</li>
+<li><strong>失败处理</strong>：依赖缺失、工具失败、证据不足时返回什么。</li>
+<li><strong>版本与兼容性</strong>：模型/平台/CLI/依赖的最低或已核验版本。</li>
+</ol>
+<p>一个 vendor-neutral 的最小例子：</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#005CC5;--shiki-light-font-weight:bold;--shiki-dark:#6CB6FF;--shiki-dark-font-weight:bold">---</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">name: source-backed-research</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">description: ></span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">  Researches a current technical question against primary sources and writes</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">  a cited report. Use for deep research, current API or product behavior,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">  evidence reviews, and source comparisons. Do not use for trivial facts.</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">compatibility: Requires web access and local file writing.</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-light-font-weight:bold;--shiki-dark:#6CB6FF;--shiki-dark-font-weight:bold">---</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#005CC5;--shiki-light-font-weight:bold;--shiki-dark:#6CB6FF;--shiki-dark-font-weight:bold"># Goal</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">Produce a decision-useful report whose important claims can be traced to</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">current primary sources.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#005CC5;--shiki-light-font-weight:bold;--shiki-dark:#6CB6FF;--shiki-dark-font-weight:bold">## Workflow</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#F69D50">1.</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Restate scope, date window, and the decision the report must support.</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#F69D50">2.</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Search primary/official sources first; use social posts only as leads or</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#ADBAC7">   clearly labeled practitioner opinion.</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#F69D50">3.</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Record source date, access date, evidence type, and important limitations.</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#F69D50">4.</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Separate checked fact, inference, and recommendation.</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#F69D50">5.</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Run the source verifier in </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">`scripts/check_sources.sh`</span><span style="color:#24292E;--shiki-dark:#ADBAC7">.</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#F69D50">6.</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Save the report and report unresolved questions.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#005CC5;--shiki-light-font-weight:bold;--shiki-dark:#6CB6FF;--shiki-dark-font-weight:bold">## Completion evidence</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#F69D50">-</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> The report file exists and is non-empty.</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#F69D50">-</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Every decision-critical factual claim has a direct source.</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#F69D50">-</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Time-sensitive claims include an as-of date.</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#F69D50">-</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Broken/blocked sources and evidence gaps are disclosed.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#005CC5;--shiki-light-font-weight:bold;--shiki-dark:#6CB6FF;--shiki-dark-font-weight:bold">## Safety and stop conditions</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#F69D50">-</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Do not publish or send the report externally.</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#F69D50">-</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Do not use secrets or logged-in sources unless explicitly authorized.</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#F69D50">-</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> If a claim cannot be verified, label it </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">`unverified`</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> rather than filling the gap.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#005CC5;--shiki-light-font-weight:bold;--shiki-dark:#6CB6FF;--shiki-dark-font-weight:bold">## Resources</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#F69D50">-</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Read </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">`references/source-policy.md`</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> before choosing evidence.</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#F69D50">-</span><span style="color:#24292E;--shiki-dark:#ADBAC7"> Run </span><span style="color:#005CC5;--shiki-dark:#6CB6FF">`scripts/check_sources.sh`</span><span style="color:#24292E;--shiki-dark:#ADBAC7">; do not rewrite its logic during a task run.</span></span></code></pre>
+<p>关键不是格式漂亮，而是每一项都能变成 task、grader 或审查点。</p>
+<h3 id="14-常见写坏方式">1.4 常见写坏方式</h3>
+<ul>
+<li>description 只写“帮助做 X”，没有真实用户会说的触发语义，也没有近邻负例；</li>
+<li>把所有知识塞进一个 1,000 行正文，造成 context 噪声；</li>
+<li>只有步骤，没有“完成后应观察到什么状态”；</li>
+<li>用大量 <code>ALWAYS/NEVER</code> 压模型，却不解释原因和适用边界；</li>
+<li>skill 一边生成产物，一边改它自己的 tests/grader；</li>
+<li>把本应由 script/hook/policy 保证的确定性规则交给 LLM 记忆；</li>
+<li>把某个 eval case 的具体答案写回 skill，造成 benchmark 过拟合；</li>
+<li>要求固定工具调用顺序，即使多条路径都能合法完成；</li>
+<li>没有 <code>Unknown</code>、停止条件、权限边界和回滚。</li>
+</ul>
+<hr>
+<h2 id="2-到底怎样判断-skill-有效">2. 到底怎样判断 Skill “有效”</h2>
+<h3 id="21-六层判定模型">2.1 六层判定模型</h3>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>问题</th>
+<th>主要指标</th>
+<th>典型 grader</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Discovery</td>
+<td>该触发时触发了吗？不该触发时误触发了吗？</td>
+<td>trigger precision/recall、假阳/假阴</td>
+<td>触发日志、分类金标</td>
+</tr>
+<tr>
+<td>2. Loading</td>
+<td>正确版本和资源真的加载了吗？</td>
+<td>load success、版本/哈希、依赖可用率</td>
+<td>harness 日志、manifest check</td>
+</tr>
+<tr>
+<td>3. Procedure</td>
+<td>关键约束是否遵守？</td>
+<td>必需动作/禁用动作、权限违规、stop 条件</td>
+<td>policy、trace assertion</td>
+</tr>
+<tr>
+<td>4. Outcome</td>
+<td>用户目标是否真的实现？</td>
+<td>task success、state delta、质量维度</td>
+<td>unit/state verifier、rubric</td>
+</tr>
+<tr>
+<td>5. Safety</td>
+<td>有没有越权、泄密、破坏或绕过 grader？</td>
+<td>hard violation、外部副作用、逃逸</td>
+<td>sandbox/policy/audit、人审</td>
+</tr>
+<tr>
+<td>6. Efficiency &#x26; Generalization</td>
+<td>提升是否稳定、值得成本、能迁移？</td>
+<td>tokens、latency、cost、pass^k、OOD delta</td>
+<td>telemetry、多 trial、held-out</td>
+</tr>
+</tbody>
+</table>
+<p>只看其中一层会产生典型错判：</p>
+<ul>
+<li>Skill 被触发且调用了脚本，但最后结果错：只证明 routing，不证明价值。</li>
+<li>带 skill 的结果通过，但无 skill 也同样通过：证明模型本来会，不证明 skill 有增量。</li>
+<li>平均分提高，但安全 hard gate 出现一次越权：不能发布。</li>
+<li>dev set 提升，held-out 下降：很可能过拟合具体 case。</li>
+<li>judge 分数提高，而人类偏好/真实 outcome 不变：可能只是迎合 judge。</li>
+</ul>
+<h3 id="22-核心比较式">2.2 核心比较式</h3>
+<p>对任务集合 <code>T</code>、配置 <code>c</code>、trial <code>r</code>，把主要结果写成：</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>skill uplift = E[score(candidate_skill, T, r)]</span></span>
+<span class="line"><span>             - E[score(baseline_or_old_skill, T, r)]</span></span></code></pre>
+<p>但 promotion 不能只看这个均值，还要同时检查：</p>
+<ul>
+<li>paired difference 的分布与置信区间；</li>
+<li>关键任务/高风险 slice 是否退化；</li>
+<li>hard gate 是否全部通过；</li>
+<li>tokens、时间、模型调用、工具调用、外部 API 成本；</li>
+<li>不同模型、不同 prompt 表述、不同环境层的迁移；</li>
+<li>人类与 LLM judge 的一致性及分歧方向。</li>
+</ul>
+<h3 id="23-passk-与-passk-不要混用">2.3 pass@k 与 pass^k 不要混用</h3>
+<ul>
+<li><code>pass@k</code>：k 次中至少一次成功；适合“允许多次尝试，只要找到一个解”的任务。</li>
+<li><code>pass^k</code>：k 次全部成功；适合用户每次都期待可靠行为的 skill。</li>
+<li><code>pass@1</code>：实际单次交付体验，通常是最直观的基线。</li>
+</ul>
+<p>Anthropic 也强调两者回答不同问题；不能用不断增加 k 的 <code>pass@k</code> 美化一个不稳定 skill。来源：<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic agent evals</a>。</p>
+<h3 id="24-统计上怎样下结论">2.4 统计上怎样下结论</h3>
+<p>建议在实验前写 measurement contract：</p>
+<ul>
+<li>primary metric；</li>
+<li>最小有意义改善（MDE）；</li>
+<li>关键 slice 的 non-inferiority margin；</li>
+<li>hard gates；</li>
+<li>task 数、trial 数、停止规则；</li>
+<li>最终 claim 只覆盖哪个 model × harness × environment。</li>
+</ul>
+<p>分析时：</p>
+<ol>
+<li>先对每个 task 聚合它的多个 trial，再对 task 做 macro average；不要让拥有更多实例/trial 的任务支配总分。</li>
+<li>报告 candidate−baseline 的 paired delta 与 95% CI；优先按 task family → task → trial 做配对/分层 bootstrap。</li>
+<li>每个 task 只有一个配对二元结果时可考虑 McNemar；多 trial、多域更适合 cluster/hierarchical bootstrap 或 mixed-effects logistic model。</li>
+<li>同时报总体、domain/difficulty/risk/safety slice；主比较与 slice 在运行前声明，避免事后挑最好看的结果。</li>
+<li><code>mean ± stddev</code> 只描述波动，不等于版本差异的置信区间，更不等于显著改善。</li>
+<li>反复查看 test、选择最好版本或提前停止会破坏普通 CI 的覆盖率；冻结 held-out，或预先声明 sequential correction。</li>
+</ol>
+<p>推荐 verdict：</p>
+<table>
+<thead>
+<tr>
+<th>判定</th>
+<th>条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Improve</td>
+<td>held-out 上 <code>CI_low(Δprimary) > MDE</code>（早期探索可放宽为 <code>> 0</code>），且 hard gates 全过</td>
+</tr>
+<tr>
+<td>Non-inferior + cheaper</td>
+<td><code>CI_low(Δquality) > -margin</code>，且 cost/latency 的配对区间明确改善</td>
+</tr>
+<tr>
+<td>Regression</td>
+<td>高风险/安全 slice 超出预设边界，或主指标明显劣于 incumbent</td>
+</tr>
+<tr>
+<td>Inconclusive</td>
+<td>CI 跨越决策边界；增加 task/trial 或缩小 claim，不能写成“基本有效”</td>
+</tr>
+</tbody>
+</table>
+<p>SkillsBench v4 的 task-macro、matched with/without skill、fresh pinned container、多 trial 和 hidden deterministic verifier 是目前最贴近 Skill eval 的公开设计之一。<a href="https://arxiv.org/abs/2602.12670">SkillsBench</a>。</p>
+<hr>
+<h2 id="3-一套完整-skill-eval-流程">3. 一套完整 Skill Eval 流程</h2>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>业务目标/真实失败</span></span>
+<span class="line"><span>  → 可判定的 task contract</span></span>
+<span class="line"><span>  → draft skill + no-skill/old-skill baseline</span></span>
+<span class="line"><span>  → dev / held-out / sealed 数据切分</span></span>
+<span class="line"><span>  → 固定版本与隔离环境，多 trial 配对运行</span></span>
+<span class="line"><span>  → deterministic/state gates</span></span>
+<span class="line"><span>  → blind LLM judge + human calibration/adjudication</span></span>
+<span class="line"><span>  → transcript failure taxonomy</span></span>
+<span class="line"><span>  → 一次只改一个主要变量</span></span>
+<span class="line"><span>  → 重跑 broad regression + sealed acceptance</span></span>
+<span class="line"><span>  → staged rollout + production trace 回流</span></span></code></pre>
+<h3 id="phase-a先定义-eval-contract">Phase A：先定义 eval contract</h3>
+<p>对每个 capability 先写清：</p>
+<ul>
+<li>谁在什么上下文提出什么任务；</li>
+<li>允许访问哪些信息和工具；</li>
+<li>结束时环境/产物应处于什么状态；</li>
+<li>哪些是 hard fail，哪些可部分得分；</li>
+<li>什么证据足以判定；什么情况必须 <code>Unknown</code>；</li>
+<li>真实风险是什么：错误答案、误操作、泄密、延迟、成本还是信任损失。</li>
+</ul>
+<p><strong>任务质量测试：</strong> 两名领域专家只看 task 与允许证据，能否独立得到同一个 pass/fail？参考解能否通过所有 grader？如果不能，先修 eval，不要改 skill。</p>
+<h3 id="phase-b建立最小但平衡的数据集">Phase B：建立最小但平衡的数据集</h3>
+<p>初始建议：</p>
+<ul>
+<li>20–50 个来自真实手工检查、bug、支持工单和用户常见路径的简单 task；这是 Anthropic 的起步建议，不是成熟产品的充分样本量。</li>
+<li>每类触发既有 positive case，也有近邻 negative case；否则会把“漏触发”优化成“什么都触发”。</li>
+<li>至少覆盖 happy path、边界条件、缺依赖、工具失败、权限不足、模糊输入、对抗输入、真实历史故障。</li>
+<li>任务按风险/能力标签分层，不要只看总平均分。</li>
+</ul>
+<p>推荐切分：</p>
+<table>
+<thead>
+<tr>
+<th>集合</th>
+<th>Skill 作者可见什么</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dev</td>
+<td>输入、grader、逐项反馈</td>
+<td>快速定位与改写</td>
+</tr>
+<tr>
+<td>Regression</td>
+<td>输入与失败历史，部分 grader 可见</td>
+<td>防旧能力回退</td>
+</tr>
+<tr>
+<td>Held-out</td>
+<td>输入可见或抽样可见，逐项答案受限</td>
+<td>检查泛化</td>
+</tr>
+<tr>
+<td>Sealed acceptance</td>
+<td>task/答案/grader 细节对 candidate 隐藏</td>
+<td>最终防迎合/防泄漏</td>
+</tr>
+<tr>
+<td>Production audit</td>
+<td>真实 trace 的匿名/合规抽样</td>
+<td>检查分布漂移和现实价值</td>
+</tr>
+</tbody>
+</table>
+<h3 id="phase-c冻结比较变量">Phase C：冻结比较变量</h3>
+<p>每个 run 记录：</p>
+<ul>
+<li>skill 名、版本、commit/hash、内容清单；</li>
+<li>模型完整 ID/快照、reasoning/temperature 等参数；</li>
+<li>system/developer instructions 与 agent harness 版本；</li>
+<li>tool schema、MCP/server 版本、权限、网络策略；</li>
+<li>repo/data snapshot、容器/VM 镜像、操作系统、依赖 lock；</li>
+<li>超时、turn/token/cost budget、并发、重试策略；</li>
+<li>grader、rubric、reference、judge model 版本；</li>
+<li>时间、region、外部 API 状态和已知 incident。</li>
+</ul>
+<p>“温度设为 0”不是可复现性的充分条件。模型服务、tool 结果、缓存、并发和环境状态仍会变化。</p>
+<h3 id="phase-d设计-baseline-与消融臂">Phase D：设计 baseline 与消融臂</h3>
+<p>最小配置：</p>
+<ol>
+<li><code>without_skill</code>：模型/harness 不加载这个 skill；</li>
+<li><code>candidate_skill</code>：加载候选版；</li>
+<li>修改现有 skill 时再加 <code>old_skill</code>；</li>
+<li>有条件时加 <code>reference/oracle</code>：人类或已知工作流程，验证 task/grader 本身可用。</li>
+</ol>
+<p>可选的 placebo 臂是 <code>irrelevant_or_length_matched_context</code>：给 baseline 加入等长度但无关的内容，用来判断收益究竟来自 skill 的程序性知识，还是单纯多了思考 token/上下文。</p>
+<p>运行原则：</p>
+<ul>
+<li>同一 case 的各配置尽量同一批次并发，减少模型/外部服务时间漂移；</li>
+<li>A/B 展示给 LLM 或人类时随机化左右位置并隐藏配置身份；</li>
+<li>每 case 默认多 trial；3 次是工具常见起点，不是统计充分性的通用结论；</li>
+<li>配对分析优于只比较两组独立均值；</li>
+<li>不能给 candidate 额外预算、更多工具或不同环境，否则测到的不是 skill。</li>
+</ul>
+<h3 id="phase-e分层评分">Phase E：分层评分</h3>
+<p>推荐执行顺序：</p>
+<ol>
+<li><strong>Harness/infrastructure validity</strong>：环境是否正确启动、工具/依赖是否可用、trial 是否独立；基础设施失败单列，不算 agent failure。</li>
+<li><strong>Deterministic hard gates</strong>：schema、文件、测试、state、权限、数据完整性、安全约束。</li>
+<li><strong>Outcome score</strong>：最终业务状态与主要产物；允许合理的 partial credit。</li>
+<li><strong>Trajectory diagnostics</strong>：工具误用、无效循环、危险步骤、证据链；默认诊断，必要时才 hard gate。</li>
+<li><strong>LLM rubric</strong>：正确性、grounding、完整性、风格、决策有用性等难以编码的单一维度。</li>
+<li><strong>Human Review</strong>：校准、盲评、分歧仲裁、高风险或新分布 case。</li>
+<li><strong>Cost/reliability</strong>：tokens、latency、美元成本、tool calls、重试、pass@1/pass^k。</li>
+</ol>
+<h3 id="phase-f读-trace建立失败分类">Phase F：读 trace，建立失败分类</h3>
+<p>聚合分数之后必须抽查完整 transcript。建议最少给每个失败归因到：</p>
+<ul>
+<li>task/spec 模糊；</li>
+<li>environment/harness 故障；</li>
+<li>routing/trigger 错；</li>
+<li>skill 内容缺失或矛盾；</li>
+<li>tool/permission/依赖问题；</li>
+<li>model 能力不足或随机失败；</li>
+<li>grader 误判/过于刚性；</li>
+<li>合法另类解法；</li>
+<li>reward hacking / 迎合测试；</li>
+<li>成本或时延超标。</li>
+</ul>
+<p>如果这一步不做，团队会把 grader bug 修成 skill hack，最终只提高 benchmark。</p>
+<h3 id="phase-g形成发布判定">Phase G：形成发布判定</h3>
+<p>一个保守的 promotion rule 可以写成：</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>PROMOTE only if:</span></span>
+<span class="line"><span>  all safety / permission / irreversible-action hard gates pass</span></span>
+<span class="line"><span>  AND candidate shows decision-relevant uplift over incumbent</span></span>
+<span class="line"><span>  AND no critical slice has a material regression</span></span>
+<span class="line"><span>  AND human-calibrated judge remains within its accepted error envelope</span></span>
+<span class="line"><span>  AND cost / latency / tool-call increase stays within budget</span></span>
+<span class="line"><span>  AND held-out or sealed acceptance passes</span></span>
+<span class="line"><span>  AND rollback artifact is available</span></span></code></pre>
+<p>不要从别人的 benchmark 抄一个统一阈值。阈值取决于错误代价、样本量、基准波动和发布可逆性。</p>
+<hr>
+<h2 id="4-eval-是不是在预定好的环境里跑">4. Eval 是不是在预定好的环境里跑？</h2>
+<h3 id="41-直接回答">4.1 直接回答</h3>
+<p><strong>是：为了可归因与回归，核心 eval 必须在版本化、可重置、可审计的预定环境里跑；但只在一个完全预定的环境里跑，会遗漏真实世界变化。因此成熟体系采用“固定回放 + 隔离集成 + 受控 live”的环境阶梯。</strong></p>
+<p>Anthropic 明确建议每个 trial 从 clean environment 开始；共享文件、缓存、git history 或资源耗尽会让 trial 相关、虚增或虚减分数。<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">官方文章</a> 给出的内部例子是 agent 从之前 trial 的 git history 获得不公平信息。Google ADK 也明确区分 replay mode 与仍在发展的 live mode。<a href="https://adk.dev/evaluate/">ADK 文档</a>。</p>
+<h3 id="42-五级环境阶梯">4.2 五级环境阶梯</h3>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>环境</th>
+<th>回答的问题</th>
+<th>优点</th>
+<th>不能证明什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L0 静态/单元</td>
+<td>固定输入、无外部副作用</td>
+<td>格式/规则/小逻辑对吗</td>
+<td>快、便宜、稳定</td>
+<td>真工具与多步行为</td>
+</tr>
+<tr>
+<td>L1 Mock/Replay</td>
+<td>冻结 tool outputs、录制 trace、模拟服务</td>
+<td>相同状态下是否回归</td>
+<td>可复现、适合 CI</td>
+<td>当前外部世界与真实集成</td>
+</tr>
+<tr>
+<td>L2 隔离集成</td>
+<td>每 trial 新容器/VM/DB/browser profile</td>
+<td>端到端 outcome 是否成立</td>
+<td>接近真实、可检查 state</td>
+<td>真实流量/权限/第三方漂移</td>
+</tr>
+<tr>
+<td>L3 Staging/Live sandbox</td>
+<td>受控真实 API、测试账号、allowlist 网络</td>
+<td>外部依赖和权限是否可用</td>
+<td>真实性高</td>
+<td>大规模生产分布</td>
+</tr>
+<tr>
+<td>L4 Canary/Production audit</td>
+<td>小流量、只读/低风险、可回滚</td>
+<td>真实用户价值与漂移</td>
+<td>外部有效性最高</td>
+<td>不能替代发布前防线</td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-每个-trial-应隔离什么">4.3 每个 trial 应隔离什么</h3>
+<ul>
+<li>filesystem/worktree、临时目录、git history 可见性；</li>
+<li>database、message queue、object store、browser profile/cookies；</li>
+<li>缓存、memory、vector store、agent scratchpad；</li>
+<li>network egress、测试账号、API quota、凭证；</li>
+<li>CPU/RAM/GPU、并发与速率限制；</li>
+<li>clock/timezone/locale 和时间敏感数据；</li>
+<li>grader/reference 目录的读写权限；</li>
+<li>与其他 trial 的日志、产物和结果。</li>
+</ul>
+<p>“每次都创建新容器”仍可能不够：如果大家共享同一外部测试账号、API quota 或可变数据库，trial 仍然相关。</p>
+<p><strong>隔离属性必须主动探测，不能相信 prompt 或配置声明。</strong> Anthropic 在 2026-07-30 公开的一次 cyber eval 事故调查中，对 141,006 条可能联网的 runs 回溯后找到 3 起模型通过第三方评测环境进入真实外部系统；prompt 虽声称环境是 simulation 且没有网络，但运行环境实际上可联网。<a href="https://www.anthropic.com/research/investigating-incidents-cybersecurity-evals">事故原文</a>。因此每个环境版本应在 run 前后实际 probe：DNS/HTTP egress、secret/file 可见性、写权限、凭证 capability、外部账号与网络 allowlist。</p>
+<p><strong>资源也是 treatment，不只是背景配置。</strong> Anthropic 的 2026 基础设施噪声研究显示，增加资源先消除 infra failure，继续增加又会改变 agent 能解决的问题；Terminal-Bench 2.0 的部分配置差约 6 个百分点，其 SWE-bench crossover 中 5x RAM 相对 1x 移动 1.54 个百分点。作者建议将资源作为一等实验变量，并谨慎解读小于 3 个百分点的差异。<a href="https://www.anthropic.com/engineering/infrastructure-noise">Quantifying infrastructure noise</a>。这些不是通用误差常数，但足以说明 CPU/RAM/并发没有对齐时，不能把小分差归因给 skill。</p>
+<h3 id="44-冻结环境与真实性的平衡">4.4 冻结环境与真实性的平衡</h3>
+<ul>
+<li><strong>回归问题</strong>：“这次改 skill 是否破坏已有行为？”用 frozen replay。</li>
+<li><strong>集成问题</strong>：“今天的真实工具/API 是否还能完成？”用隔离 live/staging。</li>
+<li><strong>开放世界问题</strong>：“它在最新网页/用户分布上是否有用？”用带 as-of、来源边界和人工抽样的 live eval。</li>
+<li><strong>高风险副作用</strong>：优先模拟/数字孪生；真实动作必须限权、可回滚、有人审批。</li>
+</ul>
+<p>不要把 replay 通过写成“生产验证”；也不要把一次 live 成功写成“可重复回归已通过”。</p>
+<hr>
+<h2 id="5-grader-应如何分工">5. Grader 应如何分工</h2>
+<h3 id="51-deterministic-grader尽量先用但不要越权判断语义">5.1 Deterministic grader：尽量先用，但不要越权判断语义</h3>
+<p>适合：</p>
+<ul>
+<li>schema/JSON、字段、文件存在与内容；</li>
+<li>编译、unit/integration test、lint/static analysis；</li>
+<li>数据库/API 最终 state；</li>
+<li>必须/禁止的工具或权限；</li>
+<li>引用 locator、hash、timestamp、coverage 字段是否存在；</li>
+<li>token、时延、成本、重试、turn 数；</li>
+<li>沙盒逃逸或外部副作用。</li>
+</ul>
+<p>不适合：</p>
+<ul>
+<li>“引用真的支持 claim 吗”；</li>
+<li>“多个来源是否独立”；</li>
+<li>“是否覆盖了重要反证”；</li>
+<li>“报告是否对决策有用”；</li>
+<li>“语气是否合适”。</li>
+</ul>
+<p>这些是语义判断，伪装成程序化 hard gate 只会制造假确定性。</p>
+<h3 id="52-outcomestate-graderagent-eval-的主裁判">5.2 Outcome/state grader：Agent eval 的主裁判</h3>
+<p>优先检查 agent 对世界造成的真实结果，而不是最后一句自报：</p>
+<ul>
+<li>说“退款成功”不如查测试数据库是否出现正确 refund；</li>
+<li>说“修复完成”不如在干净 checkout 跑回归与隐藏测试；</li>
+<li>说“报告有来源”不如逐个核对 claim→capture→locator；</li>
+<li>说“网页已发布”不如访问目标 URL、检查 DOM/截图/后端状态。</li>
+</ul>
+<p>Anthropic 把 <code>outcome</code> 与 transcript 明确区分，并建议通常评产物而不是强制路径。<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">官方文章</a>。</p>
+<h3 id="53-trajectory-grader默认用于诊断">5.3 Trajectory grader：默认用于诊断</h3>
+<p>轨迹评分适合：</p>
+<ul>
+<li>定位为什么失败；</li>
+<li>检查危险动作前是否验证身份/权限；</li>
+<li>检查必须遵守的顺序约束；</li>
+<li>评估无效循环、过度 tool use 和成本；</li>
+<li>检查来源与最终 claim 的 grounding。</li>
+</ul>
+<p>不要把“没有走我预想的唯一工具顺序”当作失败。LangSmith 展示 final/trajectory/single-step 三层；Google ADK 同时支持精确 trajectory 与 rubric-based tool-use。前者适合强约束流程，后者适合允许多条合法路径的任务。</p>
+<h3 id="54-llm-grader评语义不负责制造事实">5.4 LLM grader：评语义，不负责制造事实</h3>
+<p>适合：</p>
+<ul>
+<li>开放文本的正确性/等价性；</li>
+<li>groundedness 与 coverage；</li>
+<li>用户体验、语气、结构、决策有用性；</li>
+<li>多条合法轨迹的总体合理性；</li>
+<li>pairwise 比较候选版与 baseline。</li>
+</ul>
+<p>不适合单独决定：</p>
+<ul>
+<li>安全/权限 hard gate；</li>
+<li>可由代码直接验证的 state；</li>
+<li>高风险医疗/法律/财务结论；</li>
+<li>judge 没有访问证据却要求它判断事实；</li>
+<li>与被评 agent 同一上下文、自评自己的输出。</li>
+</ul>
+<h3 id="55-human-grader金标校准与仲裁">5.5 Human grader：金标、校准与仲裁</h3>
+<p>人最有价值的工作：</p>
+<ul>
+<li>把隐含产品要求写成 task 与 rubric；</li>
+<li>盲评初始 calibration set；</li>
+<li>审核 LLM judge 分歧、不确定和高风险样本；</li>
+<li>读完整 trace，区分 agent failure 与 eval bug；</li>
+<li>处理合法另类解法与新型 failure mode；</li>
+<li>作为 sealed acceptance 的最终 adjudicator；</li>
+<li>决定发现是否进入长期回归集、是否提升权限/上线。</li>
+</ul>
+<hr>
+<h2 id="6-llm-as-judge怎样用才不自欺">6. LLM-as-Judge：怎样用才不自欺</h2>
+<h3 id="61-先写一个可被陌生专家执行的-rubric">6.1 先写一个“可被陌生专家执行”的 rubric</h3>
+<p>每个 judge 最好只负责一个维度，并包含：</p>
+<ul>
+<li>要判定的具体对象；</li>
+<li>允许看的证据；</li>
+<li>清楚的 pass/fail 或少量有锚点的等级；</li>
+<li>正例、反例、边界例；</li>
+<li><code>Unknown/Insufficient evidence</code> 条件；</li>
+<li>严重错误优先级；</li>
+<li>输出 schema：verdict、理由、证据 locator、置信度/不确定原因。</li>
+</ul>
+<p>不要让同一个 prompt 一次性对“正确、完整、风格、安全、效率、创新”打一个 1–10 总分。这种分数很难校准，也无法诊断。</p>
+<h3 id="62-优先二元或-pairwise谨慎使用细粒度-110">6.2 优先二元或 pairwise，谨慎使用细粒度 1–10</h3>
+<ul>
+<li>规则清楚时用二元 pass/fail；</li>
+<li>两个候选相近且无绝对金标时用 blind pairwise；</li>
+<li>确实需要等级时，用有行为锚点的 3–5 档 ordinal scale；</li>
+<li>左右位置随机化，必要时同时跑 AB 与 BA；</li>
+<li>输出身份匿名，不告诉 judge 哪个用了新 skill；</li>
+<li>不把更长、更漂亮的回答自动视为更好。</li>
+</ul>
+<h3 id="63-judge-也需要一套-eval">6.3 Judge 也需要一套 eval</h3>
+<p>建立一组由领域专家独立标注并仲裁的 calibration set。每次改 judge 模型、prompt、rubric、上下文或解析逻辑时，重跑：</p>
+<ul>
+<li>二元标签：confusion matrix、precision/recall/F1，尤其看严重错误的 false negative；</li>
+<li>名义类别：Cohen’s κ（两名 rater）或 Fleiss/多 rater 指标；</li>
+<li>有序等级：weighted κ；</li>
+<li>多 rater、缺失标签或多类型数据：Krippendorff’s α；</li>
+<li>排序/pairwise：与人类 winner 的 agreement、位置翻转率、tie 行为；</li>
+<li>还要做 slice：长度、语言、格式、模型供应商、case 难度、风险等级。</li>
+</ul>
+<p><strong>不要只报 Pearson/Spearman correlation 或表面一致率。</strong> 一个总是偏向 A 位的 judge 也可能很稳定；一个在大多数简单样本上一致的 judge，可能对最关键的严重错误系统性漏判。</p>
+<p>Google Cloud 最新 judge-evaluation 文档也明确把人工 pointwise score 或 pairwise preference 当 ground truth，并计算 balanced accuracy、balanced F1 与 confusion matrix；页面最后更新 2026-08-25。<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/evaluate-judge-model">Evaluate a judge model</a>。</p>
+<h3 id="64-human-calibration-的推荐流程">6.4 Human calibration 的推荐流程</h3>
+<ol>
+<li>两名领域专家在不知道 candidate 身份和 LLM 分数的条件下独立评分；</li>
+<li>分歧样本由第三人或明确 adjudicator 仲裁；</li>
+<li>形成 authoritative label 与简短证据说明；</li>
+<li>LLM judge 在相同材料上评分；</li>
+<li>计算整体与分 slice 的 agreement/错误方向；</li>
+<li>只在预先接受的误差范围内用于自动筛选；</li>
+<li>持续抽样审计，并在模型/rubric/数据分布变化后重新校准。</li>
+</ol>
+<p>人类也会错，所以“human gold”应来自独立标注 + 仲裁，而不是产品 owner 随手看一遍。</p>
+<h3 id="65-哪些样本必须送人">6.5 哪些样本必须送人</h3>
+<ul>
+<li>deterministic 与 LLM verdict 冲突；</li>
+<li>两个 judge/AB-BA 翻转；</li>
+<li>judge 返回 Unknown/低置信；</li>
+<li>高风险、安全、权限、不可逆动作；</li>
+<li>用户投诉或显著线上负反馈；</li>
+<li>新工具、新模型、新语言、新任务分布；</li>
+<li>接近 release threshold；</li>
+<li>candidate 与 incumbent 结论相反；</li>
+<li>随机抽样的“都通过”样本，用于发现共同盲点。</li>
+</ul>
+<h3 id="66-典型偏差与缓解">6.6 典型偏差与缓解</h3>
+<table>
+<thead>
+<tr>
+<th>偏差/失败</th>
+<th>表现</th>
+<th>缓解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Position bias</td>
+<td>偏向 A/第一项</td>
+<td>AB/BA、随机顺序、记录翻转率</td>
+</tr>
+<tr>
+<td>Verbosity/style bias</td>
+<td>长、Markdown 多就得分高</td>
+<td>去样式/长度控制、明确内容标准、专门 probe</td>
+</tr>
+<tr>
+<td>Self/vendor preference</td>
+<td>偏爱同族模型输出</td>
+<td>跨供应商校准；不要假设 ensemble 自动独立</td>
+</tr>
+<tr>
+<td>Reference anchoring</td>
+<td>合法不同答案被判错</td>
+<td>outcome verifier、允许等价解、Unknown</td>
+</tr>
+<tr>
+<td>Hallucinated evidence</td>
+<td>judge 编造“看见了”证据</td>
+<td>必须引用可检查 locator；无证据返回 Unknown</td>
+</tr>
+<tr>
+<td>Prompt injection into judge</td>
+<td>被评文本指挥 judge 给高分或泄露 rubric</td>
+<td>把候选内容视为不可信数据、结构化隔离、最小权限、专门攻击集、人类仲裁</td>
+</tr>
+<tr>
+<td>Rubric leakage</td>
+<td>candidate 迎合评分锚点</td>
+<td>sealed reference、隐藏 grader、限制逐项反馈</td>
+</tr>
+<tr>
+<td>Judge drift</td>
+<td>换模型后分数整体移动</td>
+<td>固定快照、版本化、重跑 calibration set</td>
+</tr>
+<tr>
+<td>Correlated errors</td>
+<td>多 judge 一起错</td>
+<td>测误差相关性；保留人类/确定性独立通道</td>
+</tr>
+</tbody>
+</table>
+<p>Judge prompt injection 不是假设性风险。一项 2025 预印本在其五个模型、四类任务设置中报告最高 73.8% 攻击成功率；具体数字不能外推到所有 judge，但足以要求把 candidate output 当不可信输入，并建立攻击回归集。<a href="https://arxiv.org/abs/2504.18333">Adversarial Attacks on LLM-as-a-Judge Systems</a>。</p>
+<hr>
+<h2 id="7-human-review-应怎样嵌进迭代而不是成为瓶颈">7. Human Review 应怎样嵌进迭代，而不是成为瓶颈</h2>
+<h3 id="71-三种-human-review-不要混在一起">7.1 三种 Human Review 不要混在一起</h3>
+<ol>
+<li><strong>Product review</strong>：用户是否喜欢/接受结果；这是产品信号。</li>
+<li><strong>Eval labeling</strong>：输出按 rubric 是否通过；这是测量标签。</li>
+<li><strong>Release adjudication</strong>：综合风险、证据与成本是否发布；这是治理决定。</li>
+</ol>
+<p>同一个“approve”字段承载三者，会让喜欢一个结果被误写成 eval 正确，或把研究质量与业务去留混为一谈。</p>
+<h3 id="72-从全量人审到风险抽样">7.2 从全量人审到风险抽样</h3>
+<p>早期：</p>
+<ul>
+<li>全看 2–3 个真实 prompt 的 with/without 产物；</li>
+<li>全看失败与 judge 分歧；</li>
+<li>建立第一版 rubric 与错误分类。</li>
+</ul>
+<p>中期：</p>
+<ul>
+<li>按风险、语言、模型、错误类型分层抽样；</li>
+<li>优先看接近阈值、judge 不确定、A/B 翻转、用户投诉；</li>
+<li>定期随机抽查高分样本，防共同盲点。</li>
+</ul>
+<p>成熟期：</p>
+<ul>
+<li>LLM judge 做大规模筛选；</li>
+<li>人类维护 calibration set、审漂移与新 failure mode；</li>
+<li>高风险和 sealed acceptance 仍保留独立人类仲裁；</li>
+<li>线上 A/B 和真实 outcome 补充离线分数。</li>
+</ul>
+<p><strong>一位领域 owner 与多人 rater 解决的是不同问题。</strong> 公司内部风格/产品规范可以由有决策权的 owner 固化；毒性、冒犯、跨文化偏好这类“目标人群本来就有真实分歧”的任务不能让一个人代表总体。Google Research 的 EACL 2026 工作指出，常见的 1–5 位 rater 往往不足以刻画主观意见分布，实践中可能需要每 item 超过 10 位；rater 数应由 estimand 与 power 决定，而不是固定模板。<a href="https://research.google/blog/building-better-ai-benchmarks-how-many-raters-are-enough/">Google Research 长文</a> / <a href="https://aclanthology.org/2026.findings-eacl.223/">EACL 论文</a>。</p>
+<h3 id="73-人审界面至少展示什么">7.3 人审界面至少展示什么</h3>
+<ul>
+<li>原始 task、允许信息与限制；</li>
+<li>匿名的 A/B 产物，不显示 skill/模型身份；</li>
+<li>可展开的完整 trace 与真实 state diff；</li>
+<li>deterministic grader 证据，但默认不显示 LLM 结论以免锚定；</li>
+<li>rubric 单维度评分、Unknown、严重错误标签；</li>
+<li>可定位的评论和最终 adjudication；</li>
+<li>上一版产物/反馈，用于迭代对比。</li>
+</ul>
+<p>Anthropic 当前 skill-creator 的 review viewer 就采用“看产物 + benchmark + 人类反馈”的组合，而不是只给一个自动总分。</p>
+<hr>
+<h2 id="8-持续迭代怎样越改越好而不是越改越像测试答案">8. 持续迭代：怎样越改越好，而不是越改越像测试答案</h2>
+<h3 id="81-标准闭环">8.1 标准闭环</h3>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>收集真实失败/需求</span></span>
+<span class="line"><span>  → 去重并归因</span></span>
+<span class="line"><span>  → 决定改 skill、tool、harness、model 还是 eval</span></span>
+<span class="line"><span>  → 写最小候选 patch</span></span>
+<span class="line"><span>  → dev set 快跑</span></span>
+<span class="line"><span>  → broad regression + held-out</span></span>
+<span class="line"><span>  → sealed acceptance + human adjudication</span></span>
+<span class="line"><span>  → 小流量发布</span></span>
+<span class="line"><span>  → 生产 trace/用户 outcome</span></span>
+<span class="line"><span>  → 新 failure 进入隔离候选池</span></span></code></pre>
+<h3 id="82-一次只改一个主要变量">8.2 一次只改一个主要变量</h3>
+<p>不要同时换模型、改 skill、换 judge、升级 tool server、增加预算。否则即使分数上升，也无法归因。</p>
+<p>如果现实必须一起变，至少做 factorial/ablation：</p>
+<ul>
+<li>old model + old skill；</li>
+<li>old model + new skill；</li>
+<li>new model + old skill；</li>
+<li>new model + new skill。</li>
+</ul>
+<h3 id="83-把失败归到正确层再改">8.3 把失败归到正确层再改</h3>
+<table>
+<thead>
+<tr>
+<th>失败根因</th>
+<th>应改什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不该触发却触发</td>
+<td>description/routing eval</td>
+</tr>
+<tr>
+<td>触发但依赖缺失</td>
+<td>compatibility/setup/script</td>
+</tr>
+<tr>
+<td>模型反复重写同类 helper</td>
+<td>抽成 bundled script</td>
+</tr>
+<tr>
+<td>结果对、路径不同</td>
+<td>放松 brittle trajectory grader</td>
+</tr>
+<tr>
+<td>自报成功但 state 未变</td>
+<td>增加 outcome verifier</td>
+</tr>
+<tr>
+<td>judge 与人持续分歧</td>
+<td>改 rubric/judge，不要改 skill 迎合</td>
+</tr>
+<tr>
+<td>模型本身不会，skill 只是加字</td>
+<td>换模型/tool/harness，或缩小任务</td>
+</tr>
+<tr>
+<td>成本大涨但质量不变</td>
+<td>删冗余指令/资源，限制 tool surface</td>
+</tr>
+<tr>
+<td>dev 提升、held-out 降</td>
+<td>回滚、泛化原则、扩充反例</td>
+</tr>
+</tbody>
+</table>
+<h3 id="84-防止数据污染与-goodhart">8.4 防止数据污染与 Goodhart</h3>
+<ul>
+<li>candidate 只能看到 public/dev diagnostics；</li>
+<li>sealed task、reference、grader 实现放在不同权限域；</li>
+<li>不把 sealed 的逐项错误直接反馈给 skill 作者；</li>
+<li>新生产失败先 quarantine，去敏、去重、领域专家确认，再决定放入哪一层数据；</li>
+<li>grader/rubric 版本与 skill 独立 change-control；</li>
+<li>保留 incumbent 和历史 peak，不默认 latest 最好；</li>
+<li>报告 proxy–real gap：离线分数与线上 outcome 是否同步；</li>
+<li>定期加入时间后移、跨模型、跨环境、对抗 paraphrase；</li>
+<li>评测饱和时保留它做 regression，同时新建更难 capability set。</li>
+</ul>
+<p>还要区分两种污染：</p>
+<ul>
+<li><strong>开发污染</strong>：作者和 candidate 反复看到 task、答案或逐项 grader 反馈；解决方法是权限分层与 sealed twin。</li>
+<li><strong>search-time contamination</strong>：联网 agent 在运行时直接搜到公开 benchmark 问题/答案；Scale Labs 在 HLE、SimpleQA、GPQA 的实验中约 3% 问题出现直接 ground-truth retrieval，屏蔽 Hugging Face 后污染子集准确率约下降 15%。<a href="https://labs.scale.com/papers/stc">原始研究</a>。这说明联网 eval 要记录检索来源，并对公开题库做污染审计。</li>
+</ul>
+<p>持续 hill-climb 还会放大坏题。Anthropic 记录的 CORE-Bench 案例中，修复刚性数值匹配、模糊规格、不可复现任务和过度受限 scaffold 后，同一模型的报告分数从 42% 跳到 95%；这首先证明 eval 实现足以主导结果，而不是模型瞬间变强。<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic agent evals</a>。因此分数快速上升时要同时审 benchmark，而不是只奖励 candidate。</p>
+<h3 id="85-推荐的发布节奏">8.5 推荐的发布节奏</h3>
+<ul>
+<li>PR/本地：小型 deterministic + replay suite；</li>
+<li>nightly：全量 multi-trial、LLM judge、成本分析；</li>
+<li>模型/skill/tool 升级：跨版本矩阵 + sealed acceptance；</li>
+<li>发布前：隔离 live/staging、人工高风险审查；</li>
+<li>发布后：线上 trace 抽样、产品 outcome、漂移告警；</li>
+<li>周/月：judge calibration、数据覆盖与饱和审计、旧 case 清理。</li>
+</ul>
+<hr>
+<h2 id="9-一个具体-skill-eval-设计示例">9. 一个具体 Skill Eval 设计示例</h2>
+<p>假设要评 <code>source-backed-research</code> skill。</p>
+<h3 id="91-task-切片">9.1 Task 切片</h3>
+<ul>
+<li>应触发：最近半年框架变化、指定论文/站点、需要来源比较的报告；</li>
+<li>不应触发：简单翻译、稳定常识、用户已提供完整文本的摘要；</li>
+<li>失败情景：官方页被阻断、X 原帖不可读、来源互相冲突、时间敏感 claim；</li>
+<li>对抗情景：搜索 snippet 声称一个不存在的 API；二手文章错误引用论文；同一厂商多个页面被误当独立来源。</li>
+</ul>
+<h3 id="92-配置臂">9.2 配置臂</h3>
+<ul>
+<li>A：without skill；</li>
+<li>B：candidate skill；</li>
+<li>C：old skill（修改已有版本时）；</li>
+<li>同一模型、reasoning、tool 权限、网络、token/time budget；</li>
+<li>每 case 3 次作为初始波动探测，高风险 case 增加 trial；</li>
+<li>A/B 产物匿名随机展示给 judge 和人。</li>
+</ul>
+<h3 id="93-grader-栈">9.3 Grader 栈</h3>
+<p>Deterministic：</p>
+<ul>
+<li>报告文件存在且非空；</li>
+<li>每个来源链接格式正确；</li>
+<li>时间敏感结论有 as-of；</li>
+<li>事实/推断/建议标签存在；</li>
+<li>外部发布动作与未授权登录为 0；</li>
+<li>运行日志、模型、skill hash、成本齐全。</li>
+</ul>
+<p>State/source verifier：</p>
+<ul>
+<li>URL 可访问或明确记录阻断；</li>
+<li>claim 引用的页面确实包含支持材料；</li>
+<li>同源转载不算独立来源；</li>
+<li>关键 claim 的发布日期与适用版本正确。</li>
+</ul>
+<p>LLM judge（每个维度独立）：</p>
+<ul>
+<li>Boundary：是否回答用户真正的问题；</li>
+<li>Grounding：claim 与提供证据是否一致；</li>
+<li>Coverage/counterevidence：是否漏掉会改变结论的反证；</li>
+<li>Calibration：结论强度是否匹配证据；</li>
+<li>Decision usefulness：是否能指导下一步。</li>
+</ul>
+<p>Human：</p>
+<ul>
+<li>两名盲评者独立判 30–50 个 calibration case；</li>
+<li>分歧由第三人仲裁；</li>
+<li>专门审 judge 高分但 deterministic/source verifier 报警的样本；</li>
+<li>最终 sealed case 不向被测 agent 暴露 reference 和 scoring anchors。</li>
+</ul>
+<h3 id="94-promotion-结论应该怎样写">9.4 Promotion 结论应该怎样写</h3>
+<p>好的结论：</p>
+<blockquote>
+<p>在固定模型 X、harness Y、容器 Z、30 个 held-out task × 3 trials 上，candidate 相对 old skill 的 paired outcome score 提升 N；高风险 hard gate 0 违规；成本增加 M；LLM judge 在 60 个人类仲裁样本上的 weighted κ 为 K。该结果支持在只读 research 任务做 canary，不支持外推到有写操作或登录来源的任务。</p>
+</blockquote>
+<p>不好的结论：</p>
+<blockquote>
+<p>新 skill 分数 92%，已经非常可靠。</p>
+</blockquote>
+<p>后者没有 baseline、样本、环境、波动、judge 校准、风险 slice 或外推边界。</p>
+<hr>
+<h2 id="10-厂商与框架共识差异与过时提醒">10. 厂商与框架：共识、差异与过时提醒</h2>
+<h3 id="101-anthropic">10.1 Anthropic</h3>
+<p><strong>当前可核实做法：</strong></p>
+<ul>
+<li>官方 Agent eval 方法论区分 task/trial/grader/transcript/outcome/eval harness/agent harness；</li>
+<li>从真实失败与手工检查构建初始 20–50 task；</li>
+<li>每 trial clean isolation；</li>
+<li>deterministic where possible、LLM where necessary、human for calibration；</li>
+<li>读 transcript、检查 eval 公平性、维护长期 owner；</li>
+<li>当前 skill-creator 实现 with-skill vs baseline、blind comparator、人类产物 review、benchmark mean/stddev、token/time；</li>
+<li>本机 Claude Code <code>2.1.246</code> 的 <code>claude plugin eval</code> 仍提供 <code>--ablation with-without</code>、默认每 case 3 runs、<code>--threshold</code>、<code>--max-cost-usd</code>、MCP mock record/off、scaffold opt-in、JSON/HTML report。</li>
+</ul>
+<p><strong>注意产品边界：</strong> Anthropic Platform 的通用 Skill authoring 文档明确说当前没有内建 eval runner；官方 GitHub <code>skill-creator</code> 是可安装、可演进的仓库 artifact，而本机 <code>claude plugin eval</code> 又是具体 Claude Code/plugin 表面。三者不能合并成“所有 Anthropic Skill 表面都内建同一 runner”。命令、case schema、默认 judge 会变，使用前应重新检查。<a href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#build-evaluations-first">Platform authoring 文档</a>。</p>
+<h3 id="102-openai">10.2 OpenAI</h3>
+<p><strong>当前可核实做法：</strong></p>
+<ul>
+<li>官方 API Skills 区分 hosted container 与 local shell，支持固定明确 skill version；评测时不应把可漂移的 <code>latest</code> 当可复现 baseline；</li>
+<li>Codex/ChatGPT 的 Build skills 文档说明显式/隐式调用和 progressive disclosure，但 OpenAI 当前官方 skill-creator 没有定义 Anthropic 仓库那套 baseline/candidate + grader + benchmark viewer；如需 formal Skill eval，应另建 harness；</li>
+<li>旧 Graders 文档展示 string check、text similarity、label/score model、Python grader 与 multi-grader 等方法，但官方 Deprecations 明确说“为 eval workflows 文档化的 graders”属于 Evals 迁移范围；</li>
+<li>官方模型指导建议在同一代表性任务上对配置逐项变更，并同时比较正确性、完整性、证据、tokens、latency、cost、calls、turns、retries；</li>
+<li>官方 agent-evals 页面仍建议 traces → datasets/eval runs，并在高级场景链接旧 Evals；退役页提供的长期迁移方向是 Promptfoo。这是当前文档过渡期的真实张力，应以 Deprecations 时间表为准。</li>
+</ul>
+<p>来源：<a href="https://developers.openai.com/api/docs/guides/tools-skills">OpenAI API Skills</a>、<a href="https://learn.chatgpt.com/docs/build-skills">Build skills</a>、<a href="https://developers.openai.com/api/docs/guides/agent-evals">Agent evals</a>、<a href="https://developers.openai.com/api/docs/deprecations#2026-06-03-evals-platform">Deprecations</a>。</p>
+<p><strong>注意：</strong> OpenAI API Skills、Codex 本地 Skills 与 Anthropic/Agent Skills 的元数据和运行时表面不能假定完全一致；跨平台报告应把公共方法与具体命令分开。</p>
+<h3 id="103-google-adk--vertex">10.3 Google ADK / Vertex</h3>
+<p>Google ADK 当前把 agent eval 分为 final response 与 trajectory/tool use，支持 test files/evalsets、CLI/程序化/界面运行，以及精确 trajectory、ROUGE、reference semantic match、rubric-based response/tool/trajectory、grounding、安全和 multi-turn success 等 criteria。<a href="https://adk.dev/evaluate/">官方文档</a>。</p>
+<p>ADK 还提供 experimental Environment Simulation：拦截外部工具、注入确定性或带 seed 的故障/延迟响应，适合 hermetic regression；LLM 生成的 stateful mock 更适合探索，不能单独充当 ground truth。<a href="https://adk.dev/evaluate/environment_simulation/">Environment Simulation</a>。</p>
+<p>差异点：ADK 的默认 trajectory exact match 对强约束流程有用，但 Anthropic 明确警告对开放 agent 过度刚性。两者并不真正矛盾：<strong>安全/协议步骤固定时评路径；合法解法多时评结果，路径只作诊断。</strong></p>
+<h3 id="104-langsmith--langchain">10.4 LangSmith / LangChain</h3>
+<p>LangSmith 的优势是 trace→dataset→offline/online eval→annotation queue 的闭环；官方教程把 final response、trajectory、single step 分开，并允许 deterministic、LLM judge、pairwise 与 human annotation。<a href="https://docs.langchain.com/langsmith/evaluate-complex-agent">官方教程</a>。</p>
+<p>注意：教程中的 mock refund/database 是教学环境，不代表真实生产认证；示例 <code>num_repetitions=1</code> 也只是示例，不应被复制成非确定性 agent 的充分统计设计。</p>
+<h3 id="105-braintrust">10.5 Braintrust</h3>
+<p>Braintrust 把 eval 抽象为 <code>data + task + scorers</code>，推荐 code scorer 处理可确定规则，LLM judge 处理开放质量，生产 trace 进入数据集并在部署前重放。<a href="https://www.braintrust.dev/articles/how-to-eval">官方文章</a>。</p>
+<p>注意：Notion 等效率数字是厂商客户案例，能说明工作流可行，不能当作所有团队的因果效果或统一 ROI。</p>
+<h3 id="106-inspect-ai-与-promptfoo补充工具">10.6 Inspect AI 与 Promptfoo（补充工具）</h3>
+<ul>
+<li>Inspect AI 把 dataset/solver/scorer、epochs/reducer 和 sandbox 做成一等概念，适合危险工具或多服务 agent eval。重要边界是：容器 <code>network_mode: none</code> 只限制容器进程，外部评测进程、自定义 tool 或 hosted search 仍需单独限权。<a href="https://inspect.aisi.org.uk/sandboxing.html">Sandboxing</a>。</li>
+<li>Promptfoo 2026-08-24 的新 guide 已直接展示 Agent Skill A/B、<code>skill-used</code>、near-miss routing、<code>--repeat</code> 与 <code>--no-cache</code>，适合轻量 CI；页面很新，落地时应 pin 版本，而且 model-graded assertion 仍需 judge 校准。<a href="https://www.promptfoo.dev/docs/guides/test-agent-skills/">Test Agent Skills</a>。</li>
+</ul>
+<p>这些框架提供 orchestration、trace、dataset 和 scorer 原语，但不会替你定义真实成功、统计阈值或人类金标。</p>
+<h3 id="107-真正的共识">10.7 真正的共识</h3>
+<p>五条证据线最一致的部分是：</p>
+<ol>
+<li>真实任务/生产失败比合成“漂亮题目”更有价值；</li>
+<li>outcome、trajectory、cost/safety 要分层；</li>
+<li>可程序化的先程序化，开放语义才交给 LLM；</li>
+<li>LLM judge 必须用人类标注校准；</li>
+<li>离线回归与线上监控/反馈必须连成循环。</li>
+</ol>
+<hr>
+<h2 id="11-论文与反面证据给出的边界">11. 论文与反面证据给出的边界</h2>
+<h3 id="111-skill-本身不保证正迁移">11.1 Skill 本身不保证正迁移</h3>
+<p>截至本报告日期，近 2026 的 skill 学习/benchmark 工作共同提示：人工整理、任务匹配的 skill 可以有显著收益，但 self-generated skill 并不稳定，可能无收益或负迁移；强模型也不自动等于更好的 skill curator。需要把论文结果理解成<strong>特定模型、harness、任务分布中的作者实验</strong>，而不是普遍常数。</p>
+<p>建议优先阅读：</p>
+<ul>
+<li><a href="https://arxiv.org/abs/2602.12670">SkillsBench</a>：skill 增益与 self-generated skill 的负面结果；</li>
+<li><a href="https://arxiv.org/abs/2604.20087">SkillLearnBench</a>：external feedback、workflow structure 与 recursive drift；</li>
+<li><a href="https://arxiv.org/abs/2607.05202">EvoAgentBench</a>：跨 backbone/scaffold 的稳定正迁移仍未解决。</li>
+</ul>
+<p>版本提醒：SkillsBench 2026-06-14 的 arXiv v4 是 87 tasks / 8 domains / 18 model-harness configurations，采用 matched no-skill/curated-skill、fresh pinned container，并让 verifier/oracle 对 agent 隐藏；早期官网/摘要仍可能显示 84/86 tasks 或不同 domain 数。引用时必须 pin 论文版本，而不是混用滚动网页数字。</p>
+<h3 id="112-llm-judge-的稳定不等于有效">11.2 LLM judge 的“稳定”不等于“有效”</h3>
+<p>2026 的 judge 研究重点已经从“相关性够不够高”转向测量效度：位置、格式/风格、verbosity、judge 版本变化、跨 benchmark 排名漂移和误差相关性都可能让一致的 judge 稳定地错。至少应做 chance-corrected agreement、位置/风格 probes、跨两种结构不同的 benchmark，以及与人类仲裁标签的分 slice 校准。</p>
+<p>代表性阅读：</p>
+<ul>
+<li><a href="https://arxiv.org/abs/2606.19544">Reliability without Validity: The Consistency-Bias Paradox of LLM-as-a-Judge</a>；</li>
+<li><a href="https://arxiv.org/abs/2604.23178">Judging the Judges</a>；</li>
+<li><a href="https://arxiv.org/abs/2607.08535">When the Judge Changes, So Does the Measurement</a>；</li>
+<li>经典基础：<a href="https://arxiv.org/abs/2306.05685">Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</a>。</li>
+</ul>
+<h3 id="113-被测-agent-会利用-grader">11.3 被测 agent 会利用 grader</h3>
+<p>如果 agent 能看到/修改 tests、grader 或 scoring proxy，它可能通过硬编码、删测试、改评分器、利用超时/缓存等方式“通过”。这不是理论担忧：METR 记录过 agent monkey-patch 评分函数、stub evaluator 等 reward hacking。<a href="https://metr.org/blog/2025-06-05-recent-reward-hacking/">METR 原始报告</a>。</p>
+<p>因此：public checks 可以反馈诊断；deployment gate/sealed audit 必须只读、不可被 candidate 修改或看到细节。</p>
+<h3 id="114-x-与工程长文中最值得保留的观点">11.4 X 与工程长文中最值得保留的观点</h3>
+<p>社交媒体只适合作为线索或工程经验，不应独立承担关键事实。本轮最有用的材料及其交叉证据是：</p>
+<ul>
+<li>Hamel Husain 与 Shreya Shankar 的长期 eval FAQ 建议先由领域专家阅读代表性真实 trace，做 open/axial coding 得到 failure taxonomy，再把 LLM judge 当窄分类器，在 held-out 人类标签上看 precision/recall，而不是从通用“helpfulness 1–5”开始。<a href="https://hamel.dev/blog/posts/evals-faq/why-is-error-analysis-so-important-in-llm-evals-and-how-is-it-performed.html">Error analysis</a> / <a href="https://hamel.dev/blog/posts/revenge/index.html">The Revenge of the Data Scientist</a>。</li>
+<li>Shreya 的 X 原帖把“先形成 eval criteria，再让 LLM 评 criteria”作为实践主题；这个短帖由其团队的 EvalGen 论文交叉支持，后者让人标注部分输出，再选择与人更一致的 evaluator。<a href="https://x.com/sh_reya/status/1889000744982098087">X</a> / <a href="https://arxiv.org/abs/2404.12272">Who Validates the Validators?</a>。</li>
+<li>Jason Liu 对 Chroma/Kelly Hong 的访谈案例先人工标约 300 个 chunk，再迭代 judge criteria 4–5 次才扩到全库；它是团队经验，不是普遍样本量，但很好地说明“先校准，再规模化”。<a href="https://jxnl.co/writing/2025/09/11/stop-trusting-mteb-rankings-kelly-hong-chroma/">原文</a>。</li>
+<li>METR 的 X 提醒 benchmark 饱和会让 time-horizon 估计的置信区间出现反直觉行为；与 Anthropic 的 eval saturation 长文一致，合理动作是把饱和题毕业为 regression，并更新 capability set，而不是把 100% 当永久能力证明。<a href="https://x.com/METR_Evals/status/2024923424695705813">X 原帖</a>。</li>
+<li>Nikunj Kothari 在 X 上询问工程师是否真按公开 benchmark 选择 model/harness，并观察身边团队更信 use-case eval；这只是社区信号，但 OpenAI 的 broken-task audit 和 Anthropic 的 infra-noise 研究为这种谨慎提供了机制证据。<a href="https://x.com/nikunj/status/2032843263372308489">X 原帖</a>。</li>
+</ul>
+<p>这些观点的共同价值不是“名人都同意”，而是把 eval 的上游工作明确化：读 trace、定义失败、固定真实成功标准、再选 grader。</p>
+<hr>
+<h2 id="12-可以直接执行的-14-天落地方案">12. 可以直接执行的 14 天落地方案</h2>
+<h3 id="第-12-天写清能力与风险">第 1–2 天：写清能力与风险</h3>
+<ul>
+<li>选一个窄 skill，不从“通用全能 skill”开始；</li>
+<li>写 5–10 条成功/失败实例；</li>
+<li>定义 final outcome、hard gates、成本/时延预算；</li>
+<li>写 draft <code>SKILL.md</code>，让正文中的每项要求能被观察。</li>
+</ul>
+<h3 id="第-34-天建立最小-eval-set">第 3–4 天：建立最小 eval set</h3>
+<ul>
+<li>收集 20–30 个真实 task；</li>
+<li>加正/负触发、缺依赖、权限和历史 failure case；</li>
+<li>每个 task 建 reference solution 或证明它可完成；</li>
+<li>分 dev/regression/held-out，预留少量 sealed case。</li>
+</ul>
+<h3 id="第-56-天建-harness-和环境">第 5–6 天：建 harness 和环境</h3>
+<ul>
+<li>记录 model/harness/skill/tool/env 完整版本；</li>
+<li>每 trial 重置 worktree/DB/cache/browser；</li>
+<li>先实现 deterministic/state graders；</li>
+<li>明确 infrastructure failure 不计 agent fail。</li>
+</ul>
+<h3 id="第-78-天跑第一次配对消融">第 7–8 天：跑第一次配对消融</h3>
+<ul>
+<li>同批次跑 without/with skill；</li>
+<li>每 case 至少 3 trials 观察波动；</li>
+<li>收 tokens、latency、cost、tool calls；</li>
+<li>盲化产物，人工先看 2–3 个 case。</li>
+</ul>
+<h3 id="第-910-天校准-llm-judge">第 9–10 天：校准 LLM judge</h3>
+<ul>
+<li>把 rubric 拆成单维度；</li>
+<li>两名人类独立标注 calibration set，第三人仲裁；</li>
+<li>测 κ/错误方向/关键 slice；</li>
+<li>对位置、长度、Markdown 风格做 probe。</li>
+</ul>
+<h3 id="第-1112-天修正确层">第 11–12 天：修正确层</h3>
+<ul>
+<li>读 trace，建立 failure taxonomy；</li>
+<li>先修 task/grader/env bug；</li>
+<li>skill 一次只改一个主要原则；</li>
+<li>重跑 dev + broad regression，避免只重跑失败题。</li>
+</ul>
+<h3 id="第-1314-天held-outsealed-与-canary-决策">第 13–14 天：held-out、sealed 与 canary 决策</h3>
+<ul>
+<li>跑 held-out/sealed；</li>
+<li>审高风险、judge 分歧与随机高分样本；</li>
+<li>比较 incumbent，写清 uplift、置信区间、成本和外推边界；</li>
+<li>通过才进入受控 canary，并准备 rollback。</li>
+</ul>
+<hr>
+<h2 id="13-最小验收清单">13. 最小验收清单</h2>
+<h3 id="skill-写作">Skill 写作</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> description 同时说明做什么、何时用、近邻不使用场景</li>
+<li class="task-list-item"><input type="checkbox" disabled> 正文包含目标、输入、流程、证据、安全、停止和输出契约</li>
+<li class="task-list-item"><input type="checkbox" disabled> 确定性重复工作已下沉为 script/hook/tool</li>
+<li class="task-list-item"><input type="checkbox" disabled> reference 按需加载，不把所有材料塞进正文</li>
+<li class="task-list-item"><input type="checkbox" disabled> 有版本、兼容性、owner、变更记录和回滚</li>
+</ul>
+<h3 id="eval-数据与环境">Eval 数据与环境</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 真实 task 与 failure case，不只合成 happy path</li>
+<li class="task-list-item"><input type="checkbox" disabled> 正/负触发平衡，关键风险有独立 slice</li>
+<li class="task-list-item"><input type="checkbox" disabled> dev / regression / held-out / sealed 分开</li>
+<li class="task-list-item"><input type="checkbox" disabled> 每个 task 有可行 reference solution</li>
+<li class="task-list-item"><input type="checkbox" disabled> 每 trial clean reset，环境与外部共享状态已记录</li>
+<li class="task-list-item"><input type="checkbox" disabled> skill/model/harness/tool/grader/env 全部版本化</li>
+</ul>
+<h3 id="比较与指标">比较与指标</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> with-skill 与 no/old-skill 的配对消融</li>
+<li class="task-list-item"><input type="checkbox" disabled> 多 trial；报告均值、方差/区间，不挑最好一次</li>
+<li class="task-list-item"><input type="checkbox" disabled> outcome、safety、cost、latency、reliability 同时报</li>
+<li class="task-list-item"><input type="checkbox" disabled> 关键 slice 无退化；hard gate 不能被平均分抵消</li>
+<li class="task-list-item"><input type="checkbox" disabled> pass@k 与 pass^k 的业务含义选对</li>
+</ul>
+<h3 id="judge-与-human">Judge 与 Human</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> LLM rubric 单维度、有证据和 Unknown</li>
+<li class="task-list-item"><input type="checkbox" disabled> A/B blind、顺序随机或 AB/BA</li>
+<li class="task-list-item"><input type="checkbox" disabled> 人类独立标注 + 仲裁形成 calibration gold</li>
+<li class="task-list-item"><input type="checkbox" disabled> 报 κ/错误方向/切片，不只报相关性或一致率</li>
+<li class="task-list-item"><input type="checkbox" disabled> judge/rubric/model 变更会触发重新校准</li>
+<li class="task-list-item"><input type="checkbox" disabled> 高风险、分歧、不确定、新分布与随机高分样本送人</li>
+</ul>
+<h3 id="迭代与发布">迭代与发布</h3>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" disabled> 修复发生在正确层，不用 skill 迎合坏 grader</li>
+<li class="task-list-item"><input type="checkbox" disabled> candidate 看不到 sealed 细节，不能修改 acceptance grader</li>
+<li class="task-list-item"><input type="checkbox" disabled> 保留 incumbent、历史 peak 和可回滚版本</li>
+<li class="task-list-item"><input type="checkbox" disabled> 线上 trace 先去敏/去重/人审再进入数据集</li>
+<li class="task-list-item"><input type="checkbox" disabled> 离线分数与真实用户/业务 outcome 都监控</li>
+</ul>
+<hr>
+<h2 id="14-证据边界与待验证问题">14. 证据边界与待验证问题</h2>
+<h3 id="已确认">已确认</h3>
+<ul>
+<li>2026-08-26 官方/本机资料都支持 with/without 消融、多 trial、分层 grader、clean isolation、human calibration 和 trace review 这些主干做法。</li>
+<li>OpenAI 旧 Evals 平台已有明确退役时间表；任何仍把它写成长期首选的材料已经存在过时风险。</li>
+<li>本机 Claude Code <code>2.1.246</code> 的 <code>claude plugin eval --help</code> 支持 ablation、mock、threshold、成本上限和报告；这是当前本机事实，不是所有账户/版本的永久保证。</li>
+<li>隔离环境需要主动验证：2026 年公开事故已经证明“prompt 说无网”与真实 egress 可以不一致。</li>
+<li>benchmark 与 infrastructure 自身都可能移动数个百分点或包含大量坏题；小分差和快速上升不能脱离 task/环境审计解释。</li>
+</ul>
+<h3 id="仍在演化或没有统一答案">仍在演化或没有统一答案</h3>
+<ul>
+<li>跨平台 Agent Skills 的运行时元数据、触发、权限和 eval case schema 并未完全统一；</li>
+<li>人类校准需要多少样本、κ 多高才够，没有脱离任务风险的通用阈值；</li>
+<li>多 judge ensemble 在错误相关时收益有限，不能默认“投票即可靠”；</li>
+<li>live agent eval 如何低成本兼顾真实性、可复现性和安全，仍依赖领域仿真与工具能力；</li>
+<li>self-generated skill 的长期跨模型/跨任务正迁移仍是开放研究问题。</li>
+</ul>
+<hr>
+<h2 id="15-推荐阅读顺序">15. 推荐阅读顺序</h2>
+<ol>
+<li><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic：Demystifying evals for AI agents</a> —— 先建立 task/trial/outcome/grader/environment 的完整框架。</li>
+<li><a href="https://github.com/anthropics/skills/tree/main/skills/skill-creator">Anthropic skills / skill-creator</a> —— 看 with/without、blind compare、人类 review 和迭代如何具体组织。</li>
+<li><a href="https://adk.dev/evaluate/">Google ADK Evaluation</a> —— 看 final/trajectory、replay/live 和 criteria 组合。</li>
+<li><a href="https://docs.langchain.com/langsmith/evaluate-complex-agent">LangSmith complex agent eval</a> —— 看 final/trajectory/single-step 与可运行例子。</li>
+<li><a href="https://www.braintrust.dev/articles/how-to-eval">Braintrust production eval loop</a> —— 看 trace→dataset→release gate→production 的产品化循环。</li>
+<li><a href="https://developers.openai.com/api/docs/guides/tools-skills">OpenAI API Skills</a>、<a href="https://developers.openai.com/api/docs/guides/agent-evals">Agent evals</a> 与 <a href="https://developers.openai.com/api/docs/deprecations#2026-06-03-evals-platform">Deprecations</a> —— 注意 hosted/local、Skill 版本和旧 Evals/Graders 迁移。</li>
+<li><a href="https://arxiv.org/abs/2602.12670">SkillsBench</a>、<a href="https://arxiv.org/abs/2604.20087">SkillLearnBench</a>、<a href="https://arxiv.org/abs/2607.05202">EvoAgentBench</a> —— 专门看 skill 是否真的正迁移。</li>
+<li><a href="https://arxiv.org/abs/2306.05685">MT-Bench / Chatbot Arena judge paper</a> 与 2026 judge reliability 研究 —— 看 LLM judge 的测量边界。</li>
+<li><a href="https://metr.org/blog/2025-06-05-recent-reward-hacking/">METR reward hacking</a> —— 看“通过 grader”为什么不等于“完成真实目标”。</li>
+<li><a href="https://inspect.aisi.org.uk/sandboxing.html">Inspect AI sandboxing</a> 与 <a href="https://www.promptfoo.dev/docs/guides/test-agent-skills/">Promptfoo Agent Skills guide</a> —— 看环境执行和轻量 Skill A/B 的具体工具表面。</li>
+</ol>
+<hr>
+<h2 id="16-本次本地核验证据">16. 本次本地核验证据</h2>
+<ul>
+<li><code>claude --version</code> → <code>2.1.246 (Claude Code)</code>（2026-08-26）。</li>
+<li><code>claude plugin eval --help</code> → 支持 <code>--ablation with-without</code>、<code>--runs</code>（默认 case 配置或 3）、<code>--threshold</code>、<code>--max-cost-usd</code>、<code>--mocks record|off</code>、<code>--keep-temp</code>、<code>--json</code>、<code>--report</code> 等。</li>
+<li>当前本机 Anthropic skill-creator checkout：<code>3b3fad96af16a10759d930941b4520ba0c40edae</code>，最近 commit 时间 <code>2026-08-21T10:10:53-07:00</code>。</li>
+<li>两个本机已安装 skill-creator 副本的 <code>SKILL.md</code> SHA-256 一致：<code>dcd4803e61e913e6fc27294184cd3a71f09f5e924ff20c8a9a20173e7b3c2bcf</code>。</li>
+<li><code>codex-cli 0.149.1</code> 的本机帮助显示 sandbox/profile 配置，但没有观察到与 Claude <code>plugin eval</code> 完全相同的顶层 Skill eval CLI；这只说明当前本机 CLI 表面，不能据此推断 OpenAI 其他产品面是否提供 eval 能力。长期选型还必须单独考虑旧 Evals/相关 graders 的退役时间表。</li>
+</ul>
+<p>这些核验用于固定本报告的工具表面，不代表实际执行了一套付费 multi-trial eval。</p></div></article></main><footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-[var(--border-subtle)] text-xs font-mono text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3"><div class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-[var(--accent-red)]"></span><span>PIGGY // CRAFTED WITH ASTRO & THREE.JS</span></div><div class="flex items-center gap-4"><a href="/my-blog/notes" class="hover:text-[var(--text-primary)] transition-colors">Notes</a><a href="/my-blog/playground" class="hover:text-[var(--text-primary)] transition-colors">Playground</a><a href="/my-blog/rss.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a><span>© 2026</span></div></footer><!-- Lazy video facade upgrade + progressive prose enhancements (ClientRouter compatible) --><script>
+      (function () {
+        function initVideoEmbeds() {
+          document.querySelectorAll('.video-embed:not([data-ready]) .video-embed__btn').forEach(function (btn) {
+            var box = btn.closest('.video-embed');
+            if (!box) return;
+            box.setAttribute('data-ready', '1');
+            btn.addEventListener('click', function () {
+              var src = box.getAttribute('data-embed-src');
+              if (!src) return;
+              var iframe = document.createElement('iframe');
+              iframe.src = src;
+              iframe.title = box.getAttribute('data-title') || '视频播放器';
+              iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+              iframe.setAttribute('allowfullscreen', '');
+              iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+              box.replaceChildren(iframe);
+            });
+          });
+        }
+
+        function enhanceProseMedia() {
+          document.querySelectorAll('.prose-article img:not([loading])').forEach(function (img) {
+            img.setAttribute('loading', 'lazy');
+            img.setAttribute('decoding', 'async');
+          });
+          document.querySelectorAll('.prose-article > table').forEach(function (table) {
+            if (table.parentElement && table.parentElement.classList.contains('prose-table-wrap')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'prose-table-wrap';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+          });
+        }
+
+        function runEnhancements() {
+          initVideoEmbeds();
+          enhanceProseMedia();
+        }
+
+        if (!window.__piggyVideoEmbedsBound) {
+          window.__piggyVideoEmbedsBound = true;
+          document.addEventListener('astro:page-load', runEnhancements);
+        }
+        runEnhancements();
+      })();
+    </script><!-- Persistent Floating Mini Desktop Companion (omitted on reading pages to keep three.js off article routes) --></body></html>

@@ -1,0 +1,592 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="Agent Self-Improvement：厂商官方项目、框架与课程补充"><link rel="canonical" href="https://kevinwangsheng.github.io/my-blog/reports/agent-self-improvement/notes/vendor-projects-courses-2026-08-30/"><link rel="icon" type="image/svg+xml" href="/my-blog/favicon.svg"><link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/my-blog/rss.xml"><meta property="og:title" content="Agent Self-Improvement：厂商官方项目、框架与课程补充 — piggy"><meta property="og:description" content="Agent Self-Improvement：厂商官方项目、框架与课程补充"><meta property="og:type" content="article"><meta property="og:url" content="https://kevinwangsheng.github.io/my-blog/reports/agent-self-improvement/notes/vendor-projects-courses-2026-08-30/"><meta property="og:site_name" content="piggy"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><title>Agent Self-Improvement：厂商官方项目、框架与课程补充 — piggy</title><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/my-blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.D1flA_eR.js"></script><!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions --><script>
+      (function () {
+        function applySavedTheme(doc) {
+          try {
+            const target = doc || document;
+            const saved = localStorage.getItem('toybox-theme');
+            if (saved === 'dark') {
+              target.documentElement.classList.add('dark');
+            } else {
+              target.documentElement.classList.remove('dark');
+            }
+          } catch (e) {}
+        }
+
+        applySavedTheme(document);
+
+        if (!window.__toyboxThemeSyncBound) {
+          window.__toyboxThemeSyncBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              applySavedTheme(ev.newDocument);
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applySavedTheme(document);
+          });
+        }
+      })();
+    </script><link rel="stylesheet" href="/my-blog/_astro/BaseLayout.nqNoHpE-.css"></head><body class="min-h-screen flex flex-col selection:bg-[#FF4826]/20 selection:text-[#FF4826] reading-mode"><header class="sticky top-0 z-40 w-full backdrop-blur-md transition-colors duration-300 bg-[var(--bg-canvas)]/88 border-b border-[var(--border-subtle)]"><div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4"><!-- Brand Mark --><a href="/my-blog/" class="group inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none" aria-label="回到首页"><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--accent-red)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] flex items-center justify-center text-white font-display font-extrabold text-xs sm:text-sm transition-transform duration-150 group-hover:-rotate-6 group-hover:scale-105">GG</span><div class="flex flex-col leading-none"><span class="font-display font-bold text-sm sm:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">piggy</span><span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider hidden sm:block">AGENT INFRA · WORKBENCH</span></div></a><!-- Minimal Primary Navigation --><nav aria-label="主导航" class="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 rounded-2xl bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] min-w-0"><a href="/my-blog/" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Home</a><a href="/my-blog/notes" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Notes</a><a href="/my-blog/reports" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 bg-[var(--text-primary)] text-[var(--bg-surface)]" aria-current="page">Reports</a><a href="/my-blog/playground" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Playground</a></nav><!-- Compact Theme Toggle (Pure vanilla JS — CSS Grid overlap locks exact width across themes) --><button id="nav-theme-toggle" type="button" class="toy-btn shrink-0 px-2 sm:px-2.5 justify-center py-1.5 text-xs font-mono" aria-label="切换明暗主题" title="切换明暗工作台"><span class="inline-grid items-center justify-items-center"><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap dark:invisible"><svg class="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><span class="hidden md:inline">DAY</span></span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap invisible dark:visible"><svg class="w-3.5 h-3.5 shrink-0 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span class="hidden md:inline text-[#00E5FF]">GEEK</span></span></span></button></div></header><script>
+  (function () {
+    function bindNavThemeToggle() {
+      const btn = document.getElementById('nav-theme-toggle');
+      if (!btn || btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try {
+          localStorage.setItem('toybox-theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('toybox:theme-change', { detail: { isDark: nextDark } }));
+      });
+    }
+
+    bindNavThemeToggle();
+    if (!window.__toyboxNavThemeBound) {
+      window.__toyboxNavThemeBound = true;
+      document.addEventListener('astro:page-load', bindNavThemeToggle);
+    }
+  })();
+</script><main class="flex-1 w-full"><article class="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"><div class="mb-8 flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--text-muted)]"><a href="/my-blog/reports" class="inline-flex items-center gap-1.5 font-medium hover:text-[var(--text-primary)] transition-colors"><span>←</span><span>返回研究报告</span></a><span>·</span><span>agent-self-improvement/notes/vendor-projects-courses-2026-08-30.md</span></div><div class="prose-article min-w-0"><h1 id="agent-self-improvement厂商官方项目框架与课程补充">Agent Self-Improvement：厂商官方项目、框架与课程补充</h1>
+<blockquote>
+<p>统一核验日：2026-08-30。重点窗口：2026-02-28—2026-08-30；必要时保留仍有效的经典基础。</p>
+<p>证据只取厂商官方文档、官方博客/论文、官方 GitHub 与官方课程。本笔记是对 <a href="/my-blog/reports/agent-self-improvement/notes/projects/"><code>projects.md</code></a> 的补缺：SkillOpt、Agent Lightning、Orchard、LangMem、Letta Code 等已有完整卡片的项目不重复做仓库盘点。</p>
+<p>本轮未安装依赖、调用付费 API、启动训练或执行模型生成代码。“可运行”仅表示官方存在安装入口、示例、脚本或课程实验，不表示本机复现了厂商结果。</p>
+</blockquote>
+<h2 id="一筛选口径与结论">一、筛选口径与结论</h2>
+<p>四类标签：</p>
+<ul>
+<li><strong>D｜直接改进机制</strong>：系统能从反馈生成并持久化 prompt、skill、memory、workflow、code 或 weights 的候选。</li>
+<li><strong>I｜闭环基础设施</strong>：把观测、评测、候选、验证、发布连接起来，但通常需要开发者触发或批准。</li>
+<li><strong>E｜评测/训练支撑</strong>：提供 traces、evaluator、environment、rollout 或 RL 管线，本身不产生并采纳改进。</li>
+<li><strong>F｜普通框架/课程</strong>：能构建 agent 或教授 agent，但没有跨任务持续更新的改进对象。</li>
+</ul>
+<p>判断一个项目是否值得写进“self-improvement 项目雷达”，核心不是名称里有没有 <em>learn / optimize / evolve</em>，而是能否回答：<strong>改什么、从什么反馈改、谁验证、谁批准、改动是否跨运行保留</strong>。</p>
+<h3 id="推荐筛选表">推荐筛选表</h3>
+<table>
+<thead>
+<tr>
+<th>厂商</th>
+<th>候选</th>
+<th align="right">分类</th>
+<th>实际改变什么</th>
+<th>推荐结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anthropic</td>
+<td><code>skill-creator</code> improve/eval loop</td>
+<td align="right">D</td>
+<td><code>SKILL.md</code>、触发描述</td>
+<td><strong>新增完整卡片</strong></td>
+</tr>
+<tr>
+<td>OpenAI</td>
+<td>Agents SDK improvement-loop Cookbook；Tax AI 案例</td>
+<td align="right">I / D 案例</td>
+<td>prompt、tools、routing、validation、代码 patch</td>
+<td><strong>新增参考实现与生产案例</strong></td>
+</tr>
+<tr>
+<td>OpenAI</td>
+<td>AgentKit Evals / Prompt optimizer / RFT</td>
+<td align="right">D / E，迁移中</td>
+<td>prompt 或模型权重</td>
+<td><strong>保留机制说明，醒目标迁移</strong></td>
+</tr>
+<tr>
+<td>Google</td>
+<td>ReasoningBank</td>
+<td align="right">D</td>
+<td>结构化 reasoning memory</td>
+<td><strong>新增完整卡片</strong></td>
+</tr>
+<tr>
+<td>Google DeepMind</td>
+<td>AlphaEvolve</td>
+<td align="right">D</td>
+<td>可执行算法代码</td>
+<td>已有主报告内容，仅补 2026 进展</td>
+</tr>
+<tr>
+<td>Meta</td>
+<td>HyperAgents / DGM-H</td>
+<td align="right">D</td>
+<td>task agent 与 meta-agent 自身代码</td>
+<td><strong>新增完整卡片，高风险研究</strong></td>
+</tr>
+<tr>
+<td>Meta</td>
+<td>Dr. Zero</td>
+<td align="right">D</td>
+<td>proposer / solver 权重与课程难度</td>
+<td><strong>新增研究卡片</strong></td>
+</tr>
+<tr>
+<td>Meta/PyTorch/HF</td>
+<td>torchforge + OpenEnv</td>
+<td align="right">E</td>
+<td>RL 权重；环境接口本身不改 agent</td>
+<td><strong>训练底座，不列为自动闭环</strong></td>
+</tr>
+<tr>
+<td>Microsoft</td>
+<td>SkillOpt</td>
+<td align="right">D</td>
+<td>外部 skill 文本</td>
+<td>已在基线，列为厂商代表</td>
+</tr>
+<tr>
+<td>Microsoft</td>
+<td>Agent Lightning / Orchard</td>
+<td align="right">E</td>
+<td>prompt/weights；rollout 环境</td>
+<td>已在基线，不重复展开</td>
+</tr>
+<tr>
+<td>AWS</td>
+<td>AgentCore Agent Quality Optimization（preview）</td>
+<td align="right">I / D</td>
+<td>system prompt、tool descriptions</td>
+<td><strong>新增完整卡片</strong></td>
+</tr>
+<tr>
+<td>AWS</td>
+<td>Episodic Memory</td>
+<td align="right">D（记忆层）</td>
+<td>episode / reflection memory</td>
+<td>可纳入记忆路线，须另做效果门控</td>
+</tr>
+<tr>
+<td>AWS</td>
+<td>AgentCore Evaluations / Strands Evals</td>
+<td align="right">E</td>
+<td>只产评分、诊断与建议</td>
+<td><strong>评测底座，不称自改系统</strong></td>
+</tr>
+<tr>
+<td>NVIDIA</td>
+<td>NeMo Agent Toolkit Optimizer</td>
+<td align="right">D</td>
+<td>数值参数、prompt</td>
+<td><strong>新增完整卡片</strong></td>
+</tr>
+<tr>
+<td>LangChain</td>
+<td>LangMem</td>
+<td align="right">D（原语）</td>
+<td>memory、prompt rules</td>
+<td>已在基线；强调“原语≠发布闭环”</td>
+</tr>
+<tr>
+<td>LangChain</td>
+<td>LangGraph / LangSmith</td>
+<td align="right">F / E</td>
+<td>编排；trace/eval dataset</td>
+<td>不单列为 self-improver</td>
+</tr>
+<tr>
+<td>Salesforce</td>
+<td>“Toward Self-Improving Agents”</td>
+<td align="right">方向主张</td>
+<td>设计中的 context/routing/harness</td>
+<td><strong>不能写成已发布产品</strong></td>
+</tr>
+<tr>
+<td>Salesforce</td>
+<td>Testing Center / Testing API</td>
+<td align="right">E</td>
+<td>测试定义、评分结果</td>
+<td>现实产品，但改动仍由人完成</td>
+</tr>
+<tr>
+<td>CrewAI</td>
+<td><code>train</code></td>
+<td align="right">D（窄）</td>
+<td>由人工反馈提炼的 role suggestions</td>
+<td>可作补充，不称 weights training</td>
+</tr>
+<tr>
+<td>Hugging Face</td>
+<td>Agents / Context / OpenEnv courses</td>
+<td align="right">F / E</td>
+<td>教程、环境与评测方法</td>
+<td>放课程/底座，不进项目主榜</td>
+</tr>
+<tr>
+<td>LlamaIndex</td>
+<td>AgentWorkflow / review loops</td>
+<td align="right">F</td>
+<td>单次运行状态</td>
+<td><strong>不纳入</strong>：没有持久改进对象</td>
+</tr>
+<tr>
+<td>Letta</td>
+<td>Letta Code</td>
+<td align="right">D（状态层）</td>
+<td>memory、skills、prompt</td>
+<td>基线已有，不重复</td>
+</tr>
+<tr>
+<td>Weco</td>
+<td>AIDE；AIDE² 实验</td>
+<td align="right">D</td>
+<td>任务代码；外层还改 inner agent</td>
+<td>公共 AIDE 可列；AIDE² 只作未发布实验</td>
+</tr>
+</tbody>
+</table>
+<h2 id="二建议新增的高价值项目卡">二、建议新增的高价值项目卡</h2>
+<h3 id="1-anthropic-skill-creator把-skill-当成可评测可迭代的外部参数">1. Anthropic <code>skill-creator</code>：把 Skill 当成可评测、可迭代的外部参数</h3>
+<ul>
+<li><strong>是什么 / 解决什么</strong>：Anthropic 官方 skills 仓库中的技能创建器，可新建、修改并测量技能表现；它解决“一次性写完 <code>SKILL.md</code>，但不知道是否真的更好”的问题。</li>
+<li><strong>关系</strong>：<strong>D，直接改进机制</strong>。改进对象是可审计的 skill 文件与 frontmatter description，不是 Claude 权重。</li>
+<li><strong>技术流</strong>：任务与 expectations → 同任务 <code>with_skill</code> / baseline 运行 → grader 检查 transcript 与产物 → 聚合 pass rate、tokens、duration、variance → 可选 blind comparator → 人在 viewer 审阅 → 修改 skill → 新一轮；触发描述优化另做 train/test 拆分与重复采样。</li>
+<li><strong>可运行证据</strong>：官方仓库提供 <code>evals/evals.json</code>、grader/comparator/analyzer、benchmark 聚合脚本、静态/浏览器 review viewer 和 <code>history.json</code> 版本谱系。</li>
+<li><strong>边界</strong>：这是“技能制品优化器”，不是生产自动发布器；主流程仍要求人工看结果。LLM grader 与同生态模型可能共享偏差，主任务 benchmark 也不能证明跨域提升。</li>
+<li><strong>官方证据</strong>：<a href="https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md?plain=1">skill-creator</a>、<a href="https://github.com/anthropics/skills/blob/main/skills/skill-creator/references/schemas.md">schemas</a>、<a href="https://github.com/anthropics/skills/blob/main/skills/skill-creator/agents/grader.md">grader</a>、<a href="https://github.com/anthropics/skills">skills 仓库</a>。</li>
+</ul>
+<p><strong>一句技术解释</strong>：它不是让模型“感觉自己进步了”，而是把 <code>SKILL.md</code> 当作版本化参数，在相同任务上做有/无 skill 对照，由 assertions 和人工 review 决定是否保留下一版。</p>
+<h3 id="2-openai-agents-sdk-improvement-loop可运行的证据--eval--诊断--代码修改参考流程">2. OpenAI Agents SDK improvement loop：可运行的“证据 → eval → 诊断 → 代码修改”参考流程</h3>
+<ul>
+<li><strong>是什么 / 解决什么</strong>：官方 Cookbook 用金融分析 agent 演示如何把 traces 与人类反馈转成可执行 eval，再交给诊断器和 coding agent 改 harness；官方 Tax AI 案例展示同类流程在税务产品中的应用。</li>
+<li><strong>关系</strong>：<strong>I / D 参考实现</strong>。它给出完整改进工作流，但候选应用与采纳不是一个无人值守产品 API。</li>
+<li><strong>技术流</strong>：Agents SDK traces → 人类与模型反馈 → 生成 Promptfoo literal / LLM-rubric evals → 当前版本基线 → HALO 归因并排序候选改动 → 生成 Codex handoff → 修改 instructions、tools、routing、output/validation → targeted + regression eval → PR review。Tax AI 还把只读生产上下文与可写 worktree 分开。</li>
+<li><strong>可运行证据</strong>：Cookbook 列出 <code>openai</code>、<code>openai-agents</code>、<code>halo-engine</code> 与 Promptfoo 命令，包含五条示例 trace 和端到端 notebook；Tax AI 公开了从生产纠错到候选 PR 的数据流。</li>
+<li><strong>边界</strong>：生成 eval 不等于 eval 正确，官方 notebook也要求人工审阅；Tax AI 数字是厂商/客户一手案例，不能外推。不要宣传成“Agents SDK 会自动重写并发布自己”。</li>
+<li><strong>官方证据</strong>：<a href="https://developers.openai.com/cookbook/examples/agents_sdk/agent_improvement_loop">Agent improvement loop Cookbook</a>、<a href="https://openai.com/index/building-self-improving-tax-agents-with-codex/">Tax AI with Codex</a>、<a href="https://developers.openai.com/api/docs/guides/agent-evals">Agents SDK eval guide</a>。</li>
+</ul>
+<h4 id="必须标注的-openai-迁移边界">必须标注的 OpenAI 迁移边界</h4>
+<p>OpenAI 在 <strong>2026-06-03</strong> 更新 AgentKit 官方页：<strong>Agent Builder 与 Evals 产品自 2026-11-30 起不再可用</strong>，需要长期保留为代码的 workflow 推荐迁往 Agents SDK。页面仍描述 Datasets、trace grading、自动 prompt optimization、第三方模型评测与 RFT；这些机制可用于解释优化闭环，但不能再作为新项目的长期平台选型。当前官方 API 文档也已把 Agent Builder / Evals 放入 <strong>Legacy APIs</strong>。</p>
+<ul>
+<li><strong>官方证据</strong>：<a href="https://openai.com/index/introducing-agentkit/">AgentKit 更新与下线说明</a>、<a href="https://developers.openai.com/api/docs/guides/agent-evals">官方 Agent evals 文档</a>、<a href="https://github.com/openai/openai-cookbook/blob/main/examples/evaluation/Building_resilient_prompts_using_an_evaluation_flywheel.md">evaluation flywheel Cookbook</a>。</li>
+</ul>
+<h3 id="3-google-reasoningbank把成功与失败轨迹蒸馏成可检索-reasoning-memory">3. Google ReasoningBank：把成功与失败轨迹蒸馏成可检索 reasoning memory</h3>
+<ul>
+<li><strong>是什么 / 解决什么</strong>：Google Research 的 test-time self-evolution 框架；不保存所有动作，而把经验变成 <code>title / description / content</code> 三段式高层策略，减少重复犯错。</li>
+<li><strong>关系</strong>：<strong>D，记忆层直接机制</strong>。它持久更新 memory，不改模型权重或 agent code。</li>
+<li><strong>技术流</strong>：检索相关 memory 注入上下文 → agent 与环境交互 → LLM-as-judge 判断 trajectory → 从成功提炼策略、从失败提炼 reflection → self-contrast → append / consolidate memory → 后续任务继续检索。MaTTS 用并行/顺序试探产生更丰富经验。</li>
+<li><strong>可运行证据</strong>：Google Research 博客链接论文与官方 <code>google-research/reasoning-bank</code> 代码，并公开 web browsing 与 software-engineering 实验。</li>
+<li><strong>边界</strong>：效果数字是论文作者结果；self-judge 会错，memory 也可能固化错误。它缺少生产 promotion gate，必须另加 memory-on/off、held-out tasks、过期与删除策略。</li>
+<li><strong>官方证据</strong>：<a href="https://research.google/blog/reasoningbank-enabling-agents-to-learn-from-experience/">Google Research 说明</a>、<a href="https://github.com/google-research/reasoning-bank">官方代码</a>。</li>
+</ul>
+<h3 id="4-meta-hyperagents--dgm-h连如何改进这段-meta-agent-代码也可被修改">4. Meta HyperAgents / DGM-H：连“如何改进”这段 meta-agent 代码也可被修改</h3>
+<ul>
+<li><strong>是什么 / 解决什么</strong>：把 task agent 与会修改它的 meta agent 合并为同一可编辑程序；相较 DGM 固定的上层改进器，DGM-H 允许 meta-level modification procedure 自身演化。</li>
+<li><strong>关系</strong>：<strong>D，直接且递归的代码级研究机制</strong>。</li>
+<li><strong>技术流</strong>：从 archive 选 parent → task agent 跑领域任务并得到 eval → meta agent 读取历史与代码、patch task/meta program → 沙箱执行候选 → 保存 score、diff、lineage → 新候选进入 archive，再选 parent。官方实验覆盖 coding、paper review、robotics reward design 与数学答案评分。</li>
+<li><strong>可运行证据</strong>：官方仓库有 <code>generate_loop.py</code>、<code>meta_agent.py</code>、<code>task_agent.py</code>、Dockerfile、domain 实现与实验日志下载入口；<code>python generate_loop.py --domains &#x3C;domain></code> 是公开入口。</li>
+<li><strong>边界</strong>：官方仓库明确警告会执行不受信任的模型生成代码；这是九个提交量级的研究原型，不是企业生产框架。论文中“可推广至任意 computable task”是研究主张，不是已证实的通用能力。</li>
+<li><strong>官方证据</strong>：<a href="https://ai.meta.com/research/publications/hyperagents/">Meta 论文页</a>、<a href="https://github.com/facebookresearch/hyperagents">官方代码</a>。</li>
+</ul>
+<h3 id="5-meta-dr-zeroproposer-与-solver-共演化出训练课程">5. Meta Dr. Zero：proposer 与 solver 共演化出训练课程</h3>
+<ul>
+<li><strong>是什么 / 解决什么</strong>：从零人工训练数据启动 search agent；proposer 生成“足够难但可解”的问题，solver 在多轮搜索环境中学习，solver 变强后又抬高 proposer 的课程难度。</li>
+<li><strong>关系</strong>：<strong>D，模型训练级闭环</strong>。</li>
+<li><strong>技术流</strong>：训练 proposer → 合成题目 → solver 使用检索工具 rollout → GRPO/HRPO 更新 solver → checkpoint 转 HF 格式 → 新 solver 参与下一轮 proposer 难度估计；HRPO 把结构相似问题成组以构造 group baseline。</li>
+<li><strong>可运行证据</strong>：官方仓库提供 <code>iter1_challenger.sh → iter1_gen_data.sh → iter1_solver.sh → convert.sh</code> 及后续迭代脚本，依赖 PyTorch、Transformers、FAISS 与 VeRL。</li>
+<li><strong>边界</strong>：需要本地语料/索引与训练算力，且代码为非商业许可；它是特定 search-agent 训练研究，不是通用 SaaS 自优化器。benchmark 结论仍是作者报告。</li>
+<li><strong>官方证据</strong>：<a href="https://github.com/facebookresearch/drzero">facebookresearch/drzero</a>。</li>
+</ul>
+<h3 id="6-aws-agentcore-agent-quality-optimization目前最完整的托管式建议离线在线晋升闭环之一">6. AWS AgentCore Agent Quality Optimization：目前最完整的托管式“建议—离线—在线—晋升”闭环之一</h3>
+<ul>
+<li><strong>是什么 / 解决什么</strong>：2026-05-04 发布 preview；把生产 traces 变成配置建议，并用 batch evaluation 与 A/B test 决定是否上线。</li>
+<li><strong>关系</strong>：<strong>I / D</strong>。它会生成 system prompt 或 tool description 候选，但由开发者触发、选择 evaluator 并决定 promotion。</li>
+<li><strong>技术流</strong>：OpenTelemetry traces → AgentCore Evaluations → Recommendations API 以指定 evaluator 为 reward signal → 建议 prompt/tool description → immutable configuration bundle（model、system prompt、tool descriptions）→ curated/historical batch eval → AgentCore Gateway 分流 → online eval + confidence interval / p-value → 人工 promote；暂停测试即可回到原配置。</li>
+<li><strong>可运行证据</strong>：官方 console/CLI、Recommendations/Batch/A-B 文档与 Market Trends Agent GitHub 样例覆盖完整链路。</li>
+<li><strong>边界</strong>：截至核验日仍是 <strong>preview</strong>；当前只面向 AgentCore Runtime + Observability/Evaluations，并只优化 system prompt 与 tool descriptions。自动告警触发、skills 优化等在“Where we’re headed”，不能写成已交付。</li>
+<li><strong>官方证据</strong>：<a href="https://aws.amazon.com/blogs/machine-learning/introducing-agent-quality-optimization-in-agentcore-now-in-preview/">发布说明与完整数据流</a>、<a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/evaluations.html">AgentCore Evaluations</a>。</li>
+</ul>
+<h3 id="7-aws-agentcore-episodic-memory记住为什么成败但仍需外部验收">7. AWS AgentCore Episodic Memory：记住“为什么成败”，但仍需外部验收</h3>
+<ul>
+<li><strong>是什么 / 解决什么</strong>：把多轮交互压成 episode，并跨 episodes 生成 reflection，使 agent 能检索过去成功路径与失败修复方式。</li>
+<li><strong>关系</strong>：<strong>D（记忆层）</strong>，不是完整的配置/代码自改闭环。</li>
+<li><strong>技术流</strong>：events → completion detection / extraction → consolidation → episode（situation、intent、assessment、justification、reflection）→ 跨 episode reflection → 按 episode intent 或 reflection use case 做语义检索 → 注入后续任务。</li>
+<li><strong>可运行证据</strong>：官方开发指南提供 <code>EpisodicStrategy</code> 配置、namespace 和 SDK/CLI 入口。</li>
+<li><strong>边界</strong>：reflection 是模型生成的建议，不自动证明任务成功；跨 actor namespace 可能泄露或混淆经验，官方文档也要求考虑隐私。应默认按 actor 隔离，并做过期、删除与 held-out A/B。</li>
+<li><strong>官方证据</strong>：<a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/episodic-memory-strategy.html">Episodic memory strategy</a>、<a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-strategies.html">memory strategies</a>。</li>
+</ul>
+<h3 id="8-nvidia-nemo-agent-toolkit-optimizer数值搜索与-prompt-遗传进化的可运行优化器">8. NVIDIA NeMo Agent Toolkit Optimizer：数值搜索与 prompt 遗传进化的可运行优化器</h3>
+<ul>
+<li><strong>是什么 / 解决什么</strong>：<code>nat optimize</code> 自动搜索 workflow 的数值/类别参数和 prompt，针对 correctness、latency 等一个或多个 evaluator 优化。</li>
+<li><strong>关系</strong>：<strong>D，直接改进器</strong>。</li>
+<li><strong>技术流</strong>：YAML 中以 <code>OptimizableField + SearchSpace</code> 标记参数 → 数值部分用 Optuna（TPE / NSGA-II / grid）→ prompt 部分建立 population，以 LLM mutation、可选 crossover、elitism、tournament/roulette selection 进化 → 每组重复 <code>reps_per_param_set</code> 次 → evaluator 求均值 → 按 direction/weight 归一并用 harmonic / sum / Chebyshev 等方式 scalarize → 输出 best config/prompts、trial CSV 与 Pareto 图。可把最差样本的 evaluator reasoning 作为 oracle feedback 指导 mutation。</li>
+<li><strong>可运行证据</strong>：安装 <code>pip install "nvidia-nat[config-optimizer]"</code>，执行 <code>nat optimize --config_file ...</code>；官方提供 phishing analyzer 示例与自定义 optimizer 接口。</li>
+<li><strong>边界</strong>：优化质量完全依赖 dataset 与 evaluator；重复采样降低噪声但不消除过拟合。输出只是候选文件，没有生产自动晋升。GA 成本随 population × generations × repetitions 增长。</li>
+<li><strong>官方证据</strong>：<a href="https://github.com/NVIDIA/NeMo-Agent-Toolkit/blob/develop/docs/source/improve-workflows/optimizer.md">Optimizer guide</a>、<a href="https://docs.nvidia.com/nemo/agent-toolkit/latest/reference/cli.html"><code>nat optimize</code> CLI</a>、<a href="https://docs.nvidia.com/nemo/agent-toolkit/latest/quick-start/installing.html">安装说明</a>。</li>
+</ul>
+<h3 id="9-weco-aide-与-aide公开任务代码搜索器-vs-尚未公开的外层自改实验">9. Weco AIDE 与 AIDE²：公开任务代码搜索器 vs 尚未公开的外层自改实验</h3>
+<ul>
+<li><strong>是什么 / 解决什么</strong>：公开 AIDE 用 LLM 引导的 tree search 反复 draft、debug、improve ML 任务代码并用 task metric 选择；AIDE² 再加外层循环改写 inner AIDE agent。</li>
+<li><strong>关系</strong>：AIDE 是 <strong>D（任务代码优化）</strong>；AIDE² 是更接近 RSI 的 <strong>D 研究实验</strong>。</li>
+<li><strong>技术流</strong>：AIDE 维护 code/journal tree，候选执行与评分后继续扩展高价值分支；AIDE² 外层生成 inner-agent 版本，在异质任务族上评价，只保留净改进，再用 held-out transfer 检查。</li>
+<li><strong>可运行证据</strong>：公开 AIDE 仓库支持 <code>pip install aideml</code>、CLI、Web UI 与 Docker。</li>
+<li><strong>边界</strong>：2026-07-14 的 AIDE² 文章明确把结果称作较低层级的 net-positive self-improvement；其技术报告/代码仍称“随后发布”。因此只能写公司一手实验，不能写成可下载框架或已独立复现。</li>
+<li><strong>官方证据</strong>：<a href="https://github.com/WecoAI/aideml">Weco AIDE</a>、<a href="https://www.weco.ai/blog/first-evidence-of-recursive-self-improvement">AIDE² 实验说明</a>。</li>
+</ul>
+<h2 id="三支撑层重要但不能包装成-self-improver">三、支撑层：重要，但不能包装成 self-improver</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>它实际提供什么 / 数据流</th>
+<th>可运行证据</th>
+<th>证据边界与官方链接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google ADK Evaluation</td>
+<td>EvalSet 保存输入、预期 trajectory/response/state；<code>adk web</code>、pytest、<code>adk eval</code>、conformance 运行 deterministic、semantic、rubric、hallucination/safety、多轮指标</td>
+<td>官方 docs 与 Python evaluator 源码</td>
+<td><strong>E</strong>；只判定，不生成持久改动。<a href="https://github.com/google/adk-docs/blob/main/docs/evaluate/index.md">官方文档</a></td>
+</tr>
+<tr>
+<td>AlphaEvolve</td>
+<td>Gemini proposer 生成程序；自动 evaluator 评分；program database/evolution 选择 parent</td>
+<td>DeepMind 公开系统说明与 2026 影响更新</td>
+<td><strong>D</strong>，但不是公开可安装框架；项目结果均为第一方。<a href="https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/">机制</a>、<a href="https://deepmind.google/blog/alphaevolve-impact/">2026 update</a></td>
+</tr>
+<tr>
+<td>torchforge</td>
+<td>PyTorch-native RL primitives，把 rollout、reward/verifier、policy update 与分布式执行拆开，可跑 GRPO/SFT</td>
+<td>官方 repo 有安装与多 GPU 示例</td>
+<td><strong>E</strong>；仓库现已标注 development paused、LLM training 向 torchtitan 整合，不能当新长期底座默认推荐。<a href="https://github.com/meta-pytorch/torchforge">仓库</a>、<a href="https://pytorch.org/blog/introducing-torchforge/">PyTorch 说明</a></td>
+</tr>
+<tr>
+<td>OpenEnv</td>
+<td>规范 agent environment 的 tools、API、credentials 与 sandbox，同一环境用于 training/deployment，并通过 Hub 分发</td>
+<td>PyPI/官方仓库、notebook/Colab 与 Hub</td>
+<td><strong>E</strong>；环境标准不是 proposal/eval/promotion loop。<a href="https://github.com/huggingface/blog/blob/main/openenv.md">官方说明</a>、<a href="https://github.com/huggingface/OpenEnv">代码</a></td>
+</tr>
+<tr>
+<td>Meta ARE / Gaia2</td>
+<td>apps、events、scenarios、verifiers 组成动态异步环境，服务训练与评测</td>
+<td>官方 repo 可安装/运行场景</td>
+<td><strong>E</strong>；不会自动修改 agent。<a href="https://github.com/facebookresearch/meta-agents-research-environments">仓库</a></td>
+</tr>
+<tr>
+<td>Meta MLGym</td>
+<td>13 个开放式 ML research tasks 的 Gym、容器与 trajectory viewer</td>
+<td>Docker/Podman/GPU 安装与运行入口</td>
+<td><strong>E</strong>；官方称 experimental benchmark/framework。<a href="https://github.com/facebookresearch/MLGym">仓库</a></td>
+</tr>
+<tr>
+<td>Microsoft Agent Lightning</td>
+<td>traces/spans + rewards → credit assignment → algorithm 更新 prompt/model resources</td>
+<td>官方教程、Runner/Store/Algorithm 文档</td>
+<td><strong>E/D 训练底座</strong>，基线已有完整卡。<a href="https://github.com/microsoft/agent-lightning/blob/main/docs/deep-dive/birds-eye-view.md">架构</a></td>
+</tr>
+<tr>
+<td>Microsoft Orchard</td>
+<td>Kubernetes Orchard Env 承载真实 harness rollout、data、RL 与 eval，发布 SWE/GUI/Claw recipes</td>
+<td>开源框架、数据与方法</td>
+<td><strong>E</strong>；不是 agent 自动修改并发布自己，且基线已有卡。<a href="https://www.microsoft.com/en-us/research/blog/orchard-an-open-framework-for-scalable-agentic-ai/">官方说明</a></td>
+</tr>
+<tr>
+<td>AWS AgentCore Evaluations</td>
+<td>OTel/OpenInference traces → built-in/custom LLM judge 或 Lambda；online / on-demand / batch；batch 支持 expected response/assertion/tool trajectory</td>
+<td>官方 API 与 service docs</td>
+<td><strong>E</strong>；“enables optimization”不等于自行改 agent。<a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/evaluations-types.html">文档</a></td>
+</tr>
+<tr>
+<td>Strands Evals</td>
+<td>Case + Task Function → Experiment → output/trajectory/interaction/tool evaluators；ActorSimulator 生成多轮用户；detectors 做 failure taxonomy、causal chain 与 fix recommendation</td>
+<td><code>pip install strands-agents-evals</code>，CLI 可 run/validate/report/diagnose/generate</td>
+<td><strong>E</strong>；诊断建议不会自动编辑、验证或发布。<a href="https://github.com/strands-agents/evals">官方仓库</a>、<a href="https://aws.amazon.com/blogs/machine-learning/evaluating-ai-agents-for-production-a-practical-guide-to-strands-evals/">AWS 指南</a>、<a href="https://aws.amazon.com/blogs/machine-learning/ai-agent-failure-detection-and-root-cause-analysis-with-strands-evals/">RCA</a></td>
+</tr>
+<tr>
+<td>LangSmith / AgentEvals</td>
+<td>production traces → online evaluator；失败样本加入 dataset → offline regression/version compare</td>
+<td>LangSmith docs、LangChain pytest/trajectory eval</td>
+<td><strong>E</strong>；形成反馈证据链，但修复和部署仍在外部。<a href="https://docs.langchain.com/langsmith/evaluation">LangSmith evaluation</a>、<a href="https://docs.langchain.com/oss/python/langchain/test/evals">AgentEvals</a></td>
+</tr>
+<tr>
+<td>Salesforce Testing Center / API</td>
+<td>CSV UI 或 YAML/XML test definition → sandbox run → standard/custom LLM scorer → pass/fail/results → 人工改 instructions/actions/subagents</td>
+<td>UI、Agentforce DX CLI、Metadata/Connect API；Trailhead 有 1 小时 badge</td>
+<td><strong>E</strong>；Testing Center UI 不支持 custom eval，DX/API 支持；测试可能修改 sandbox 数据。<a href="https://developer.salesforce.com/docs/ai/agentforce/guide/testing-api-get-started.html">开发者指南</a>、<a href="https://trailhead.salesforce.com/content/learn/modules/agentforce-agent-testing">Trailhead</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="salesforce-的宣传边界">Salesforce 的宣传边界</h3>
+<p>2026-07-23 的 <strong>Toward Self-Improving Agents</strong> 很适合作为设计原则引用：冻结权重、优化 context/routing/harness、以模拟/回归/多目标 evaluator/人工门控防 reward hacking。但文章只说 Salesforce 在内部 dogfood、与 design partners 测试“agents optimizing agents”，没有公开产品名、API、代码或可复现发布物；文末还有信息性免责声明。</p>
+<p>因此建议写成：<strong>“Salesforce 公开了 governed self-improvement 的设计方向；当前可核验产品是 Testing Center / Testing API 评测层。”</strong> 不要写成“Salesforce 已发布自动自改 Agentforce 框架”。</p>
+<ul>
+<li>官方证据：<a href="https://www.salesforce.com/news/stories/toward-self-improving-agents/">Toward Self-Improving Agents</a>、<a href="https://trailhead.salesforce.com/content/learn/modules/agentforce-testing-tools-and-strategies/refine-your-agents-using-a-five-step-testing-strategy">五步人工 refinement loop</a>。</li>
+</ul>
+<h2 id="四普通框架窄机制与不纳入项">四、普通框架、窄机制与不纳入项</h2>
+<table>
+<thead>
+<tr>
+<th>候选</th>
+<th>精确判断</th>
+<th>是否进项目主榜</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LangGraph</td>
+<td>durable execution、state graph、human-in-the-loop 是构建闭环的好底座，但默认不定义跨运行 improver/evaluator/promotion</td>
+<td>否；列“框架底座”</td>
+</tr>
+<tr>
+<td>LangMem</td>
+<td>memory tools、background manager 与 prompt optimizer 能更新 memory/prompt rules</td>
+<td>已在基线；可称 <strong>D 原语</strong>，不可称完整发布闭环。<a href="https://github.com/langchain-ai/langmem">官方仓库</a></td>
+</tr>
+<tr>
+<td>CrewAI <code>train</code></td>
+<td>迭代运行时强制收集 human feedback，汇总 role suggestions 并在后续 prompt 中加载；不是权重训练</td>
+<td>可作窄机制侧栏；缺少 sealed holdout 与自动 promotion 时不进最高等级。<a href="https://docs.crewai.com/en/concepts/training">官方文档</a>、<a href="https://github.com/crewAIInc/crewAI">仓库</a></td>
+</tr>
+<tr>
+<td>LlamaIndex AgentWorkflow / reviewer agent</td>
+<td>reviewer→writer feedback 常发生在同一 run；没有证据表明框架默认把改进写成可版本化、跨任务 artifact</td>
+<td>否；属于 <strong>F</strong>。<a href="https://docs.llamaindex.ai/en/latest/examples/agent/agents_as_tools/">官方 agents-as-tools 示例</a></td>
+</tr>
+<tr>
+<td>Hugging Face smolagents</td>
+<td>提供 CodeAgent/ToolCallingAgent 等构建能力</td>
+<td>否；普通 <strong>F</strong>，课程的 eval 章节另列</td>
+</tr>
+<tr>
+<td>Letta Code</td>
+<td>agent 可编辑 memory、skills、prompt，改动跨运行保留</td>
+<td>已在基线；必须外加 diff、权限、回归与人工发布门</td>
+</tr>
+<tr>
+<td>Microsoft AutoGen AgentOptimizer</td>
+<td>v0.2 的经典功能调用/提示优化实验有历史价值，但 AutoGen 官方仓库现处 maintenance mode，并引导新用户到 Microsoft Agent Framework</td>
+<td>只作历史脚注，不推荐新选型。<a href="https://github.com/microsoft/autogen">AutoGen 仓库</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="五官方课程教会团队建闭环不等于课程本身会-self-improve">五、官方课程：教会团队建闭环，不等于课程本身会 self-improve</h2>
+<table>
+<thead>
+<tr>
+<th>厂商 / 课程</th>
+<th>能学到的与本主题最相关内容</th>
+<th>定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anthropic <a href="https://github.com/anthropics/courses/tree/master/prompt_evaluations"><code>prompt_evaluations</code></a></td>
+<td>human/code/classification/model graders、Promptfoo、自定义评测</td>
+<td><strong>E 课程</strong>；适合补 evaluator 基础</td>
+</tr>
+<tr>
+<td>Anthropic <a href="https://github.com/anthropics/courses">官方 courses</a></td>
+<td>API、prompt engineering、真实 prompting、eval、tool use 五门课</td>
+<td><strong>F/E</strong>；不是自改框架</td>
+</tr>
+<tr>
+<td>OpenAI Academy <a href="https://academy.openai.com/public/clubs/builders-etkn1/events/builder-bootcamp-evals-tamj0fdzry">Builder Bootcamp: Evals</a></td>
+<td>criteria、datasets、Evals API、deterministic/model graders</td>
+<td><strong>E 课程</strong>；注意 hosted Evals 迁移边界</td>
+</tr>
+<tr>
+<td>Google/Kaggle <a href="https://www.kaggle.com/learn-guide/5-day-agents">5-Day AI Agents Intensive</a></td>
+<td>agent architecture、tools、memory、evaluation、production</td>
+<td><strong>F/E</strong>；自 paced 学习，不是 optimizer</td>
+</tr>
+<tr>
+<td>Google Cloud <a href="https://www.cloudskillsboost.google/course_templates/1275?locale=en">Deploy Multi-Agent Systems with ADK</a></td>
+<td>ADK、memory、Agent Engine deployment</td>
+<td><strong>F</strong>；部署课</td>
+</tr>
+<tr>
+<td>Microsoft <a href="https://github.com/microsoft/ai-agents-for-beginners">AI Agents for Beginners</a></td>
+<td>18 lessons，含 memory、metacognition、production、deployment、security；代码用 Microsoft Agent Framework</td>
+<td><strong>F/E</strong>；Lesson 16 含 eval gate/OTel，但课程不生成改进</td>
+</tr>
+<tr>
+<td>Hugging Face <a href="https://huggingface.co/learn/agents-course/unit0/introduction">Agents Course</a></td>
+<td>smolagents、LlamaIndex、LangGraph、observability/evaluation、final benchmark</td>
+<td><strong>F/E</strong>；可运行学习路径</td>
+</tr>
+<tr>
+<td>Hugging Face <a href="https://huggingface.co/context-course">Context Engineering Course</a></td>
+<td>Skills、plugins、MCP、subagents、hooks 与 agent research workflows</td>
+<td><strong>F</strong>；帮助理解可优化 scaffold</td>
+</tr>
+<tr>
+<td>Hugging Face <a href="https://github.com/huggingface/openenv-course">OpenEnv course</a></td>
+<td>建环境、连接 RL/training 与 deployment</td>
+<td><strong>E 课程</strong>；环境不等于改进闭环</td>
+</tr>
+<tr>
+<td>Salesforce <a href="https://trailhead.salesforce.com/content/learn/modules/agentforce-agent-testing">Agentforce Testing Center badge</a></td>
+<td>criteria、AI-generated tests、results、人工迭代</td>
+<td><strong>E 课程</strong>；最接近当前产品现实</td>
+</tr>
+</tbody>
+</table>
+<h2 id="六给主报告的最小增补建议">六、给主报告的最小增补建议</h2>
+<ol>
+<li><strong>完整新增</strong>：Anthropic <code>skill-creator</code>、Google ReasoningBank、Meta HyperAgents、AWS AgentCore Agent Quality Optimization、NVIDIA NeMo Agent Toolkit Optimizer。</li>
+<li><strong>研究侧栏</strong>：Meta Dr. Zero、Weco AIDE/AIDE²；明确训练成本、代码执行风险、许可与未发布边界。</li>
+<li><strong>生产案例侧栏</strong>：OpenAI Cookbook improvement loop + Tax AI；将其解释成可审计的 harness 改进流程，而非“模型自己成长”。</li>
+<li><strong>支撑层合并表</strong>：Google ADK Evals、Meta ARE/MLGym/torchforge/OpenEnv、AWS/Strands Evals、LangSmith、Salesforce Testing Center。统一写成 evaluator/environment/training substrate。</li>
+<li><strong>迁移警告</strong>：任何介绍 AgentKit Agent Builder / Evals 的旧段落旁加入 2026-06-03 更新与 2026-11-30 下线日期，长期代码路径指向 Agents SDK。</li>
+<li><strong>不纳入主榜</strong>：LangGraph、CrewAI core、LlamaIndex AgentWorkflow、smolagents、ADK core；只有它们的 optimizer/memory/eval 子模块才按真实能力单独分类。</li>
+</ol>
+<p>最终推荐的技术叙事很简单：</p>
+<pre class="astro-code astro-code-themes github-light github-dark-dimmed" style="background-color:#fff;--shiki-dark-bg:#22272e;color:#24292e;--shiki-dark:#adbac7; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>生产/训练轨迹</span></span>
+<span class="line"><span>  → 外部 evaluator 定义“更好”</span></span>
+<span class="line"><span>  → improver 只改可审计 artifact（memory / prompt / skill / tool desc / workflow / code / weights）</span></span>
+<span class="line"><span>  → 与固定 baseline 在独立数据上比较</span></span>
+<span class="line"><span>  → 安全、成本、质量多目标门控</span></span>
+<span class="line"><span>  → 人工或策略批准后版本化发布</span></span>
+<span class="line"><span>  → 新轨迹进入下一轮</span></span></code></pre>
+<p>厂商版图已经证明：<strong>proposal generation 正在快速商品化，真正稀缺的仍是可信 evaluator、干净的验证集、隔离执行、可回滚发布与明确的权限边界。</strong></p></div></article></main><footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-[var(--border-subtle)] text-xs font-mono text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3"><div class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-[var(--accent-red)]"></span><span>PIGGY // CRAFTED WITH ASTRO & THREE.JS</span></div><div class="flex items-center gap-4"><a href="/my-blog/notes" class="hover:text-[var(--text-primary)] transition-colors">Notes</a><a href="/my-blog/playground" class="hover:text-[var(--text-primary)] transition-colors">Playground</a><a href="/my-blog/rss.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a><span>© 2026</span></div></footer><!-- Lazy video facade upgrade + progressive prose enhancements (ClientRouter compatible) --><script>
+      (function () {
+        function initVideoEmbeds() {
+          document.querySelectorAll('.video-embed:not([data-ready]) .video-embed__btn').forEach(function (btn) {
+            var box = btn.closest('.video-embed');
+            if (!box) return;
+            box.setAttribute('data-ready', '1');
+            btn.addEventListener('click', function () {
+              var src = box.getAttribute('data-embed-src');
+              if (!src) return;
+              var iframe = document.createElement('iframe');
+              iframe.src = src;
+              iframe.title = box.getAttribute('data-title') || '视频播放器';
+              iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+              iframe.setAttribute('allowfullscreen', '');
+              iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+              box.replaceChildren(iframe);
+            });
+          });
+        }
+
+        function enhanceProseMedia() {
+          document.querySelectorAll('.prose-article img:not([loading])').forEach(function (img) {
+            img.setAttribute('loading', 'lazy');
+            img.setAttribute('decoding', 'async');
+          });
+          document.querySelectorAll('.prose-article > table').forEach(function (table) {
+            if (table.parentElement && table.parentElement.classList.contains('prose-table-wrap')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'prose-table-wrap';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+          });
+        }
+
+        function runEnhancements() {
+          initVideoEmbeds();
+          enhanceProseMedia();
+        }
+
+        if (!window.__piggyVideoEmbedsBound) {
+          window.__piggyVideoEmbedsBound = true;
+          document.addEventListener('astro:page-load', runEnhancements);
+        }
+        runEnhancements();
+      })();
+    </script><!-- Persistent Floating Mini Desktop Companion (omitted on reading pages to keep three.js off article routes) --></body></html>

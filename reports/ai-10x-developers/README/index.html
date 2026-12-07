@@ -1,0 +1,190 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="AI 10x 开发者调研"><link rel="canonical" href="https://kevinwangsheng.github.io/my-blog/reports/ai-10x-developers/README/"><link rel="icon" type="image/svg+xml" href="/my-blog/favicon.svg"><link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/my-blog/rss.xml"><meta property="og:title" content="AI 10x 开发者调研 — piggy"><meta property="og:description" content="AI 10x 开发者调研"><meta property="og:type" content="article"><meta property="og:url" content="https://kevinwangsheng.github.io/my-blog/reports/ai-10x-developers/README/"><meta property="og:site_name" content="piggy"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><title>AI 10x 开发者调研 — piggy</title><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/my-blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.D1flA_eR.js"></script><!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions --><script>
+      (function () {
+        function applySavedTheme(doc) {
+          try {
+            const target = doc || document;
+            const saved = localStorage.getItem('toybox-theme');
+            if (saved === 'dark') {
+              target.documentElement.classList.add('dark');
+            } else {
+              target.documentElement.classList.remove('dark');
+            }
+          } catch (e) {}
+        }
+
+        applySavedTheme(document);
+
+        if (!window.__toyboxThemeSyncBound) {
+          window.__toyboxThemeSyncBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              applySavedTheme(ev.newDocument);
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applySavedTheme(document);
+          });
+        }
+      })();
+    </script><link rel="stylesheet" href="/my-blog/_astro/BaseLayout.nqNoHpE-.css"></head><body class="min-h-screen flex flex-col selection:bg-[#FF4826]/20 selection:text-[#FF4826] reading-mode"><header class="sticky top-0 z-40 w-full backdrop-blur-md transition-colors duration-300 bg-[var(--bg-canvas)]/88 border-b border-[var(--border-subtle)]"><div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4"><!-- Brand Mark --><a href="/my-blog/" class="group inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none" aria-label="回到首页"><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--accent-red)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] flex items-center justify-center text-white font-display font-extrabold text-xs sm:text-sm transition-transform duration-150 group-hover:-rotate-6 group-hover:scale-105">GG</span><div class="flex flex-col leading-none"><span class="font-display font-bold text-sm sm:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">piggy</span><span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider hidden sm:block">AGENT INFRA · WORKBENCH</span></div></a><!-- Minimal Primary Navigation --><nav aria-label="主导航" class="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 rounded-2xl bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] min-w-0"><a href="/my-blog/" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Home</a><a href="/my-blog/notes" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Notes</a><a href="/my-blog/reports" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 bg-[var(--text-primary)] text-[var(--bg-surface)]" aria-current="page">Reports</a><a href="/my-blog/playground" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Playground</a></nav><!-- Compact Theme Toggle (Pure vanilla JS — CSS Grid overlap locks exact width across themes) --><button id="nav-theme-toggle" type="button" class="toy-btn shrink-0 px-2 sm:px-2.5 justify-center py-1.5 text-xs font-mono" aria-label="切换明暗主题" title="切换明暗工作台"><span class="inline-grid items-center justify-items-center"><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap dark:invisible"><svg class="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><span class="hidden md:inline">DAY</span></span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap invisible dark:visible"><svg class="w-3.5 h-3.5 shrink-0 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span class="hidden md:inline text-[#00E5FF]">GEEK</span></span></span></button></div></header><script>
+  (function () {
+    function bindNavThemeToggle() {
+      const btn = document.getElementById('nav-theme-toggle');
+      if (!btn || btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try {
+          localStorage.setItem('toybox-theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('toybox:theme-change', { detail: { isDark: nextDark } }));
+      });
+    }
+
+    bindNavThemeToggle();
+    if (!window.__toyboxNavThemeBound) {
+      window.__toyboxNavThemeBound = true;
+      document.addEventListener('astro:page-load', bindNavThemeToggle);
+    }
+  })();
+</script><main class="flex-1 w-full"><article class="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"><div class="mb-8 flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--text-muted)]"><a href="/my-blog/reports" class="inline-flex items-center gap-1.5 font-medium hover:text-[var(--text-primary)] transition-colors"><span>←</span><span>返回研究报告</span></a><span>·</span><span>ai-10x-developers/README.md</span></div><div class="prose-article min-w-0"><h1 id="ai-10x-开发者调研">AI 10x 开发者调研</h1>
+<blockquote>
+<p>专题:顶尖开发者如何把 AI 用成生产力杠杆——他们的工作流、思维模型与策略。
+v1:2026-08-24(11 个并行调研代理);v2:2026-08-25(新增 3 个专题代理:2026 前沿 / 验证规模化 / eval 体系,并重构主报告)。</p>
+</blockquote>
+<h2 id="主题报告">主题报告</h2>
+<ul>
+<li><a href="/my-blog/reports/ai-10x-developers/themes/how-top-developers-use-ai/">如何用好 AI:顶尖开发者的共同模式与分歧(v2)</a> —— 总报告:2026 前沿 + 验证规模化为主体,2025 基础层压缩为速查</li>
+<li><a href="/my-blog/reports/ai-10x-developers/themes/verification-at-scale/">验证规模化:不逐行看代码,信任从哪来</a> —— 七层验证栈、三个真实完整配置、未解决清单</li>
+<li><a href="/my-blog/reports/ai-10x-developers/themes/frontier-2026-scan/">2026 年 4-8 月前沿雷达</a> —— 只收最近四个月的新概念/新做法/新工具,含噪声甄别</li>
+<li><a href="/my-blog/reports/ai-10x-developers/themes/eval-and-ai-review/">eval 体系与自动评审</a> —— 评审产品图谱、merge gate 政策、judge 可靠性、对抗性</li>
+<li><a href="/my-blog/reports/ai-10x-developers/themes/sources-and-counterpoints/">横向证据与反面证据</a> —— 官方方法论精读、补充人物速写、METR 等校准证据(v1)</li>
+</ul>
+<h2 id="个人报告">个人报告</h2>
+<table>
+<thead>
+<tr>
+<th>人物</th>
+<th>一句话定位</th>
+<th>报告</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Boris Cherny</td>
+<td>Claude Code 创造者(Anthropic)</td>
+<td><a href="/my-blog/reports/ai-10x-developers/people/boris-cherny/">people/boris-cherny.md</a></td>
+</tr>
+<tr>
+<td>Ryan Lopopolo</td>
+<td>“harness engineering” 提出者,OpenAI 官方博文作者,现 Google Cloud</td>
+<td><a href="/my-blog/reports/ai-10x-developers/people/ryan-lopopolo/">people/ryan-lopopolo.md</a></td>
+</tr>
+<tr>
+<td>Simon Willison</td>
+<td>Datasette 作者,AI 辅助编程领域最高产的方法论作者</td>
+<td><a href="/my-blog/reports/ai-10x-developers/people/simon-willison/">people/simon-willison.md</a></td>
+</tr>
+<tr>
+<td>Armin Ronacher</td>
+<td>Flask 作者,从怀疑者到重度 agentic coding 布道者</td>
+<td><a href="/my-blog/reports/ai-10x-developers/people/armin-ronacher/">people/armin-ronacher.md</a></td>
+</tr>
+<tr>
+<td>Mitchell Hashimoto</td>
+<td>HashiCorp 联创、Ghostty 作者,务实派</td>
+<td><a href="/my-blog/reports/ai-10x-developers/people/mitchell-hashimoto/">people/mitchell-hashimoto.md</a></td>
+</tr>
+<tr>
+<td>Thorsten Ball</td>
+<td>《Writing an Interpreter in Go》作者,Amp 联创,「300 行代码构建 agent」</td>
+<td><a href="/my-blog/reports/ai-10x-developers/people/thorsten-ball/">people/thorsten-ball.md</a></td>
+</tr>
+<tr>
+<td>Steve Yegge</td>
+<td>CHOP/《Vibe Coding》书作者,多 agent 编排激进派</td>
+<td><a href="/my-blog/reports/ai-10x-developers/people/steve-yegge/">people/steve-yegge.md</a></td>
+</tr>
+<tr>
+<td>Kent Beck</td>
+<td>TDD 之父,augmented coding 提出者</td>
+<td><a href="/my-blog/reports/ai-10x-developers/people/kent-beck/">people/kent-beck.md</a></td>
+</tr>
+<tr>
+<td>Peter Steinberger</td>
+<td>PSPDFKit 创始人,最高强度并行 agent 实践者之一</td>
+<td><a href="/my-blog/reports/ai-10x-developers/people/peter-steinberger/">people/peter-steinberger.md</a></td>
+</tr>
+<tr>
+<td>Geoffrey Huntley</td>
+<td>Ralph 技术(agent 循环通宵跑)发明者</td>
+<td><a href="/my-blog/reports/ai-10x-developers/people/geoffrey-huntley/">people/geoffrey-huntley.md</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="视频解读">视频解读</h2>
+<ul>
+<li><a href="/my-blog/reports/ai-10x-developers/matt-pocock-ai-coding-workflow/matt-pocock-ai-coding-workflow.html">Matt Pocock：AI 编码工作流完整演示</a>（2026-04-24，1:36:30）—— 需求拷问、PRD、Kanban 垂直切片、Ralph 循环、TDD 与自动审查的完整流程；目录内另有早期提示词版作对照</li>
+</ul>
+<h2 id="阅读建议">阅读建议</h2>
+<ul>
+<li>想知道最近几个月的新东西 → themes/frontier-2026-scan.md。</li>
+<li>想解决「产能扩大后怎么验证/eval,不逐行看代码」 → themes/verification-at-scale.md(核心)+ themes/eval-and-ai-review.md(产品与政策)。</li>
+<li>想快速抓住共性 → 主题总报告 v2。</li>
+<li>想学具体工作流 → Boris Cherny(官方正统)、Peter Steinberger(极限并行)、Simon Willison(方法论最全)。</li>
+<li>想理解底层原理 → Thorsten Ball(agent 祛魅)、Kent Beck(测试作为护栏)。</li>
+<li>想看激进玩法与边界 → Steve Yegge、Geoffrey Huntley。</li>
+<li>想要冷静校准 → sources-and-counterpoints.md + 主报告 v2 §6 的新增反例。</li>
+</ul>
+<h2 id="说明">说明</h2>
+<ul>
+<li>每份报告标注了出处;未经查证的内容标「未确认」。</li>
+<li>个人报告是 2026-08-24 的档案快照;主题报告 v2 截至 2026-08-25。领域变化极快,注意时效。</li>
+</ul></div></article></main><footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-[var(--border-subtle)] text-xs font-mono text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3"><div class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-[var(--accent-red)]"></span><span>PIGGY // CRAFTED WITH ASTRO & THREE.JS</span></div><div class="flex items-center gap-4"><a href="/my-blog/notes" class="hover:text-[var(--text-primary)] transition-colors">Notes</a><a href="/my-blog/playground" class="hover:text-[var(--text-primary)] transition-colors">Playground</a><a href="/my-blog/rss.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a><span>© 2026</span></div></footer><!-- Lazy video facade upgrade + progressive prose enhancements (ClientRouter compatible) --><script>
+      (function () {
+        function initVideoEmbeds() {
+          document.querySelectorAll('.video-embed:not([data-ready]) .video-embed__btn').forEach(function (btn) {
+            var box = btn.closest('.video-embed');
+            if (!box) return;
+            box.setAttribute('data-ready', '1');
+            btn.addEventListener('click', function () {
+              var src = box.getAttribute('data-embed-src');
+              if (!src) return;
+              var iframe = document.createElement('iframe');
+              iframe.src = src;
+              iframe.title = box.getAttribute('data-title') || '视频播放器';
+              iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+              iframe.setAttribute('allowfullscreen', '');
+              iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+              box.replaceChildren(iframe);
+            });
+          });
+        }
+
+        function enhanceProseMedia() {
+          document.querySelectorAll('.prose-article img:not([loading])').forEach(function (img) {
+            img.setAttribute('loading', 'lazy');
+            img.setAttribute('decoding', 'async');
+          });
+          document.querySelectorAll('.prose-article > table').forEach(function (table) {
+            if (table.parentElement && table.parentElement.classList.contains('prose-table-wrap')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'prose-table-wrap';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+          });
+        }
+
+        function runEnhancements() {
+          initVideoEmbeds();
+          enhanceProseMedia();
+        }
+
+        if (!window.__piggyVideoEmbedsBound) {
+          window.__piggyVideoEmbedsBound = true;
+          document.addEventListener('astro:page-load', runEnhancements);
+        }
+        runEnhancements();
+      })();
+    </script><!-- Persistent Floating Mini Desktop Companion (omitted on reading pages to keep three.js off article routes) --></body></html>
