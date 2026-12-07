@@ -18,6 +18,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const formattedDate = entry.data.publishedAt.toISOString().slice(0, 10);
 const updatedDate = entry.data.updated ? entry.data.updated.toISOString().slice(0, 10) : null;
 const readingMinutes = estimateReadingTime(entry.body);
+const interactiveHref = entry.data.interactive ? withBase(entry.data.interactive) : null;
 ---
 
 <BaseLayout
@@ -80,6 +81,19 @@ const readingMinutes = estimateReadingTime(entry.body);
               </span>
             ))}
           </div>
+
+          {interactiveHref && (
+            <div class="pt-2">
+              <a
+                href={interactiveHref}
+                target="_blank"
+                rel="noopener"
+                class="toy-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono"
+              >
+                打开完整交互版 ↗
+              </a>
+            </div>
+          )}
         </header>
 
         <!-- Collapsible Mobile TOC (visible below lg) -->
@@ -152,6 +166,21 @@ const readingMinutes = estimateReadingTime(entry.body);
         </aside>
       )}
     </div>
+
+    {entry.data.embed && interactiveHref && (
+      <section class="mt-12" aria-label="交互版全文">
+        <div class="mb-3 flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
+          <span>INTERACTIVE // 交互版全文</span>
+          <a href={interactiveHref} target="_blank" rel="noopener" class="normal-case tracking-normal hover:text-[var(--text-primary)]">新窗口打开 ↗</a>
+        </div>
+        <iframe
+          src={interactiveHref}
+          title={`${entry.data.title}（交互版）`}
+          loading="lazy"
+          class="w-full h-[85vh] rounded-2xl border-[1.5px] border-[var(--border-strong)] bg-white"
+        ></iframe>
+      </section>
+    )}
   </article>
 
   <!-- Minimal 2D GG Bond Corner Reading Progress Widget (Zero 3D / Zero Framework JS) -->

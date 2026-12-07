@@ -26,7 +26,6 @@ export const GET: APIRoute = async ({ site }) => {
   const staticUrls: Array<{ loc: string; lastmod?: string }> = [
     { loc: new URL(withBase('/'), origin).href, lastmod: latestDate },
     { loc: new URL(withBase('/notes'), origin).href, lastmod: latestDate },
-    { loc: new URL(withBase('/reports'), origin).href },
     { loc: new URL(withBase('/playground'), origin).href },
   ];
 

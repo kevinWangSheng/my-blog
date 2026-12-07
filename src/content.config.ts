@@ -11,17 +11,11 @@ const notes = defineCollection({
     tags: z.array(z.string()).default([]),
     series: z.string().optional(),
     updated: z.coerce.date().optional(),
+    // 交互版 HTML（public/ 下的站内路径，如 /notes/interactive/xxx.html）
+    interactive: z.string().optional(),
+    // true 时在正文下方全宽嵌入交互版
+    embed: z.boolean().default(false),
   }),
 });
 
-// 从 /Volumes/sd710/report 迁移的研究报告文字版（原样 Markdown，无统一 frontmatter）
-const reports = defineCollection({
-  loader: glob({
-    pattern: '**/*.md',
-    base: './src/content/reports',
-    generateId: ({ entry }) => entry.replace(/\.md$/, ''),
-  }),
-  schema: z.looseObject({ title: z.string().optional() }),
-});
-
-export const collections = { notes, reports };
+export const collections = { notes };

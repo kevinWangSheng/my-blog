@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katelyn Lesse（Anthropic）·《How Anthropic builds software in 2026》</title>
+<style>
+:root{color-scheme:light dark}body{margin:0;background:#faf9f6;color:#1c1b19;font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",system-ui,sans-serif}main{max-width:820px;margin:0 auto;padding:40px 20px 80px}a{color:#c2410c}h1,h2,h3{line-height:1.3}h2{margin-top:2.2em;padding-bottom:.3em;border-bottom:1px solid #e7e5e4}pre{background:#f5f5f4;padding:12px 14px;border-radius:8px;overflow:auto;font-size:13px}code{font-size:.9em}table{border-collapse:collapse;display:block;overflow-x:auto;font-size:14px}th,td{border:1px solid #e7e5e4;padding:6px 10px;vertical-align:top}blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid #d6d3d1;color:#57534e}img{max-width:100%}.back{font:13px ui-monospace,monospace;color:#78716c;text-decoration:none}@media (prefers-color-scheme:dark){body{background:#1a1918;color:#e7e5e4}a{color:#fb923c}pre{background:#292524}th,td,h2{border-color:#44403c}blockquote{border-color:#57534e;color:#a8a29e}}
+</style>
+</head>
+<body><main>
+<a class="back" href="/my-blog/notes/">← 返回技术笔记库</a>
+<h1 id="katelyn-lesseanthropichow-anthropic-builds-software-in-2026">Katelyn Lesse（Anthropic）·《How Anthropic builds software in 2026》</h1>
+<blockquote>
+<p><strong>来源</strong>：<em>The Pragmatic Engineer</em> Podcast（<code>2026-11-25</code>，1:50:45）· <a href="https://www.youtube.com/watch?v=9oNvKMd7xJo">YouTube 原片</a> · <a href="./source/transcript.txt">原始逐字稿</a> · <a href="./index.html">HTML 深度图解报告</a><br>
+<strong>受访者</strong>：Katelyn Lesse（Anthropic 平台工程负责人，掌管承载 100% Claude Token 的核心 Messages API 与 Claude Code / Desktop 基础设施；曾任 Stripe Capital 与 Betterment 工程负责人）<br>
+<strong>定位</strong>：补齐本库第 6 大实践流派——<strong>「前沿大厂生产级平台实践」</strong>。</p>
+</blockquote>
+<hr>
+<h2 id="核心内容结构详见-indexhtml-含-4-幅架构图">核心内容结构（详见 <a href="./index.html">index.html</a> 含 4 幅架构图）</h2>
+<ol>
+<li><strong>平台底座与 Rust 大跃进</strong> <code>[07:04–23:40]</code>：Messages API 承载全部内外流量；超级碗广告叠加高并发引发 CPU Crunch；对比 Betterment / Stripe 放弃 Java 的历史，在无 Rust 专家情况下 5–6 个月完成重写（75% 模型写 + 25% 反向学）；后期通过 Lint/静态分析强制跨组双写。</li>
+<li><strong>隐私安全影子流量验证与 80/20 法则</strong> <code>[23:40–31:11]</code>：严禁查看用户 Prompt/Completion，改为“推理前状态比对 + 返回 Token Count 校验 + Python Front Door 报错回退”；~80% Agent PR 无需逐行深读。</li>
+<li><strong>Managed Agents 第一性原理重写</strong> <code>[44:35–53:59]</code>：果断推倒“沙箱内起 Claude Code”的 V1，重构为 Durable Server + 独立 Session Storage + 按需临时沙箱 + Sidecar Proxy/Vault 出站 JIT 注入凭证，平均 CPU 降至 ~1/3。</li>
+<li><strong>Anthropic 内部软件工厂闭环</strong> <code>[31:11–44:35, 53:59–1:24:13]</code>：MCP 接通全量内部系统重塑 Onboarding；Two-Pizza 团队（5–10 人，更资深）+ Slack 单一 Claude；Claude 风险分类器取代强制人工 Code Review；CI 自动修绿、环境 QA Agent、On-call 降噪与预诊断；三层工具加速体系（中央 <code>Scion</code> → 平台加速 → 基层自发造轮子）；PM 上线缓存诊断面板但仍由小团队兜底。</li>
+<li><strong>招聘、职级与晋升重构</strong> <code>[1:24:13–1:33:21]</code>：产品与平台团队全面淘汰传统算法手写面试，试水 Agent 协作评估；全员 MTS 数字职级告别“工期≈复杂度”旧代理，回归硬核系统结果与跨组协调力。</li>
+<li><strong>工程师身份危机与新心智模型</strong> <code>[1:33:21–1:50:45]</code>：从“敲键盘写代码”转向“野心定义者 × 跨团队/Agent 协同网 × 底层安全护栏专家”；拓展至多 Agent 医药/法律协作与 MHS 硬件标准；推荐书目《Project Hail Mary》。</li>
+</ol>
+</main></body>
+</html>
