@@ -1,0 +1,538 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="data-agent 在 data-eng-bench、DataAgentBench、LiveSQLBench 上的全部分数、配对比较、花费和失败归因，包括不显著的结果。"><link rel="canonical" href="https://kevinwangsheng.github.io/my-blog/notes/data-agent-evals/"><link rel="icon" type="image/svg+xml" href="/my-blog/favicon.svg"><link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/my-blog/rss.xml"><meta property="og:title" content="data-agent 评测细节：三个榜单、消融与失败归因 — piggy"><meta property="og:description" content="data-agent 在 data-eng-bench、DataAgentBench、LiveSQLBench 上的全部分数、配对比较、花费和失败归因，包括不显著的结果。"><meta property="og:type" content="article"><meta property="og:url" content="https://kevinwangsheng.github.io/my-blog/notes/data-agent-evals/"><meta property="og:site_name" content="piggy"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><title>data-agent 评测细节：三个榜单、消融与失败归因 — piggy</title><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/my-blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.D1flA_eR.js"></script><!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions --><script>
+      (function () {
+        function applySavedTheme(doc) {
+          try {
+            const target = doc || document;
+            const saved = localStorage.getItem('toybox-theme');
+            if (saved === 'dark') {
+              target.documentElement.classList.add('dark');
+            } else {
+              target.documentElement.classList.remove('dark');
+            }
+          } catch (e) {}
+        }
+
+        applySavedTheme(document);
+
+        if (!window.__toyboxThemeSyncBound) {
+          window.__toyboxThemeSyncBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              applySavedTheme(ev.newDocument);
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applySavedTheme(document);
+          });
+        }
+      })();
+    </script><link rel="stylesheet" href="/my-blog/_astro/BaseLayout.Cr28M55P.css"></head><body class="min-h-screen flex flex-col selection:bg-[#FF4826]/20 selection:text-[#FF4826] reading-mode"><header class="sticky top-0 z-40 w-full backdrop-blur-md transition-colors duration-300 bg-[var(--bg-canvas)]/88 border-b border-[var(--border-subtle)]"><div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4"><!-- Brand Mark --><a href="/my-blog/" class="group inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none" aria-label="回到首页"><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--accent-red)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] flex items-center justify-center text-white font-display font-extrabold text-xs sm:text-sm transition-transform duration-150 group-hover:-rotate-6 group-hover:scale-105">GG</span><div class="flex flex-col leading-none"><span class="font-display font-bold text-sm sm:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">piggy</span><span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider hidden sm:block">AGENT INFRA · WORKBENCH</span></div></a><!-- Minimal Primary Navigation --><nav aria-label="主导航" class="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 rounded-2xl bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] min-w-0"><a href="/my-blog/" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Home</a><a href="/my-blog/notes" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 bg-[var(--text-primary)] text-[var(--bg-surface)]" aria-current="page">Notes</a><a href="/my-blog/playground" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Playground</a></nav><!-- Compact Theme Toggle (Pure vanilla JS — CSS Grid overlap locks exact width across themes) --><button id="nav-theme-toggle" type="button" class="toy-btn shrink-0 px-2 sm:px-2.5 justify-center py-1.5 text-xs font-mono" aria-label="切换明暗主题" title="切换明暗工作台"><span class="inline-grid items-center justify-items-center"><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap dark:invisible"><svg class="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><span class="hidden md:inline">DAY</span></span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap invisible dark:visible"><svg class="w-3.5 h-3.5 shrink-0 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span class="hidden md:inline text-[#00E5FF]">GEEK</span></span></span></button></div></header><script>
+  (function () {
+    function bindNavThemeToggle() {
+      const btn = document.getElementById('nav-theme-toggle');
+      if (!btn || btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try {
+          localStorage.setItem('toybox-theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('toybox:theme-change', { detail: { isDark: nextDark } }));
+      });
+    }
+
+    bindNavThemeToggle();
+    if (!window.__toyboxNavThemeBound) {
+      window.__toyboxNavThemeBound = true;
+      document.addEventListener('astro:page-load', bindNavThemeToggle);
+    }
+  })();
+</script><main class="flex-1 w-full"><article class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"><!-- Back link --><div class="mb-8"><a href="/my-blog/notes/data-agent" class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><span>←</span><span>返回《data-agent：一个上了 DataAgentBench 榜单的开源 data agent》</span></a></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"><!-- Main Article Column --><div class="lg:col-span-8 max-w-[68ch] w-full min-w-0"><header class="mb-8 pb-8 border-b border-[var(--border-subtle)] space-y-4"><div class="flex flex-wrap items-center gap-2.5 text-xs font-mono"><span class="px-2.5 py-0.5 rounded-md font-semibold bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]">长文</span><span class="text-[var(--text-muted)]">2026-12-14</span><span class="text-[var(--text-muted)]">·</span><span class="text-[var(--text-muted)]">阅读约 5 分钟</span></div><h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-[1.2] text-[var(--text-primary)]">data-agent 评测细节：三个榜单、消融与失败归因</h1><p class="text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">data-agent 在 data-eng-bench、DataAgentBench、LiveSQLBench 上的全部分数、配对比较、花费和失败归因，包括不显著的结果。</p><div class="flex flex-wrap gap-1.5 pt-1"><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#data-agent</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#evals</span></div></header><!-- Collapsible Mobile TOC (visible below lg) --><details class="lg:hidden mb-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] group"><summary class="px-4 py-3 cursor-pointer select-none list-none flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]"><span>ON THIS PAGE // 目录 (10)</span><span class="transition-transform duration-200 group-open:rotate-180" aria-hidden="true">▾</span></summary><nav aria-label="文章目录" class="px-4 pb-4 pt-2 border-t border-[var(--border-subtle)] space-y-2 text-sm max-h-72 overflow-y-auto"><a href="#怎么分开发集和留出集" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">怎么分开发集和留出集</a><a href="#data-eng-benchdbt-任务" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">data-eng-bench（dbt 任务）</a><a href="#留出集消融全部不显著" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">留出集消融：全部不显著</a><a href="#开发集为什么评测时推荐关掉验证者" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">开发集：为什么评测时推荐关掉验证者</a><a href="#开发集分数怎么变的" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">开发集分数怎么变的</a><a href="#全量提交用" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">全量（提交用）</a><a href="#dataagentbench跨库查数" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">DataAgentBench（跨库查数）</a><a href="#livesqlbenchpostgresql含管理题" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">LiveSQLBench（PostgreSQL，含管理题）</a><a href="#花费" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">花费</a><a href="#已知限制摘录" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">已知限制（摘录）</a></nav></details><!-- Static Markdown Body with Shiki Dual-Theme Highlighting --><div class="prose-article"><blockquote>
+<p>本页是《data-agent》第三节的展开。所有运行都用同一个模型 <code>deepseek-flash</code>，在一台 6 核 8 GB 的 Linux 服务器上跑；比较用按题配对的 bootstrap，95% 区间；准确率后的 ± 是标准误；LiveSQLBench 的 ± 是三次运行的标准差。</p>
+</blockquote>
+<h2 id="怎么分开发集和留出集">怎么分开发集和留出集</h2>
+<ul>
+<li><strong>data-eng-bench</strong>：开发前就切好。开发集是榜单自带的 <code>fast-30</code>（30 题），失败逐条读、驱动修复；留出集从剩下 73 题按难度分层抽 30 题，种子在 git 里，<strong>只看汇总分，从不看逐题失败</strong>。</li>
+<li><strong>DataAgentBench</strong>：没有切分，结果原则上不用来改 agent，有两次经人批准的例外（见下）。</li>
+<li><strong>LiveSQLBench</strong>：Base-Lite（270 题）作开发集，Base-Full v1（600 题）作测试集，只用最终配置跑一次、只看汇总；两者没有重复的题和库。</li>
+</ul>
+<p>每一层 agent 能力都是运行配置里的一个开关：</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>Skills</th>
+<th>上下文工具</th>
+<th>验证者</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>full</td>
+<td>开</td>
+<td>开</td>
+<td>开</td>
+</tr>
+<tr>
+<td>no-verifiers</td>
+<td>开</td>
+<td>开</td>
+<td>关</td>
+</tr>
+<tr>
+<td>no-skill</td>
+<td>关</td>
+<td>开</td>
+<td>开</td>
+</tr>
+<tr>
+<td>no-context</td>
+<td>开</td>
+<td>关</td>
+<td>开</td>
+</tr>
+<tr>
+<td>baseline</td>
+<td>关</td>
+<td>关</td>
+<td>关</td>
+</tr>
+</tbody>
+</table>
+<h2 id="data-eng-benchdbt-任务">data-eng-bench（dbt 任务）</h2>
+<h3 id="留出集消融全部不显著">留出集消融：全部不显著</h3>
+<p>30 题 × 3 次 × 5 配置，450 个 trial，commit <code>b7c6071</code>。</p>
+<table>
+<thead>
+<tr>
+<th>比较</th>
+<th>隔离的是</th>
+<th>差值（分）</th>
+<th>95% 区间</th>
+<th>显著</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>full − baseline</td>
+<td>所有层</td>
+<td>+1.1</td>
+<td>−7.8 到 +11.1</td>
+<td>否</td>
+</tr>
+<tr>
+<td>full − no-skill</td>
+<td>Skills</td>
+<td>+2.2</td>
+<td>−3.3 到 +7.8</td>
+<td>否</td>
+</tr>
+<tr>
+<td>full − no-verifiers</td>
+<td>验证者</td>
+<td>−4.4</td>
+<td>−11.1 到 +1.1</td>
+<td>否</td>
+</tr>
+<tr>
+<td>full − no-context</td>
+<td>上下文工具</td>
+<td>+8.9</td>
+<td>−1.1 到 +21.1</td>
+<td>否</td>
+</tr>
+<tr>
+<td>no-verifiers − baseline</td>
+<td>推荐配置对 baseline</td>
+<td>+5.6</td>
+<td>−3.3 到 +15.6</td>
+<td>否</td>
+</tr>
+</tbody>
+</table>
+<p>上下文工具这一行还有一个问题：dbt 任务里它们很少被调用（开发集 97 个 full trial 里 <code>dictionary_search</code> 5 次、<code>hydrate</code> 9 次、<code>discover</code> 1 次），而 no-context 却是最低的配置，这一点我没有找到原因。</p>
+<h3 id="开发集为什么评测时推荐关掉验证者">开发集：为什么评测时推荐关掉验证者</h3>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>准确率</th>
+<th>实付</th>
+<th>每次成功花费</th>
+<th>trial 中位时长</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>full</td>
+<td>66.7% ± 2.5</td>
+<td>$8.83</td>
+<td>$0.147</td>
+<td>555 s</td>
+</tr>
+<tr>
+<td>no-verifiers</td>
+<td>67.8% ± 2.5</td>
+<td>$4.42</td>
+<td>$0.072</td>
+<td>405 s</td>
+</tr>
+<tr>
+<td>baseline</td>
+<td>65.6% ± 2.2</td>
+<td>$3.57</td>
+<td>$0.061</td>
+<td>317 s</td>
+</tr>
+</tbody>
+</table>
+<p>配对差同样都不显著。验证者每次成功的花费是两倍，在两个集合上都没有更高的分，所以推荐 <code>no-verifiers</code>。这是成本决定，数据并不显示验证者降低准确率。2026-11-27 起产品默认改回 <code>full</code>，这条推荐只用于评测和跑榜。</p>
+<h3 id="开发集分数怎么变的">开发集分数怎么变的</h3>
+<table>
+<thead>
+<tr>
+<th>运行</th>
+<th>改了什么</th>
+<th>full</th>
+<th>baseline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dev-3</td>
+<td>起点（一轮 Skill 规则之后）</td>
+<td>52/90</td>
+<td>62/90</td>
+</tr>
+<tr>
+<td>accept-1</td>
+<td>验证者读题面；输出列作契约</td>
+<td>60/90</td>
+<td>未跑</td>
+</tr>
+<tr>
+<td>accept-2</td>
+<td>基础工具加数据库事实</td>
+<td>56/90</td>
+<td>62/90</td>
+</tr>
+<tr>
+<td>final</td>
+<td>工具和 harness 修复、验证者 v2</td>
+<td>60/90</td>
+<td>59/90</td>
+</tr>
+</tbody>
+</table>
+<p>修复的效果体现在过程指标上：每个 trial 的超长工具输出从 1.70 降到 0，守卫拒绝从 4.90 降到 2.83；<strong>准确率没有可测的变化</strong>。dev-3 时 full 还比 baseline 低 11.1 分（−20.0 到 −3.3，显著）。</p>
+<h3 id="全量提交用">全量（提交用）</h3>
+<p>103 题 × 3 次，309 个 trial，<code>no-verifiers</code>：<strong>64.1% ± 1.6</strong>，pass@2 0.715、pass@3 0.748；按难度 easy 100%（3 题）、medium 70.9%、hard 57.8%、very hard 45.8%；实付 $15.16。103 题上没有跑 baseline。</p>
+<h2 id="dataagentbench跨库查数">DataAgentBench（跨库查数）</h2>
+<p>54 题 × 5 次 × 2 配置，每轮 540 个 trial。这个榜单用它自带的工具服务器，只有 Skills 一层可开关。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>盲跑 <code>b7c6071</code></th>
+<th>第一次例外 <code>cc8cdef</code></th>
+<th>第二次例外 <code>69a7e2b</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Skills 开</td>
+<td><strong>0.7421</strong>（210/270）</td>
+<td>0.7588（212/270）</td>
+<td>0.7639（209/270）</td>
+</tr>
+<tr>
+<td>Skills 关</td>
+<td>0.7012（206/270）</td>
+<td>0.7218（205/270）</td>
+<td>0.7614（213/270）</td>
+</tr>
+<tr>
+<td>差值</td>
+<td>+4.09，+1.18 到 +6.88，<strong>显著</strong></td>
+<td>+3.70，−1.51 到 +9.07，不显著</td>
+<td>+0.25，−6.93 到 +7.62，不显著</td>
+</tr>
+</tbody>
+</table>
+<p>三轮代码不同，不是同一测量的重复。最终提交并上榜的是盲跑：0.7588 在 2026-11-15 到 11-22 曾是 PR #144 的内容，后来换成盲跑；0.7639 从未提交。后两轮虽然不针对任何题目或数据集，但都是看过本榜失败和其他提交的说明后做的，符合榜单对”调过提示词”的定义。按调过的口径提交，0.7639 在 26 条里排第 25；盲跑在未调的 32 条里排第 9（2026-11-22 榜单）。维护者 2026-12-01 把盲跑以 0.7421 加入榜单，重新评分与我们一致，没发现答案泄漏。</p>
+<p><strong>第一轮失败归因</strong>（Skills 开，60 个失败 trial）：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>trial 数</th>
+<th>对应修复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>题目或评分脚本的问题</td>
+<td>23</td>
+<td>不修</td>
+</tr>
+<tr>
+<td>答案格式（值对了但格式不合）</td>
+<td>15</td>
+<td>答案规则</td>
+</tr>
+<tr>
+<td>没有按语义分类文本的手段</td>
+<td>9（另 4 个耗尽轮数或上下文）</td>
+<td><code>classify_text</code> 工具</td>
+</tr>
+<tr>
+<td>有答案但轮数用完前没给出</td>
+<td>2</td>
+<td>可见的轮数预算</td>
+</tr>
+<tr>
+<td>推理错误</td>
+<td>7</td>
+<td>不修</td>
+</tr>
+</tbody>
+</table>
+<p>另有 5 次通过被判为来自宽松评分。第一次例外的重跑里，目标题多了 12 次通过、其他 9 题少了 10 次，净增 2；读完轨迹，少掉的 10 次里 6 次记在答案格式规则上（GITHUB_REPOS 2、crmarenapro 12 少掉的主要是原本靠子串匹配”蒙对”的通过，真正答对的次数没降），1 次记在新工具上，3 次是波动或判定不了；有一次真实退步（PATENTS 2：答案规则被理解成”只给前几名”）。</p>
+<h2 id="livesqlbenchpostgresql含管理题">LiveSQLBench（PostgreSQL，含管理题）</h2>
+<p><strong>Base-Full v1（测试集）</strong>：600 题 × 3 次，commit <code>25c83c0</code>，只看汇总。</p>
+<table>
+<thead>
+<tr>
+<th>运行</th>
+<th>总体</th>
+<th>SELECT（411）</th>
+<th>管理题（189）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>39.8%</td>
+<td>35.3%</td>
+<td>49.7%</td>
+</tr>
+<tr>
+<td>2（已提交）</td>
+<td>41.5%</td>
+<td>36.5%</td>
+<td>52.4%</td>
+</tr>
+<tr>
+<td>3</td>
+<td>40.7%</td>
+<td>36.0%</td>
+<td>50.8%</td>
+</tr>
+<tr>
+<td>均值 ± 标准差</td>
+<td><strong>40.7% ± 0.8</strong></td>
+<td>35.9% ± 0.6</td>
+<td>51.0% ± 1.3</td>
+</tr>
+</tbody>
+</table>
+<p>跑之前就定好提交最好的一整次（不逐题挑），第 2 次于 2026-12-06 邮件提交，尚未上榜，所以比较时看均值。</p>
+<p><strong>Base-Lite（开发集）逐层叠加</strong>，每步 810 个 trial，与上一步按题配对：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>总体</th>
+<th>和上一步比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E0 <code>sources</code></td>
+<td>49.9%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>E1 + <code>trial-write</code></td>
+<td>50.4%</td>
+<td>+0.5（−1.9 到 +2.8）</td>
+</tr>
+<tr>
+<td>E2 + <code>skill</code></td>
+<td>56.9%</td>
+<td><strong>+6.5（+3.5 到 +9.9），显著</strong></td>
+</tr>
+<tr>
+<td>E3 + <code>docs-in-prompt</code></td>
+<td>57.8%</td>
+<td>+0.9（−1.4 到 +3.1）</td>
+</tr>
+<tr>
+<td>E4 + 更多 Skill 规则</td>
+<td>58.4%</td>
+<td>+0.6（−1.4 到 +2.7）</td>
+</tr>
+</tbody>
+</table>
+<p>只有加 Skill 这一步显著，而且只在 SELECT 题上；其余步骤是按”点估计更高、没有哪类题明显变差”的人定规则留下的，没有证据表明它们有用。Base-Full 上没跑 baseline，所以各层在测试集上加了多少分没有测量。</p>
+<p>还有一个评分器缺陷：官方评分器比较前会去掉 <code>DISTINCT</code>，连 <code>IS DISTINCT FROM</code> 里的也去掉，把合法查询变成语法错误。我们移植的评分器与官方一致，保留了这个缺陷，也没有教 agent 绕开它。</p>
+<h2 id="花费">花费</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>实付</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>data-eng-bench 与 DataAgentBench 正式评测合计</td>
+<td>约 $105.8</td>
+</tr>
+<tr>
+<td>此前的开发集迭代</td>
+<td>约 ¥541（止损线经人三次上调，¥300 → ¥600）</td>
+</tr>
+<tr>
+<td>LiveSQLBench 合计</td>
+<td>约 $102.4</td>
+</tr>
+</tbody>
+</table>
+<h2 id="已知限制摘录">已知限制（摘录）</h2>
+<ul>
+<li>只用了一个模型；换模型后数字和”哪层值得开”的判断都可能不同。</li>
+<li>30 题 × 3 次没能把各层分开。</li>
+<li>DataAgentBench 的评分按子串匹配，靠列备选能抬分；维护者也指出了同样的问题，并表示以后修评分器、保留这次提交。</li>
+</ul>
+<p>完整报告（英文）：<a href="https://github.com/kevinWangSheng/data-agent/blob/main/docs/report.md">docs/report.md</a>。</p></div><!-- Bottom Navigation --><div class="mt-14 pt-8 border-t border-[var(--border-subtle)] flex items-center justify-between text-sm"><a href="/my-blog/notes" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-red)] transition-colors">← 浏览更多笔记</a><a href="/my-blog/" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors">回到首页工作台 →</a></div></div><!-- Sticky Minimal TOC Sidebar (Desktop) --><aside class="hidden lg:block lg:col-span-4 sticky top-24"><div class="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] max-h-[calc(100vh-8rem)] overflow-y-auto"><div class="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-3">ON THIS PAGE // TOC</div><nav aria-label="文章目录" class="space-y-2 text-sm"><a href="#怎么分开发集和留出集" data-toc-link="怎么分开发集和留出集" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">怎么分开发集和留出集</a><a href="#data-eng-benchdbt-任务" data-toc-link="data-eng-benchdbt-任务" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">data-eng-bench（dbt 任务）</a><a href="#留出集消融全部不显著" data-toc-link="留出集消融全部不显著" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">留出集消融：全部不显著</a><a href="#开发集为什么评测时推荐关掉验证者" data-toc-link="开发集为什么评测时推荐关掉验证者" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">开发集：为什么评测时推荐关掉验证者</a><a href="#开发集分数怎么变的" data-toc-link="开发集分数怎么变的" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">开发集分数怎么变的</a><a href="#全量提交用" data-toc-link="全量提交用" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">全量（提交用）</a><a href="#dataagentbench跨库查数" data-toc-link="dataagentbench跨库查数" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">DataAgentBench（跨库查数）</a><a href="#livesqlbenchpostgresql含管理题" data-toc-link="livesqlbenchpostgresql含管理题" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">LiveSQLBench（PostgreSQL，含管理题）</a><a href="#花费" data-toc-link="花费" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">花费</a><a href="#已知限制摘录" data-toc-link="已知限制摘录" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">已知限制（摘录）</a></nav></div></aside></div></article><button id="reading-pig-widget" type="button" aria-label="阅读进度与回到顶部" title="点击回到顶部" class="fixed bottom-6 right-6 z-30 group w-14 h-14 rounded-full bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[3px_3px_0px_var(--border-strong)] flex items-center justify-center cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5"><!-- Circular Progress Ring --><svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--border-subtle)" stroke-width="3"></circle><circle id="reading-progress-ring" cx="28" cy="28" r="24" fill="none" stroke="var(--accent-red)" stroke-width="3" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle></svg><!-- Minimal 2D GG Bond Avatar --><svg viewBox="0 0 40 40" class="w-8 h-8 relative z-10 transition-transform group-hover:scale-110" fill="none"><circle cx="11" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="29" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="20" cy="21" r="12" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><rect x="9" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="21.5" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="18.5" y="17" width="3" height="1.8" fill="#181715"></rect><ellipse cx="20" cy="24.5" rx="4.5" ry="3.2" fill="#FF8DA1" stroke="#181715" stroke-width="1.5"></ellipse><circle cx="18.4" cy="24.5" r="0.9" fill="#181715"></circle><circle cx="21.6" cy="24.5" r="0.9" fill="#181715"></circle></svg><span id="reading-progress-label" class="pointer-events-none absolute -top-7 right-0 px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono text-[10px] text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity">0%</span></button><script>
+    (function () {
+      function initReadingPage() {
+        if (typeof window.__piggyReadingCleanup === 'function') {
+          window.__piggyReadingCleanup();
+          window.__piggyReadingCleanup = null;
+        }
+
+        var ring = document.getElementById('reading-progress-ring');
+        var label = document.getElementById('reading-progress-label');
+        var widget = document.getElementById('reading-pig-widget');
+        if (!widget) return;
+
+        var circumference = 150.8;
+
+        function updateProgress() {
+          var scrollTop = window.scrollY || document.documentElement.scrollTop;
+          var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          var ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+          if (ring) {
+            ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+          }
+          if (label) {
+            label.textContent = Math.round(ratio * 100) + '%';
+          }
+        }
+
+        function handleScrollTop() {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        widget.addEventListener('click', handleScrollTop);
+        updateProgress();
+
+        // Active TOC highlight
+        var observer = null;
+        var tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+        if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+          var headingEls = tocLinks
+            .map(function (link) {
+              return document.getElementById(link.getAttribute('data-toc-link') || '');
+            })
+            .filter(Boolean);
+
+          observer = new IntersectionObserver(
+            function (entries) {
+              for (var i = 0; i < entries.length; i++) {
+                var entry = entries[i];
+                if (entry.isIntersecting) {
+                  var id = entry.target.id;
+                  tocLinks.forEach(function (link) {
+                    var active = link.getAttribute('data-toc-link') === id;
+                    link.style.color = active ? 'var(--accent-red)' : '';
+                    link.style.fontWeight = active ? '700' : '';
+                  });
+                }
+              }
+            },
+            { rootMargin: '-20% 0px -70% 0px' }
+          );
+
+          headingEls.forEach(function (el) {
+            observer.observe(el);
+          });
+        }
+
+        window.__piggyReadingCleanup = function () {
+          window.removeEventListener('scroll', updateProgress);
+          widget.removeEventListener('click', handleScrollTop);
+          if (observer) {
+            observer.disconnect();
+            observer = null;
+          }
+        };
+      }
+
+      if (!window.__piggyReadingPageBound) {
+        window.__piggyReadingPageBound = true;
+        document.addEventListener('astro:page-load', initReadingPage);
+      }
+      initReadingPage();
+    })();
+  </script></main><footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-[var(--border-subtle)] text-xs font-mono text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3"><div class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-[var(--accent-red)]"></span><span>PIGGY // CRAFTED WITH ASTRO & THREE.JS</span></div><div class="flex items-center gap-4"><a href="/my-blog/notes" class="hover:text-[var(--text-primary)] transition-colors">Notes</a><a href="/my-blog/playground" class="hover:text-[var(--text-primary)] transition-colors">Playground</a><a href="/my-blog/rss.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a><span>© 2026</span></div></footer><!-- Lazy video facade upgrade + progressive prose enhancements (ClientRouter compatible) --><script>
+      (function () {
+        function initVideoEmbeds() {
+          document.querySelectorAll('.video-embed:not([data-ready]) .video-embed__btn').forEach(function (btn) {
+            var box = btn.closest('.video-embed');
+            if (!box) return;
+            box.setAttribute('data-ready', '1');
+            btn.addEventListener('click', function () {
+              var src = box.getAttribute('data-embed-src');
+              if (!src) return;
+              var iframe = document.createElement('iframe');
+              iframe.src = src;
+              iframe.title = box.getAttribute('data-title') || '视频播放器';
+              iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+              iframe.setAttribute('allowfullscreen', '');
+              iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+              box.replaceChildren(iframe);
+            });
+          });
+        }
+
+        function enhanceProseMedia() {
+          document.querySelectorAll('.prose-article img:not([loading])').forEach(function (img) {
+            img.setAttribute('loading', 'lazy');
+            img.setAttribute('decoding', 'async');
+          });
+          document.querySelectorAll('.prose-article > table').forEach(function (table) {
+            if (table.parentElement && table.parentElement.classList.contains('prose-table-wrap')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'prose-table-wrap';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+          });
+        }
+
+        function runEnhancements() {
+          initVideoEmbeds();
+          enhanceProseMedia();
+        }
+
+        if (!window.__piggyVideoEmbedsBound) {
+          window.__piggyVideoEmbedsBound = true;
+          document.addEventListener('astro:page-load', runEnhancements);
+        }
+        runEnhancements();
+      })();
+    </script><!-- Persistent Floating Mini Desktop Companion (omitted on reading pages to keep three.js off article routes) --></body></html>

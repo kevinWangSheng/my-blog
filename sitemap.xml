@@ -2,14 +2,26 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://kevinwangsheng.github.io/my-blog/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://kevinwangsheng.github.io/my-blog/notes</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://kevinwangsheng.github.io/my-blog/playground</loc>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/data-agent</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/data-agent-evals</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/data-agent-workflow</loc>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://kevinwangsheng.github.io/my-blog/notes/lauren-tan-matt-palmer-software-factories</loc>
