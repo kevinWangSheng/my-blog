@@ -19,7 +19,7 @@ series: "Agent systems"
 |---|---|---|
 | **DataAgentBench**（54 题 × 5） | **0.7421** Pass@1（盲跑） | 已上榜，维护者 2026-12-01 在 PR #150 中加入 |
 | **data-eng-bench**（103 个 dbt 任务 × 3） | **64.1% ± 1.6** | 已提交 PR #20，open |
-| **LiveSQLBench** Base-Full v1（600 题 × 3） | **40.7% ± 0.8**（三次均值） | 第 2 次（41.5%）已邮件提交，待上榜 |
+| **LiveSQLBench** Base-Full v1（600 题 × 3） | **40.3% ± 1.4**（三次均值） | 第 1 次（40.5%）已于 2026-12-21 邮件提交，待上榜 |
 
 ---
 
@@ -127,7 +127,7 @@ agent 调 `remember` 提议，必须引用用户原话或本次查询作证据�
 <div class="row"><span>DataAgentBench</span><span><strong>0.7421</strong> Pass@1，盲跑，标 "Tuned prompt: no"，是最终提交并上榜的版本。维护者 2026-12-01 在上游 PR #150 加入榜单，重新评分与我们一致、没发现答案泄漏。<small>同一时期 Skills 关闭的 baseline 是 0.7012，差 +4.09 分，95% 区间 +1.18 到 +6.88，显著。2026-11-22 的榜单里，盲跑在未调提示词的 32 条中排第 9。</small></span></div>
 <div class="row"><span>DataAgentBench 重跑</span><span>0.7588 在 2026-11-15 到 11-22 曾是 PR #144 的内容，后来换成盲跑；0.7639 从未提交。两次都是看过本榜失败后做通用修复的重跑，按榜单定义算调过提示词。第三轮 baseline 涨到 0.7614，差距缩到 +0.25，不显著。</span></div>
 <div class="row"><span>data-eng-bench</span><span><strong>64.1% ± 1.6</strong>，pass@3 0.748，103 题 × 3，$15.16。PR #20 已提交，仍 open。<small>103 题上没有跑 baseline。</small></span></div>
-<div class="row"><span>LiveSQLBench</span><span>Base-Full v1 三次 39.8 / 41.5 / 40.7，<strong>均值 40.7% ± 0.8</strong>，$29.62。最好的第 2 次（41.5%）已邮件提交，尚未上榜，所以公平比较看均值。<small>Base-Full 上没跑 baseline。</small></span></div>
+<div class="row"><span>LiveSQLBench</span><span>Base-Full v1 三次 40.5 / 38.8 / 41.7，<strong>均值 40.3% ± 1.4</strong>，实付 $26.12（标价 $52.23）。agent 的容器只能访问模型 API 的主机；提交的第 1 次（40.5%）是三次里唯一没有尝试外部请求的一次，不是最好的一次，2026-12-21 已邮件提交，尚未上榜，所以公平比较看均值。<small>Base-Full 上没跑 baseline。</small></span></div>
 </div>
 
 ### 消融：每一层都是开关，但读不出方向
