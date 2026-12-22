@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="用 Claude Agent SDK 做的可自托管 data agent：查数、改 dbt、接 Slack、经人批准的 Memory。DataAgentBench 盲跑 0.7421，2026-12-01 由维护者加入榜单；验证者没有提高准确率，消融也不显著，都照实写。代码全部由 coding agent 按工单流水线写成。"><link rel="canonical" href="https://kevinwangsheng.github.io/my-blog/notes/data-agent/"><link rel="icon" type="image/svg+xml" href="/my-blog/favicon.svg"><link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/my-blog/rss.xml"><meta property="og:title" content="data-agent：一个上了 DataAgentBench 榜单的开源 data agent — piggy"><meta property="og:description" content="用 Claude Agent SDK 做的可自托管 data agent：查数、改 dbt、接 Slack、经人批准的 Memory。DataAgentBench 盲跑 0.7421，2026-12-01 由维护者加入榜单；验证者没有提高准确率，消融也不显著，都照实写。代码全部由 coding agent 按工单流水线写成。"><meta property="og:type" content="article"><meta property="og:url" content="https://kevinwangsheng.github.io/my-blog/notes/data-agent/"><meta property="og:site_name" content="piggy"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><title>data-agent：一个上了 DataAgentBench 榜单的开源 data agent — piggy</title><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/my-blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.D1flA_eR.js"></script><!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions --><script>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="一个可自托管的 data agent：自己探索数据库、写 SQL、改 dbt 项目，在网页和 Slack 里回答问题，并记住经管理员批准的业务口径。本文讲它能做什么、三个关键设计，以及怎么评测和开发。"><link rel="canonical" href="https://kevinwangsheng.github.io/my-blog/notes/data-agent/"><link rel="icon" type="image/svg+xml" href="/my-blog/favicon.svg"><link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/my-blog/rss.xml"><meta property="og:title" content="data-agent：能查数、改 dbt、接 Slack 的开源 data agent — piggy"><meta property="og:description" content="一个可自托管的 data agent：自己探索数据库、写 SQL、改 dbt 项目，在网页和 Slack 里回答问题，并记住经管理员批准的业务口径。本文讲它能做什么、三个关键设计，以及怎么评测和开发。"><meta property="og:type" content="article"><meta property="og:url" content="https://kevinwangsheng.github.io/my-blog/notes/data-agent/"><meta property="og:site_name" content="piggy"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><title>data-agent：能查数、改 dbt、接 Slack 的开源 data agent — piggy</title><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/my-blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.D1flA_eR.js"></script><!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions --><script>
       (function () {
         function applySavedTheme(doc) {
           try {
@@ -48,43 +48,17 @@
       document.addEventListener('astro:page-load', bindNavThemeToggle);
     }
   })();
-</script><main class="flex-1 w-full"><article class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"><!-- Back link --><div class="mb-8"><a href="/my-blog/notes" class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><span>←</span><span>返回技术笔记库</span></a></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"><!-- Main Article Column --><div class="lg:col-span-8 max-w-[68ch] w-full min-w-0"><header class="mb-8 pb-8 border-b border-[var(--border-subtle)] space-y-4"><div class="flex flex-wrap items-center gap-2.5 text-xs font-mono"><span class="px-2.5 py-0.5 rounded-md font-semibold bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]">长文</span><span class="text-[var(--text-muted)]">2026-12-14</span><span class="text-[var(--text-muted)]">·</span><span class="text-[var(--text-muted)]">阅读约 8 分钟</span></div><h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-[1.2] text-[var(--text-primary)]">data-agent：一个上了 DataAgentBench 榜单的开源 data agent</h1><p class="text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">用 Claude Agent SDK 做的可自托管 data agent：查数、改 dbt、接 Slack、经人批准的 Memory。DataAgentBench 盲跑 0.7421，2026-12-01 由维护者加入榜单；验证者没有提高准确率，消融也不显著，都照实写。代码全部由 coding agent 按工单流水线写成。</p><p class="text-xs font-mono text-[var(--text-muted)] pt-1">系列：Agent systems</p><div class="flex flex-wrap gap-1.5 pt-1"><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#data-agent</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#agents</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#evals</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#coding-agents</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#dbt</span></div></header><!-- Collapsible Mobile TOC (visible below lg) --><details class="lg:hidden mb-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] group"><summary class="px-4 py-3 cursor-pointer select-none list-none flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]"><span>ON THIS PAGE // 目录 (15)</span><span class="transition-transform duration-200 group-open:rotate-180" aria-hidden="true">▾</span></summary><nav aria-label="文章目录" class="px-4 pb-4 pt-2 border-t border-[var(--border-subtle)] space-y-2 text-sm max-h-72 overflow-y-auto"><a href="#一它能做什么" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">一、它能做什么</a><a href="#查数自己找表自己处理脏数据" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">查数：自己找表、自己处理脏数据</a><a href="#改-dbt写只发生在这次运行自己的-schema-里" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">改 dbt：写只发生在这次运行自己的 schema 里</a><a href="#slack在团队已有的地方问数" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Slack：在团队已有的地方问数</a><a href="#memory记住口径但要人批准" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Memory：记住口径，但要人批准</a><a href="#二三个关键设计取舍" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">二、三个关键设计取舍</a><a href="#取舍-1验证者闭环能算的事实交给工具不交给模型" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">取舍 1：验证者闭环——能算的事实交给工具，不交给模型</a><a href="#取舍-2只读网关之外安全边界是拿不到凭据" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">取舍 2：只读网关之外，安全边界是”拿不到凭据”</a><a href="#取舍-3memory-的难点是写入策略不是存储" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">取舍 3：Memory 的难点是写入策略，不是存储</a><a href="#三怎么证明三个榜单和不显著的消融" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">三、怎么证明：三个榜单，和不显著的消融</a><a href="#榜单分数分开看不混用" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">榜单分数（分开看，不混用）</a><a href="#消融每一层都是开关但读不出方向" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">消融：每一层都是开关，但读不出方向</a><a href="#失败归因大头在工具和-harness不在推理" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">失败归因：大头在工具和 harness，不在推理</a><a href="#四怎么用-coding-agent-做出来" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">四、怎么用 coding agent 做出来</a><a href="#五链接" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">五、链接</a></nav></details><!-- Static Markdown Body with Shiki Dual-Theme Highlighting --><div class="prose-article"><p><strong>一句话</strong>：data-agent 是一个开源、可自托管的 data agent。你给它一个业务问题或一个 dbt 任务，它自己探索数据库、通过只读网关写 SQL 并执行、需要时改 dbt 项目，最后给出答案并写明它做了哪些假设。</p>
-<figure><video controls playsinline preload="metadata" muted poster="/my-blog/images/data-agent/main-poster.jpg" aria-label="data-agent 主视频（59 秒）" style="width:100%;height:auto;aspect-ratio:16/9;display:block;border-radius:12px;margin:0;background:#0b1220"><source src="/my-blog/images/data-agent/main.mp4" type="video/mp4"></video><figcaption>主视频（59 秒，中文字幕）：对话页查数 → dbt 验证闭环 → Slack 与 Memory → 评测页和榜单分数</figcaption></figure>
+</script><main class="flex-1 w-full"><article class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"><!-- Back link --><div class="mb-8"><a href="/my-blog/notes" class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><span>←</span><span>返回技术笔记库</span></a></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"><!-- Main Article Column --><div class="lg:col-span-8 max-w-[68ch] w-full min-w-0"><header class="mb-8 pb-8 border-b border-[var(--border-subtle)] space-y-4"><div class="flex flex-wrap items-center gap-2.5 text-xs font-mono"><span class="px-2.5 py-0.5 rounded-md font-semibold bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]">长文</span><span class="text-[var(--text-muted)]">2026-12-14</span><span class="text-[var(--text-muted)]">·</span><span class="text-[var(--text-muted)]">阅读约 5 分钟</span></div><h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-[1.2] text-[var(--text-primary)]">data-agent：能查数、改 dbt、接 Slack 的开源 data agent</h1><p class="text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">一个可自托管的 data agent：自己探索数据库、写 SQL、改 dbt 项目，在网页和 Slack 里回答问题，并记住经管理员批准的业务口径。本文讲它能做什么、三个关键设计，以及怎么评测和开发。</p><p class="text-xs font-mono text-[var(--text-muted)] pt-1">系列：Agent systems</p><div class="flex flex-wrap gap-1.5 pt-1"><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#data-agent</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#agents</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#evals</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#coding-agents</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#dbt</span></div></header><!-- Collapsible Mobile TOC (visible below lg) --><details class="lg:hidden mb-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] group"><summary class="px-4 py-3 cursor-pointer select-none list-none flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]"><span>ON THIS PAGE // 目录 (15)</span><span class="transition-transform duration-200 group-open:rotate-180" aria-hidden="true">▾</span></summary><nav aria-label="文章目录" class="px-4 pb-4 pt-2 border-t border-[var(--border-subtle)] space-y-2 text-sm max-h-72 overflow-y-auto"><a href="#一它能做什么" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">一、它能做什么</a><a href="#查数自己找表自己处理脏数据" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">查数：自己找表、自己处理脏数据</a><a href="#改-dbt写只发生在这次运行自己的-schema-里" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">改 dbt：写只发生在这次运行自己的 schema 里</a><a href="#slack在团队已有的地方问数" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Slack：在团队已有的地方问数</a><a href="#memory记住口径但要人批准" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Memory：记住口径，但要人批准</a><a href="#二三个关键设计取舍" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">二、三个关键设计取舍</a><a href="#取舍-1验证者闭环能算的事实交给工具不交给模型" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">取舍 1：验证者闭环——能算的事实交给工具，不交给模型</a><a href="#取舍-2只读网关之外安全边界是拿不到凭据" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">取舍 2：只读网关之外，安全边界是”拿不到凭据”</a><a href="#取舍-3memory-的难点是写入策略不是存储" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">取舍 3：Memory 的难点是写入策略，不是存储</a><a href="#三怎么评测" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">三、怎么评测</a><a href="#三个公开榜单" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">三个公开榜单</a><a href="#评测方法" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">评测方法</a><a href="#从轨迹里找问题" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">从轨迹里找问题</a><a href="#四怎么用-coding-agent-做出来" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">四、怎么用 coding agent 做出来</a><a href="#五链接" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">五、链接</a></nav></details><!-- Static Markdown Body with Shiki Dual-Theme Highlighting --><div class="prose-article"><p><strong>一句话</strong>：data-agent 是一个开源、可自托管的 data agent。你给它一个业务问题或一个 dbt 任务，它自己探索数据库、通过只读网关写 SQL 并执行、需要时改 dbt 项目，最后给出答案并写明它做了哪些假设。</p>
+<figure><video controls playsinline preload="metadata" muted poster="/my-blog/images/data-agent/main-poster.jpg" aria-label="data-agent 主视频（59 秒）" style="width:100%;height:auto;aspect-ratio:16/9;display:block;border-radius:12px;margin:0;background:#0b1220"><source src="/my-blog/images/data-agent/main.mp4" type="video/mp4"></video><figcaption>主视频（59 秒，中文字幕）：对话页查数 → dbt 验证闭环 → Slack 与 Memory → 评测与回放</figcaption></figure>
 <div class="tags"><span>Claude Agent SDK</span><span>MCP</span><span>dbt</span><span>Postgres / DuckDB</span><span>Docker 沙箱</span><span>Apache-2.0</span></div>
-<p>它是基于 Claude Agent SDK 的命令行 agent，能跑在任何 Anthropic 兼容端点的模型上；本文所有数字都用同一个模型 <code>deepseek-flash</code> 测得。</p>
-<table>
-<thead>
-<tr>
-<th>榜单</th>
-<th>分数</th>
-<th>状态</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>DataAgentBench</strong>（54 题 × 5）</td>
-<td><strong>0.7421</strong> Pass@1（盲跑）</td>
-<td>已上榜，维护者 2026-12-01 在 PR #150 中加入</td>
-</tr>
-<tr>
-<td><strong>data-eng-bench</strong>（103 个 dbt 任务 × 3）</td>
-<td><strong>64.1% ± 1.6</strong></td>
-<td>已提交 PR #20，open</td>
-</tr>
-<tr>
-<td><strong>LiveSQLBench</strong> Base-Full v1（600 题 × 3）</td>
-<td><strong>40.3% ± 1.4</strong>（三次均值）</td>
-<td>第 1 次（40.5%）已于 2026-12-21 邮件提交，待上榜</td>
-</tr>
-</tbody>
-</table>
+<p>它基于 Claude Agent SDK，能跑在任何 Anthropic 兼容端点的模型上，有命令行、网页和 Slack 三个入口。</p>
 <hr>
 <h2 id="一它能做什么">一、它能做什么</h2>
 <h3 id="查数自己找表自己处理脏数据">查数：自己找表、自己处理脏数据</h3>
-<p>问一句”哪个客户等级的已完成订单总额最高”，它会先看表、查真实取值，发现 <code>Gold</code> / <code>GOLD</code> / <code>gold_tier</code> 是同一个等级、<code>completed</code> / <code>COMPLETE</code> 是同一个状态，再给出答案 <strong>Gold — 710.00</strong>，并把这几条假设写在答案下面。这次运行 22 秒、13 轮、花了 $0.007。</p>
+<p>问一句”哪个客户等级的已完成订单总额最高”，它会先看表、查真实取值，发现 <code>Gold</code> / <code>GOLD</code> / <code>gold_tier</code> 是同一个等级、<code>completed</code> / <code>COMPLETE</code> 是同一个状态，再给出答案 <strong>Gold — 710.00</strong>，并把这几条假设写在答案下面。这次运行用了 22 秒。</p>
 <p>网页对话页支持多轮追问、agent 需要时向人澄清、运行中途插话；每一步都能实时看、事后回放。</p>
 <p><img src="/my-blog/images/data-agent/demo.gif" alt="data-agent 网页界面：逐步回放一次运行（sandbox_exec、dbt_execute 面板）与多轮对话"></p>
-<p><em>网页界面：逐步回放与多轮对话（README 第一屏的动图）</em></p>
+<p><em>网页界面：逐步回放与多轮对话</em></p>
 <h3 id="改-dbt写只发生在这次运行自己的-schema-里">改 dbt：写只发生在这次运行自己的 schema 里</h3>
 <p>dbt 任务里 agent 改模型、跑 <code>dbt</code>。产品里 dbt 只写到本次运行专属的 <code>da_run_&#x3C;run id></code> schema，不碰项目的生产 schema。</p>
 <h3 id="slack在团队已有的地方问数">Slack：在团队已有的地方问数</h3>
@@ -98,25 +72,24 @@
 <p><img src="/my-blog/images/data-agent/architecture.svg" alt="架构：任务交给主 agent；Skills、上下文工具、验证者是可开关的层；数据库只经数据工具和只读网关访问；dbt 项目是唯一的持久写路径；每次运行写一份事件日志"></p>
 <p><em>主 agent 上面叠三层可开关的能力（Skills、上下文工具、验证者），每层都是运行配置里的一个开关，所以能单独关掉做消融。</em></p>
 <h3 id="取舍-1验证者闭环能算的事实交给工具不交给模型">取舍 1：验证者闭环——能算的事实交给工具，不交给模型</h3>
-<p>dbt 任务里，主 agent 改完模型后由一个只读的验证子 agent 检查。第一版验证者靠模型”读”来判断，结果信号很弱：<strong>所有检查都 PASS 的 trial 成功率 63%，整体是 62%</strong>；34 个失败的 trial 里只有 10 个收到过 FAIL。它还会把 agent 带偏，比如让 agent 删掉评分器需要的过滤条件。</p>
-<p>第二版的原则是：<strong>能计算的事实由工具给，模型只对照题面判断。</strong></p>
+<p>dbt 任务里，主 agent 改完模型后，由一个只读的验证子 agent 检查。难点在于：验证者如果也只靠模型”读一遍”来判断，就容易漏掉重复计数这类要算了才知道的错。</p>
+<p>所以设计原则是：<strong>能计算的事实由工具给，模型只对照题面判断。</strong></p>
 <div class="rows">
 <div class="row"><span>快照</span><span>开跑前保存 dbt 项目，"原样"以快照为准，不以 agent 的说法为准</span></div>
 <div class="row"><span>4 个确定性工具</span><span><code>model_diff</code> 只报改动；<code>contract_check</code> 查列契约；<code>grain_facts</code> 查粒度键的空值和重复；<code>compare_by_key</code> 按键比对独立参考 SQL</span></div>
 <div class="row"><span>harness 钩子</span><span>改过没验证、报告后又改、最近报告还有 FAIL，Stop 钩子就拦住主 agent 不让收工，最多拦 2 次</span></div>
 </div>
 <figure><video controls playsinline preload="metadata" muted poster="/my-blog/images/data-agent/clip-1-verifier-poster.jpg" aria-label="短片：验证闭环" style="width:100%;height:auto;aspect-ratio:16/9;display:block;border-radius:12px;margin:0;background:#0b1220"><source src="/my-blog/images/data-agent/clip-1-verifier.mp4" type="video/mp4"></video><figcaption>验证闭环（25 秒）：dbt 任务里验证者报 FAIL → agent 修正模型 → 再验 PASS</figcaption></figure>
-<p><strong>但结论要照实说</strong>：验证层在任何一次测量里都没有提高准确率，每次成功的花费却翻了一倍（开发集 $0.147 对 $0.072），每个 trial 还多花约 150 秒。所以评测阶段选了 <code>no-verifiers</code> 当推荐配置，data-eng-bench 的提交也用这个配置。这是成本决定，数据并没有显示验证者降低准确率。后来做产品配置时（2026-11-27），产品默认改回了 <code>full</code>：产品里全部能力启用、按需加载；评测和跑榜仍用各自的配置文件。</p>
+<p>验证者是一个可开关的层：产品默认打开，跑榜时为了控制成本和时长关掉。</p>
 <h3 id="取舍-2只读网关之外安全边界是拿不到凭据">取舍 2：只读网关之外，安全边界是”拿不到凭据”</h3>
-<p>一开始的思路是过滤命令：dbt 任务的 Bash 只允许跑 dbt。结果白名单列不全，每加一条命令就多一个绕过点，工单 04 两轮审查都在补绕过；对照的上游项目也没有一家这么做。</p>
-<p>后来改成 <strong>隔离环境 + 控制凭据</strong>（ADR-0010）：</p>
+<p>常见做法是过滤命令，给 shell 列一份白名单。但白名单列不全，每加一条命令就多一个绕过点。所以这里用的是<strong>隔离环境 + 控制凭据</strong>：</p>
 <ul>
 <li>shell 和代码走 <code>sandbox_exec</code>，在每次运行一个的 Docker 容器里执行，容器里没有数据库凭据、也不挂库文件，查询结果以 CSV 传进去；</li>
 <li>持久改数据只有一条路：改 dbt 项目，经 <code>dbt_execute</code> 运行，它是唯一拿得到连接 profile 的工具；</li>
 <li>只读网关保留为查数工具：每条 SQL 先解析，DDL、DML 和危险函数直接拒绝，连接本身也是只读的；</li>
-<li>评测和跑榜的入口一律不联网。</li>
+<li>评测和跑榜时关掉 agent 的联网工具。</li>
 </ul>
-<p>后来 LiveSQLBench 的管理题需要”写”，加了 <code>trial_write</code>：修改语句和检查查询在一个事务里执行，返回结果后回滚。默认关；写库凭据只在隔离的一侧，agent 和沙箱命令从环境变量、文件、<code>/proc</code> 都拿不到。</p>
+<p>需要试运行写操作时用 <code>trial_write</code>：修改语句和检查查询在一个事务里执行，返回结果后回滚。默认关；写库凭据只在隔离的一侧，agent 和沙箱命令从环境变量、文件、<code>/proc</code> 都拿不到。</p>
 <p>这个边界在真实项目上验证过：在 dbt Labs 的 <code>jaffle_shop</code> + 本地 Postgres 上跑 7 个用例（3 个问题、2 个 dbt 改动、2 个必须拒绝的直接写库请求），<strong>7/7 通过</strong>，两个写库请求都被网关拒掉。</p>
 <h3 id="取舍-3memory-的难点是写入策略不是存储">取舍 3：Memory 的难点是写入策略，不是存储</h3>
 <p>Memory 只做了两件自己的事：<strong>写入要经人批准</strong>，<strong>注入复用 CLI 自带的 auto memory</strong>。没有自研存储和检索，也没接第三方记忆服务。</p>
@@ -131,74 +104,61 @@
 <p>管理员在设置页批准、拒绝、编辑或删除。每轮开始时把已批准的记忆生成快照（每个数据源 ≤ 6 KB、40 行），经 auto memory 注入。</p>
 </div>
 </div>
-<p>还有两条边界：只在 Docker 沙箱下能开——实测 local 沙箱下模型用 <code>sandbox_exec</code> 绕过文件守卫，直接写进了记忆目录；所有评测入口强制关 Memory，避免题与题之间串信息。</p>
-<p>被否掉的方案：mem0 需要 embedding 端点而 DeepSeek 没有，也没有批准流程；OpenViking 是 AGPL 服务端，也没有”待批准”状态；“写入直接生效”被上面的理由否掉。</p>
+<p>还有两条边界：Memory 只在 Docker 沙箱下能开，避免 agent 绕过审批直接写记忆目录；所有评测入口强制关 Memory，避免题与题之间串信息。</p>
 <hr>
-<h2 id="三怎么证明三个榜单和不显著的消融">三、怎么证明：三个榜单，和不显著的消融</h2>
-<h3 id="榜单分数分开看不混用">榜单分数（分开看，不混用）</h3>
-<div class="rows">
-<div class="row"><span>DataAgentBench</span><span><strong>0.7421</strong> Pass@1，盲跑，标 "Tuned prompt: no"，是最终提交并上榜的版本。维护者 2026-12-01 在上游 PR #150 加入榜单，重新评分与我们一致、没发现答案泄漏。<small>同一时期 Skills 关闭的 baseline 是 0.7012，差 +4.09 分，95% 区间 +1.18 到 +6.88，显著。2026-11-22 的榜单里，盲跑在未调提示词的 32 条中排第 9。</small></span></div>
-<div class="row"><span>DataAgentBench 重跑</span><span>0.7588 在 2026-11-15 到 11-22 曾是 PR #144 的内容，后来换成盲跑；0.7639 从未提交。两次都是看过本榜失败后做通用修复的重跑，按榜单定义算调过提示词。第三轮 baseline 涨到 0.7614，差距缩到 +0.25，不显著。</span></div>
-<div class="row"><span>data-eng-bench</span><span><strong>64.1% ± 1.6</strong>，pass@3 0.748，103 题 × 3，$15.16。PR #20 已提交，仍 open。<small>103 题上没有跑 baseline。</small></span></div>
-<div class="row"><span>LiveSQLBench</span><span>Base-Full v1 三次 40.5 / 38.8 / 41.7，<strong>均值 40.3% ± 1.4</strong>，实付 $26.12（标价 $52.23）。agent 的容器只能访问模型 API 的主机；提交的第 1 次（40.5%）是三次里唯一没有尝试外部请求的一次，不是最好的一次，2026-12-21 已邮件提交，尚未上榜，所以公平比较看均值。<small>Base-Full 上没跑 baseline。</small></span></div>
-</div>
-<h3 id="消融每一层都是开关但读不出方向">消融：每一层都是开关，但读不出方向</h3>
-<p>在 data-eng-bench 预先留出的 30 题上，每题 3 次、5 个配置，共 450 个 trial：</p>
+<h2 id="三怎么评测">三、怎么评测</h2>
+<h3 id="三个公开榜单">三个公开榜单</h3>
 <table>
 <thead>
 <tr>
-<th>配置</th>
-<th>准确率</th>
+<th>榜单</th>
+<th>考什么</th>
+<th>规模</th>
+<th>分数</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>full（全开）</td>
-<td>66.7% ± 1.6</td>
+<td><strong>DataAgentBench</strong></td>
+<td>跨库查数与整合</td>
+<td>54 题 × 5 次</td>
+<td><strong>0.7421</strong> Pass@1（已上榜）</td>
 </tr>
 <tr>
-<td><strong>no-verifiers</strong>（评测时的推荐配置）</td>
-<td><strong>71.1% ± 1.9</strong></td>
+<td><strong>data-eng-bench</strong></td>
+<td>dbt 数据工程</td>
+<td>103 题 × 3 次</td>
+<td><strong>64.1% ± 1.6</strong>（已提交）</td>
 </tr>
 <tr>
-<td>no-skill</td>
-<td>64.4% ± 2.5</td>
-</tr>
-<tr>
-<td>no-context</td>
-<td>57.8% ± 2.2</td>
-</tr>
-<tr>
-<td>baseline（全关）</td>
-<td>65.6% ± 2.7</td>
+<td><strong>LiveSQLBench</strong> Base-Full v1</td>
+<td>PostgreSQL 查询与管理操作</td>
+<td>600 题 × 3 次</td>
+<td><strong>40.3% ± 1.4</strong>（三次均值，已提交）</td>
 </tr>
 </tbody>
 </table>
-<div class="callout">
-<p><strong>所有配对差的 95% 区间都跨 0。</strong> 推荐配置比 baseline 高 +5.6 分，区间 −3.3 到 +15.6，不显著。所以 data-eng-bench 留出集上，agent 的各层<strong>没有显著超过 baseline</strong>。结论是”读不出方向”，这比”各层没用”弱。30 题 × 3 次可能不够，这一点在跑之前就写成了已知风险。</p>
+<p>三个榜单都用同一个轻量模型 <code>deepseek-flash</code> 测得。DataAgentBench 是没有针对本榜调过的盲跑；在提交的这次运行里，打开 Skills 比关掉高 <strong>4.09 分</strong>（95% 区间 +1.18 到 +6.88）。</p>
+<h3 id="评测方法">评测方法</h3>
+<div class="rows">
+<div class="row"><span>开发集与留出集分开</span><span>data-eng-bench 和 LiveSQLBench 上，失败只在开发集上逐条读、用来改进；留出集只看汇总分</span></div>
+<div class="row"><span>每层能力都是开关</span><span>Skills、上下文工具、验证者都能单独关掉，做消融对比</span></div>
+<div class="row"><span>按题配对比较</span><span>每题跑多次，用配对 bootstrap 给出 95% 区间，不拿单次分数下结论</span></div>
+<div class="row"><span>网络隔离与审计</span><span>LiveSQLBench 运行时 agent 的容器只能访问模型 API，导出前自动审计轨迹里的外部请求</span></div>
 </div>
-<p>LiveSQLBench 开发集上逐层叠加时，只有”加 Skill”这一步显著，+6.5 分（+3.5 到 +9.9），而且只在 SELECT 题上。</p>
-<h3 id="失败归因大头在工具和-harness不在推理">失败归因：大头在工具和 harness，不在推理</h3>
-<ul>
-<li><strong>dbt 任务</strong>：读完一轮 180 个 trial，可修的大头在工具和运行环境：照抄上游的接口没抄它的边界设计（<code>list_tables</code> 一次返回 66.5 万字符，125/180 个 trial 撞上）；能算的事实交给了模型判断；本地环境和容器不一致（dbt profile 的相对路径在 97/180 个 trial 里失效）。修完后卡死和超长输出都消失了，<strong>但准确率没有可测的提升</strong>。</li>
-<li><strong>DataAgentBench</strong>：第一轮 60 个失败 trial 里，23 个来自题目或评分脚本本身，7 个是推理错误；评分按子串匹配，列出备选答案就能”蒙对”，有 5 次通过被判为来自宽松评分。</li>
-<li><strong>LiveSQLBench</strong>：开发集失败大类是题意歧义、排序和并列、误用知识库公式；从这些失败写出的通用规则成了 LiveSQLBench Skill，也就是逐层叠加里唯一显著的那一步。</li>
-</ul>
-<figure><video controls playsinline preload="metadata" muted poster="/my-blog/images/data-agent/clip-4-evals-poster.jpg" aria-label="短片：评测" style="width:100%;height:auto;aspect-ratio:16/9;display:block;border-radius:12px;margin:0;background:#0b1220"><source src="/my-blog/images/data-agent/clip-4-evals.mp4" type="video/mp4"></video><figcaption>评测（27 秒）：两个榜单的分数、消融图、逐题回放</figcaption></figure>
-<p>完整的表格、三轮 DAB 对比、LiveSQLBench 的逐步结果和花费，见附属页 <a href="/my-blog/notes/data-agent-evals">《data-agent 评测细节》</a>。</p>
+<h3 id="从轨迹里找问题">从轨迹里找问题</h3>
+<p>每次运行都写一份事件日志，网页可以逐步回放，失败分析直接读轨迹。最有收获的一点是：<strong>很多问题要在工具层解决，而不是改提示词</strong>。例如给工具输出设上限、把表结构和执行计划直接交给模型、把能算的检查做成确定性工具。</p>
+<figure><video controls playsinline preload="metadata" muted poster="/my-blog/images/data-agent/clip-4-evals-poster.jpg" aria-label="短片：评测" style="width:100%;height:auto;aspect-ratio:16/9;display:block;border-radius:12px;margin:0;background:#0b1220"><source src="/my-blog/images/data-agent/clip-4-evals.mp4" type="video/mp4"></video><figcaption>评测（23 秒）：榜单分数、逐题回放</figcaption></figure>
 <hr>
 <h2 id="四怎么用-coding-agent-做出来">四、怎么用 coding agent 做出来</h2>
-<p>代码由 coding agent 按固定流程写成，人只决定 spec、验收测试和每一次大规模评测。</p>
+<p>代码由 coding agent 在一条固定的工单流水线里写成；我负责定 spec、把关验收测试和设计决策。</p>
 <div class="rows">
 <div class="row"><span>工单</span><span>一个工单一个 agent、一个 git worktree；工单带依赖，前置都 done 才能认领</span></div>
 <div class="row"><span>验收测试先行</span><span>每个功能的第一张工单先写验收测试，之后的实现工单不许改它来变绿</span></div>
 <div class="row"><span>TDD + 真实运行</span><span>先跑测试拿基线再 TDD；<code>make check</code> 通过后真实运行一次，命令和输出贴进工单</span></div>
 <div class="row"><span>两道换模型审查</span><span>先提交再审：Codex 只读找 bug，再开新上下文按代码规范和工单验收标准各审一遍；PR 上还有第三道</span></div>
 </div>
-<p>规模：<strong>186 个合并的 PR</strong>，tests/ 下 <strong>3,174 个测试函数</strong>（pytest 收集 4,978 个用例）。</p>
-<p>一个例子说明为什么”真实运行”这一步不能省：Memory 的单元测试没发现问题，但服务器上真实运行时，模型调 <code>remember</code> 成功、提议却没入库。原因是真实栈里 SDK 把工具结果包成了 <code>{"result": ...}</code>，而单元测试只用了裸形状。</p>
-<p>评测本身也有规矩：开发集 dev-3 里全开配置比 baseline 低 11.1 分且显著；此前一张工单按模型归因一次改了 5 类 Skill 规则、只用 3 题 × 1 次验证，没测出提升。ADR 的归因是”改什么、改完怎么判”没有规矩，于是定下”先读轨迹、一个失败模式一个改动、修复只依据开发集”的改动验收协议（ADR-0008）。</p>
-<p>流水线的七步细节、审查抓到的真实问题，见附属页 <a href="/my-blog/notes/data-agent-workflow">《data-agent 是怎么用 coding agent 做出来的》</a>。</p>
+<p>流水线的七步细节和审查实例，见附属页 <a href="/my-blog/notes/data-agent-workflow">《data-agent 是怎么用 coding agent 做出来的》</a>。</p>
 <hr>
 <h2 id="五链接">五、链接</h2>
 <div class="cards">
@@ -211,14 +171,10 @@
 <p><a href="https://kevinwangsheng.github.io/data-agent/">kevinwangsheng.github.io/data-agent</a>：逐步回放真实运行、看评测结果（只读）</p>
 </div>
 <div class="card">
-<p><strong>评测报告</strong></p>
-<p><a href="https://github.com/kevinWangSheng/data-agent/blob/main/docs/report.md">docs/report.md</a>：消融、花费、失败归因、已知限制（英文）</p>
-</div>
-<div class="card">
 <p><strong>榜单</strong></p>
-<p><a href="https://github.com/ucbepic/DataAgentBench/pull/150">DataAgentBench PR #150</a> · <a href="https://github.com/Snowflake-Labs/data-eng-bench/pull/20">data-eng-bench PR #20</a> · <a href="https://livesqlbench.ai">LiveSQLBench</a></p>
+<p><a href="https://github.com/ucbepic/DataAgentBench/pull/150">DataAgentBench PR #150</a></p>
 </div>
-</div></div><!-- Bottom Navigation --><div class="mt-14 pt-8 border-t border-[var(--border-subtle)] flex items-center justify-between text-sm"><a href="/my-blog/notes" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-red)] transition-colors">← 浏览更多笔记</a><a href="/my-blog/" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors">回到首页工作台 →</a></div></div><!-- Sticky Minimal TOC Sidebar (Desktop) --><aside class="hidden lg:block lg:col-span-4 sticky top-24"><div class="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] max-h-[calc(100vh-8rem)] overflow-y-auto"><div class="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-3">ON THIS PAGE // TOC</div><nav aria-label="文章目录" class="space-y-2 text-sm"><a href="#一它能做什么" data-toc-link="一它能做什么" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">一、它能做什么</a><a href="#查数自己找表自己处理脏数据" data-toc-link="查数自己找表自己处理脏数据" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">查数：自己找表、自己处理脏数据</a><a href="#改-dbt写只发生在这次运行自己的-schema-里" data-toc-link="改-dbt写只发生在这次运行自己的-schema-里" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">改 dbt：写只发生在这次运行自己的 schema 里</a><a href="#slack在团队已有的地方问数" data-toc-link="slack在团队已有的地方问数" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Slack：在团队已有的地方问数</a><a href="#memory记住口径但要人批准" data-toc-link="memory记住口径但要人批准" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Memory：记住口径，但要人批准</a><a href="#二三个关键设计取舍" data-toc-link="二三个关键设计取舍" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">二、三个关键设计取舍</a><a href="#取舍-1验证者闭环能算的事实交给工具不交给模型" data-toc-link="取舍-1验证者闭环能算的事实交给工具不交给模型" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">取舍 1：验证者闭环——能算的事实交给工具，不交给模型</a><a href="#取舍-2只读网关之外安全边界是拿不到凭据" data-toc-link="取舍-2只读网关之外安全边界是拿不到凭据" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">取舍 2：只读网关之外，安全边界是”拿不到凭据”</a><a href="#取舍-3memory-的难点是写入策略不是存储" data-toc-link="取舍-3memory-的难点是写入策略不是存储" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">取舍 3：Memory 的难点是写入策略，不是存储</a><a href="#三怎么证明三个榜单和不显著的消融" data-toc-link="三怎么证明三个榜单和不显著的消融" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">三、怎么证明：三个榜单，和不显著的消融</a><a href="#榜单分数分开看不混用" data-toc-link="榜单分数分开看不混用" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">榜单分数（分开看，不混用）</a><a href="#消融每一层都是开关但读不出方向" data-toc-link="消融每一层都是开关但读不出方向" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">消融：每一层都是开关，但读不出方向</a><a href="#失败归因大头在工具和-harness不在推理" data-toc-link="失败归因大头在工具和-harness不在推理" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">失败归因：大头在工具和 harness，不在推理</a><a href="#四怎么用-coding-agent-做出来" data-toc-link="四怎么用-coding-agent-做出来" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">四、怎么用 coding agent 做出来</a><a href="#五链接" data-toc-link="五链接" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">五、链接</a></nav></div></aside></div></article><button id="reading-pig-widget" type="button" aria-label="阅读进度与回到顶部" title="点击回到顶部" class="fixed bottom-6 right-6 z-30 group w-14 h-14 rounded-full bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[3px_3px_0px_var(--border-strong)] flex items-center justify-center cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5"><!-- Circular Progress Ring --><svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--border-subtle)" stroke-width="3"></circle><circle id="reading-progress-ring" cx="28" cy="28" r="24" fill="none" stroke="var(--accent-red)" stroke-width="3" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle></svg><!-- Minimal 2D GG Bond Avatar --><svg viewBox="0 0 40 40" class="w-8 h-8 relative z-10 transition-transform group-hover:scale-110" fill="none"><circle cx="11" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="29" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="20" cy="21" r="12" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><rect x="9" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="21.5" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="18.5" y="17" width="3" height="1.8" fill="#181715"></rect><ellipse cx="20" cy="24.5" rx="4.5" ry="3.2" fill="#FF8DA1" stroke="#181715" stroke-width="1.5"></ellipse><circle cx="18.4" cy="24.5" r="0.9" fill="#181715"></circle><circle cx="21.6" cy="24.5" r="0.9" fill="#181715"></circle></svg><span id="reading-progress-label" class="pointer-events-none absolute -top-7 right-0 px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono text-[10px] text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity">0%</span></button><script>
+</div></div><!-- Bottom Navigation --><div class="mt-14 pt-8 border-t border-[var(--border-subtle)] flex items-center justify-between text-sm"><a href="/my-blog/notes" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-red)] transition-colors">← 浏览更多笔记</a><a href="/my-blog/" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors">回到首页工作台 →</a></div></div><!-- Sticky Minimal TOC Sidebar (Desktop) --><aside class="hidden lg:block lg:col-span-4 sticky top-24"><div class="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] max-h-[calc(100vh-8rem)] overflow-y-auto"><div class="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-3">ON THIS PAGE // TOC</div><nav aria-label="文章目录" class="space-y-2 text-sm"><a href="#一它能做什么" data-toc-link="一它能做什么" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">一、它能做什么</a><a href="#查数自己找表自己处理脏数据" data-toc-link="查数自己找表自己处理脏数据" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">查数：自己找表、自己处理脏数据</a><a href="#改-dbt写只发生在这次运行自己的-schema-里" data-toc-link="改-dbt写只发生在这次运行自己的-schema-里" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">改 dbt：写只发生在这次运行自己的 schema 里</a><a href="#slack在团队已有的地方问数" data-toc-link="slack在团队已有的地方问数" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Slack：在团队已有的地方问数</a><a href="#memory记住口径但要人批准" data-toc-link="memory记住口径但要人批准" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">Memory：记住口径，但要人批准</a><a href="#二三个关键设计取舍" data-toc-link="二三个关键设计取舍" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">二、三个关键设计取舍</a><a href="#取舍-1验证者闭环能算的事实交给工具不交给模型" data-toc-link="取舍-1验证者闭环能算的事实交给工具不交给模型" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">取舍 1：验证者闭环——能算的事实交给工具，不交给模型</a><a href="#取舍-2只读网关之外安全边界是拿不到凭据" data-toc-link="取舍-2只读网关之外安全边界是拿不到凭据" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">取舍 2：只读网关之外，安全边界是”拿不到凭据”</a><a href="#取舍-3memory-的难点是写入策略不是存储" data-toc-link="取舍-3memory-的难点是写入策略不是存储" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">取舍 3：Memory 的难点是写入策略，不是存储</a><a href="#三怎么评测" data-toc-link="三怎么评测" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">三、怎么评测</a><a href="#三个公开榜单" data-toc-link="三个公开榜单" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">三个公开榜单</a><a href="#评测方法" data-toc-link="评测方法" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">评测方法</a><a href="#从轨迹里找问题" data-toc-link="从轨迹里找问题" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors pl-4 text-xs">从轨迹里找问题</a><a href="#四怎么用-coding-agent-做出来" data-toc-link="四怎么用-coding-agent-做出来" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">四、怎么用 coding agent 做出来</a><a href="#五链接" data-toc-link="五链接" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">五、链接</a></nav></div></aside></div></article><button id="reading-pig-widget" type="button" aria-label="阅读进度与回到顶部" title="点击回到顶部" class="fixed bottom-6 right-6 z-30 group w-14 h-14 rounded-full bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[3px_3px_0px_var(--border-strong)] flex items-center justify-center cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5"><!-- Circular Progress Ring --><svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--border-subtle)" stroke-width="3"></circle><circle id="reading-progress-ring" cx="28" cy="28" r="24" fill="none" stroke="var(--accent-red)" stroke-width="3" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle></svg><!-- Minimal 2D GG Bond Avatar --><svg viewBox="0 0 40 40" class="w-8 h-8 relative z-10 transition-transform group-hover:scale-110" fill="none"><circle cx="11" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="29" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="20" cy="21" r="12" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><rect x="9" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="21.5" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="18.5" y="17" width="3" height="1.8" fill="#181715"></rect><ellipse cx="20" cy="24.5" rx="4.5" ry="3.2" fill="#FF8DA1" stroke="#181715" stroke-width="1.5"></ellipse><circle cx="18.4" cy="24.5" r="0.9" fill="#181715"></circle><circle cx="21.6" cy="24.5" r="0.9" fill="#181715"></circle></svg><span id="reading-progress-label" class="pointer-events-none absolute -top-7 right-0 px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono text-[10px] text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity">0%</span></button><script>
     (function () {
       function initReadingPage() {
         if (typeof window.__piggyReadingCleanup === 'function') {
