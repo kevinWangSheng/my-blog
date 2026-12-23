@@ -17,7 +17,7 @@ const featuredNotes: NoteCardSummary[] = allNotes
     category: entry.data.category,
     tags: entry.data.tags,
     publishedAt: entry.data.publishedAt.toISOString().slice(0, 10),
-    readingTime: `${estimateReadingTime(entry.body)} min`,
+    readingTime: `${entry.data.readingMinutes ?? estimateReadingTime(entry.body)} min`,
   }));
 ---
 

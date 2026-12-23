@@ -15,6 +15,10 @@ const notes = defineCollection({
     interactive: z.string().optional(),
     // 附属页：所属文章的 slug；有 parent 的页面不进笔记列表/首页/RSS
     parent: z.string().optional(),
+    // 独立网页：正文就是 public/notes/<slug>/index.html，不再由 [slug].astro 生成
+    standalone: z.boolean().default(false),
+    // 独立网页的正文不在 Markdown 里，阅读时长（分钟）手动填写
+    readingMinutes: z.number().optional(),
   }),
 });
 

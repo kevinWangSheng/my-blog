@@ -6,7 +6,7 @@ import { withBase } from '../../lib/url';
 
 export async function getStaticPaths() {
   const notes = await getCollection('notes');
-  return notes.map((entry) => ({
+  return notes.filter((entry) => !entry.data.standalone).map((entry) => ({
     params: { slug: entry.id },
     props: { entry },
   }));

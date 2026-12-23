@@ -16,7 +16,7 @@ const sortedNotes: NoteCardSummary[] = entries
     category: entry.data.category,
     tags: entry.data.tags,
     publishedAt: entry.data.publishedAt.toISOString().slice(0, 10),
-    readingTime: `${estimateReadingTime(entry.body)} 分钟`,
+    readingTime: `${entry.data.readingMinutes ?? estimateReadingTime(entry.body)} 分钟`,
   }));
 
 // Priority categories & tags first, followed by any additional unique tags present in entries
