@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="Lex Fridman #507 图文解读：Boris Cherny 和 Katelyn Lesse 谈代码交给 Claude 之后，瓶颈怎么变成注意力，凭什么敢不读代码，多个 agent 何时有用，以及人还要会什么。"><link rel="canonical" href="https://kevinwangsheng.github.io/my-blog/notes/boris-cherny-katelyn-lesse-lex-fridman/"><link rel="icon" type="image/svg+xml" href="/my-blog/favicon.svg"><link rel="alternate" type="application/rss+xml" title="piggy RSS" href="/my-blog/rss.xml"><meta property="og:title" content="代码交给 Claude 之后，工程师做什么？Boris Cherny × Katelyn Lesse — piggy"><meta property="og:description" content="Lex Fridman #507 图文解读：Boris Cherny 和 Katelyn Lesse 谈代码交给 Claude 之后，瓶颈怎么变成注意力，凭什么敢不读代码，多个 agent 何时有用，以及人还要会什么。"><meta property="og:type" content="article"><meta property="og:url" content="https://kevinwangsheng.github.io/my-blog/notes/boris-cherny-katelyn-lesse-lex-fridman/"><meta property="og:site_name" content="piggy"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevinwangsheng.github.io/my-blog/og.png"><title>代码交给 Claude 之后，工程师做什么？Boris Cherny × Katelyn Lesse — piggy</title><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/my-blog/_astro/ClientRouter.astro_astro_type_script_index_0_lang.D1flA_eR.js"></script><!-- Distinctive typography: Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono + Noto Sans SC --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><!-- Prevent theme flash: default is Light Workbench; persists across Astro View Transitions --><script>
+      (function () {
+        function applySavedTheme(doc) {
+          try {
+            const target = doc || document;
+            const saved = localStorage.getItem('toybox-theme');
+            if (saved === 'dark') {
+              target.documentElement.classList.add('dark');
+            } else {
+              target.documentElement.classList.remove('dark');
+            }
+          } catch (e) {}
+        }
+
+        applySavedTheme(document);
+
+        if (!window.__toyboxThemeSyncBound) {
+          window.__toyboxThemeSyncBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              applySavedTheme(ev.newDocument);
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applySavedTheme(document);
+          });
+        }
+      })();
+    </script><link rel="stylesheet" href="/my-blog/_astro/BaseLayout.Cr28M55P.css"></head><body class="min-h-screen flex flex-col selection:bg-[#FF4826]/20 selection:text-[#FF4826] reading-mode"><header class="sticky top-0 z-40 w-full backdrop-blur-md transition-colors duration-300 bg-[var(--bg-canvas)]/88 border-b border-[var(--border-subtle)]"><div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4"><!-- Brand Mark --><a href="/my-blog/" class="group inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0 focus:outline-none" aria-label="回到首页"><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--accent-red)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] flex items-center justify-center text-white font-display font-extrabold text-xs sm:text-sm transition-transform duration-150 group-hover:-rotate-6 group-hover:scale-105">GG</span><div class="flex flex-col leading-none"><span class="font-display font-bold text-sm sm:text-base tracking-tight text-[var(--text-primary)] whitespace-nowrap">piggy</span><span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider hidden sm:block">AGENT INFRA · WORKBENCH</span></div></a><!-- Minimal Primary Navigation --><nav aria-label="主导航" class="flex items-center gap-0.5 sm:gap-1.5 p-0.5 sm:p-1 rounded-2xl bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[2px_2px_0px_var(--border-strong)] min-w-0"><a href="/my-blog/" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Home</a><a href="/my-blog/notes" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 bg-[var(--text-primary)] text-[var(--bg-surface)]" aria-current="page">Notes</a><a href="/my-blog/playground" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)]">Playground</a></nav><!-- Compact Theme Toggle (Pure vanilla JS — CSS Grid overlap locks exact width across themes) --><button id="nav-theme-toggle" type="button" class="toy-btn shrink-0 px-2 sm:px-2.5 justify-center py-1.5 text-xs font-mono" aria-label="切换明暗主题" title="切换明暗工作台"><span class="inline-grid items-center justify-items-center"><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap dark:invisible"><svg class="w-3.5 h-3.5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><span class="hidden md:inline">DAY</span></span><span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap invisible dark:visible"><svg class="w-3.5 h-3.5 shrink-0 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg><span class="hidden md:inline text-[#00E5FF]">GEEK</span></span></span></button></div></header><script>
+  (function () {
+    function bindNavThemeToggle() {
+      const btn = document.getElementById('nav-theme-toggle');
+      if (!btn || btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', function () {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try {
+          localStorage.setItem('toybox-theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent('toybox:theme-change', { detail: { isDark: nextDark } }));
+      });
+    }
+
+    bindNavThemeToggle();
+    if (!window.__toyboxNavThemeBound) {
+      window.__toyboxNavThemeBound = true;
+      document.addEventListener('astro:page-load', bindNavThemeToggle);
+    }
+  })();
+</script><main class="flex-1 w-full"><article class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14"><!-- Back link --><div class="mb-8"><a href="/my-blog/notes" class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"><span>←</span><span>返回技术笔记库</span></a></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"><!-- Main Article Column --><div class="lg:col-span-8 max-w-[68ch] w-full min-w-0"><header class="mb-8 pb-8 border-b border-[var(--border-subtle)] space-y-4"><div class="flex flex-wrap items-center gap-2.5 text-xs font-mono"><span class="px-2.5 py-0.5 rounded-md font-semibold bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-[var(--text-primary)]">视频精炼</span><span class="text-[var(--text-muted)]">2026-12-23</span><span class="text-[var(--text-muted)]">·</span><span class="text-[var(--text-muted)]">阅读约 1 分钟</span></div><h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight leading-[1.2] text-[var(--text-primary)]">代码交给 Claude 之后，工程师做什么？Boris Cherny × Katelyn Lesse</h1><p class="text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">Lex Fridman #507 图文解读：Boris Cherny 和 Katelyn Lesse 谈代码交给 Claude 之后，瓶颈怎么变成注意力，凭什么敢不读代码，多个 agent 何时有用，以及人还要会什么。</p><div class="flex flex-wrap gap-1.5 pt-1"><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#coding-agents</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#workflow</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#multi-agent</span><span class="px-2 py-0.5 rounded-md font-mono text-[11px] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]">#video-notes</span></div><div class="pt-2"><a href="/my-blog/notes/interactive/software-engineering/boris-cherny-katelyn-lesse-lex-fridman/" target="_blank" rel="noopener" class="toy-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono">打开完整交互版 ↗</a></div></header><!-- Collapsible Mobile TOC (visible below lg) --><details class="lg:hidden mb-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] group"><summary class="px-4 py-3 cursor-pointer select-none list-none flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]"><span>ON THIS PAGE // 目录 (3)</span><span class="transition-transform duration-200 group-open:rotate-180" aria-hidden="true">▾</span></summary><nav aria-label="文章目录" class="px-4 pb-4 pt-2 border-t border-[var(--border-subtle)] space-y-2 text-sm max-h-72 overflow-y-auto"><a href="#六个要点" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">六个要点</a><a href="#按章节读" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">按章节读</a><a href="#读的时候留个心眼" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">读的时候留个心眼</a></nav></details><!-- Static Markdown Body with Shiki Dual-Theme Highlighting --><div class="prose-article"><p>造 Claude Code 的人已经不写代码，也不怎么读代码了。Lex Fridman 和 Boris Cherny（Claude Code 负责人）、Katelyn Lesse（Claude 平台工程负责人）聊了两个半小时：他们怎么走到这一步，凭什么敢放手，以及人还剩下什么可做。</p>
+<div class="video-embed" data-provider="youtube" data-embed-src="https://www.youtube-nocookie.com/embed/Ghu6Od2nCuA?autoplay=1&#x26;rel=0" data-title="YouTube 视频播放器"><button type="button" class="video-embed__btn" aria-label="播放 YouTube 视频"><img class="video-embed__thumb" src="https://i.ytimg.com/vi/Ghu6Od2nCuA/hqdefault.jpg" alt="" loading="lazy" decoding="async" width="480" height="270"><span class="video-embed__play" aria-hidden="true"></span><span class="video-embed__badge">YouTube</span></button></div>
+<p>完整解读是一张单独的网页，配了会流动的流程图，每个论点都能点回原视频：<strong><a href="/my-blog/notes/interactive/software-engineering/boris-cherny-katelyn-lesse-lex-fridman/">打开完整解读</a></strong>。</p>
+<h2 id="六个要点">六个要点</h2>
+<ul>
+<li><strong>代码不再是瓶颈。</strong> Boris 约半年没读过代码。瓶颈先变成点子，再变成注意力。</li>
+<li><strong>放手靠的是检查。</strong> 系统查得比人好，才换成系统。</li>
+<li><strong>外壳越来越薄。</strong> 为弥补模型不足搭的东西，会被更强的模型淘汰。</li>
+<li><strong>agent 不是越多越好。</strong> 多数时候只是更快，很宽的问题才可能更聪明。</li>
+<li><strong>专长更值钱。</strong> 最难的问题，靠懂行的人加上 Claude。</li>
+<li><strong>人人都能写软件。</strong> 像印刷术，重要的是之后会发生什么。</li>
+</ul>
+<h2 id="按章节读">按章节读</h2>
+<ol>
+<li><a href="/my-blog/notes/interactive/software-engineering/boris-cherny-katelyn-lesse-lex-fridman/#s1">写代码这件事，是怎么交出去的</a></li>
+<li><a href="/my-blog/notes/interactive/software-engineering/boris-cherny-katelyn-lesse-lex-fridman/#s2">编程一直在往上走一层</a></li>
+<li><a href="/my-blog/notes/interactive/software-engineering/boris-cherny-katelyn-lesse-lex-fridman/#s3">他们现在怎么用 Claude</a></li>
+<li><a href="/my-blog/notes/interactive/software-engineering/boris-cherny-katelyn-lesse-lex-fridman/#s4">新的瓶颈是注意力</a></li>
+<li><a href="/my-blog/notes/interactive/software-engineering/boris-cherny-katelyn-lesse-lex-fridman/#s5">从一句嘟囔到上线</a></li>
+<li><a href="/my-blog/notes/interactive/software-engineering/boris-cherny-katelyn-lesse-lex-fridman/#s6">多个 agent，什么时候才有用</a></li>
+<li><a href="/my-blog/notes/interactive/software-engineering/boris-cherny-katelyn-lesse-lex-fridman/#s7">模型越强，外壳越薄</a></li>
+<li><a href="/my-blog/notes/interactive/software-engineering/boris-cherny-katelyn-lesse-lex-fridman/#s8">怎样才算一个好模型</a></li>
+<li><a href="/my-blog/notes/interactive/software-engineering/boris-cherny-katelyn-lesse-lex-fridman/#s9">敢放手，是因为出事也拦得住</a></li>
+<li><a href="/my-blog/notes/interactive/software-engineering/boris-cherny-katelyn-lesse-lex-fridman/#s10">人还要会什么</a></li>
+<li><a href="/my-blog/notes/interactive/software-engineering/boris-cherny-katelyn-lesse-lex-fridman/#s11">活会没了吗，意义呢</a></li>
+<li><a href="/my-blog/notes/interactive/software-engineering/boris-cherny-katelyn-lesse-lex-fridman/#s12">语言、迁移和代码之美</a></li>
+<li><a href="/my-blog/notes/interactive/software-engineering/boris-cherny-katelyn-lesse-lex-fridman/#s13">当所有人都能写软件</a></li>
+<li><a href="/my-blog/notes/interactive/software-engineering/boris-cherny-katelyn-lesse-lex-fridman/#s14">还没有答案的问题</a></li>
+<li><a href="/my-blog/notes/interactive/software-engineering/boris-cherny-katelyn-lesse-lex-fridman/#s15">看完要留个心眼</a></li>
+</ol>
+<h2 id="读的时候留个心眼">读的时候留个心眼</h2>
+<p>两人谈的是自家产品，效率和质量数字多是内部数据，外人无法验证。解读里核实了 20 条说法，逐条标明已核实、有出入或未能核实，见<a href="/my-blog/notes/interactive/software-engineering/boris-cherny-katelyn-lesse-lex-fridman/#s15">最后一节</a>。文中观点均为转述。</p></div><!-- Bottom Navigation --><div class="mt-14 pt-8 border-t border-[var(--border-subtle)] flex items-center justify-between text-sm"><a href="/my-blog/notes" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-red)] transition-colors">← 浏览更多笔记</a><a href="/my-blog/" class="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors">回到首页工作台 →</a></div></div><!-- Sticky Minimal TOC Sidebar (Desktop) --><aside class="hidden lg:block lg:col-span-4 sticky top-24"><div class="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] max-h-[calc(100vh-8rem)] overflow-y-auto"><div class="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mb-3">ON THIS PAGE // TOC</div><nav aria-label="文章目录" class="space-y-2 text-sm"><a href="#六个要点" data-toc-link="六个要点" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">六个要点</a><a href="#按章节读" data-toc-link="按章节读" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">按章节读</a><a href="#读的时候留个心眼" data-toc-link="读的时候留个心眼" class="block leading-snug text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors font-medium">读的时候留个心眼</a></nav></div></aside></div></article><button id="reading-pig-widget" type="button" aria-label="阅读进度与回到顶部" title="点击回到顶部" class="fixed bottom-6 right-6 z-30 group w-14 h-14 rounded-full bg-[var(--bg-surface)] border-[1.5px] border-[var(--border-strong)] shadow-[3px_3px_0px_var(--border-strong)] flex items-center justify-center cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5"><!-- Circular Progress Ring --><svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--border-subtle)" stroke-width="3"></circle><circle id="reading-progress-ring" cx="28" cy="28" r="24" fill="none" stroke="var(--accent-red)" stroke-width="3" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle></svg><!-- Minimal 2D GG Bond Avatar --><svg viewBox="0 0 40 40" class="w-8 h-8 relative z-10 transition-transform group-hover:scale-110" fill="none"><circle cx="11" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="29" cy="11" r="5" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><circle cx="20" cy="21" r="12" fill="#F7A8B8" stroke="var(--border-strong)" stroke-width="2"></circle><rect x="9" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="21.5" y="14.5" width="9.5" height="6.5" rx="2.5" fill="#181715"></rect><rect x="18.5" y="17" width="3" height="1.8" fill="#181715"></rect><ellipse cx="20" cy="24.5" rx="4.5" ry="3.2" fill="#FF8DA1" stroke="#181715" stroke-width="1.5"></ellipse><circle cx="18.4" cy="24.5" r="0.9" fill="#181715"></circle><circle cx="21.6" cy="24.5" r="0.9" fill="#181715"></circle></svg><span id="reading-progress-label" class="pointer-events-none absolute -top-7 right-0 px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono text-[10px] text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity">0%</span></button><script>
+    (function () {
+      function initReadingPage() {
+        if (typeof window.__piggyReadingCleanup === 'function') {
+          window.__piggyReadingCleanup();
+          window.__piggyReadingCleanup = null;
+        }
+
+        var ring = document.getElementById('reading-progress-ring');
+        var label = document.getElementById('reading-progress-label');
+        var widget = document.getElementById('reading-pig-widget');
+        if (!widget) return;
+
+        var circumference = 150.8;
+
+        function updateProgress() {
+          var scrollTop = window.scrollY || document.documentElement.scrollTop;
+          var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          var ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+          if (ring) {
+            ring.style.strokeDashoffset = String(circumference * (1 - ratio));
+          }
+          if (label) {
+            label.textContent = Math.round(ratio * 100) + '%';
+          }
+        }
+
+        function handleScrollTop() {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        widget.addEventListener('click', handleScrollTop);
+        updateProgress();
+
+        // Active TOC highlight
+        var observer = null;
+        var tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+        if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+          var headingEls = tocLinks
+            .map(function (link) {
+              return document.getElementById(link.getAttribute('data-toc-link') || '');
+            })
+            .filter(Boolean);
+
+          observer = new IntersectionObserver(
+            function (entries) {
+              for (var i = 0; i < entries.length; i++) {
+                var entry = entries[i];
+                if (entry.isIntersecting) {
+                  var id = entry.target.id;
+                  tocLinks.forEach(function (link) {
+                    var active = link.getAttribute('data-toc-link') === id;
+                    link.style.color = active ? 'var(--accent-red)' : '';
+                    link.style.fontWeight = active ? '700' : '';
+                  });
+                }
+              }
+            },
+            { rootMargin: '-20% 0px -70% 0px' }
+          );
+
+          headingEls.forEach(function (el) {
+            observer.observe(el);
+          });
+        }
+
+        window.__piggyReadingCleanup = function () {
+          window.removeEventListener('scroll', updateProgress);
+          widget.removeEventListener('click', handleScrollTop);
+          if (observer) {
+            observer.disconnect();
+            observer = null;
+          }
+        };
+      }
+
+      if (!window.__piggyReadingPageBound) {
+        window.__piggyReadingPageBound = true;
+        document.addEventListener('astro:page-load', initReadingPage);
+      }
+      initReadingPage();
+    })();
+  </script></main><footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-[var(--border-subtle)] text-xs font-mono text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3"><div class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-[var(--accent-red)]"></span><span>PIGGY // CRAFTED WITH ASTRO & THREE.JS</span></div><div class="flex items-center gap-4"><a href="/my-blog/notes" class="hover:text-[var(--text-primary)] transition-colors">Notes</a><a href="/my-blog/playground" class="hover:text-[var(--text-primary)] transition-colors">Playground</a><a href="/my-blog/rss.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a><span>© 2026</span></div></footer><!-- Lazy video facade upgrade + progressive prose enhancements (ClientRouter compatible) --><script>
+      (function () {
+        function initVideoEmbeds() {
+          document.querySelectorAll('.video-embed:not([data-ready]) .video-embed__btn').forEach(function (btn) {
+            var box = btn.closest('.video-embed');
+            if (!box) return;
+            box.setAttribute('data-ready', '1');
+            btn.addEventListener('click', function () {
+              var src = box.getAttribute('data-embed-src');
+              if (!src) return;
+              var iframe = document.createElement('iframe');
+              iframe.src = src;
+              iframe.title = box.getAttribute('data-title') || '视频播放器';
+              iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+              iframe.setAttribute('allowfullscreen', '');
+              iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+              box.replaceChildren(iframe);
+            });
+          });
+        }
+
+        function enhanceProseMedia() {
+          document.querySelectorAll('.prose-article img:not([loading])').forEach(function (img) {
+            img.setAttribute('loading', 'lazy');
+            img.setAttribute('decoding', 'async');
+          });
+          document.querySelectorAll('.prose-article > table').forEach(function (table) {
+            if (table.parentElement && table.parentElement.classList.contains('prose-table-wrap')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'prose-table-wrap';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+          });
+        }
+
+        function runEnhancements() {
+          initVideoEmbeds();
+          enhanceProseMedia();
+        }
+
+        if (!window.__piggyVideoEmbedsBound) {
+          window.__piggyVideoEmbedsBound = true;
+          document.addEventListener('astro:page-load', runEnhancements);
+        }
+        runEnhancements();
+      })();
+    </script><!-- Persistent Floating Mini Desktop Companion (omitted on reading pages to keep three.js off article routes) --></body></html>
