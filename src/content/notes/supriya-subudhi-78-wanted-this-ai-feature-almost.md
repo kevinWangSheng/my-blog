@@ -5,7 +5,7 @@ publishedAt: "2026-12-28T12:00:00-08:00"
 category: "视频精炼"
 tags: ["AI Engineer","A/B 测试","Bumble","AI 产品管理","LLM 成本","video-notes"]
 standalone: true
-readingMinutes: 12
+readingMinutes: 13
 ---
 
 正文是独立网页：`public/notes/supriya-subudhi-78-wanted-this-ai-feature-almost/index.html`。
