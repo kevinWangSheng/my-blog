@@ -14,7 +14,7 @@ h2{font-size:29px;line-height:1.35;margin:72px 0 18px;scroll-margin-top:20px}h2 
 p{margin:0 0 18px}ul,ol{padding-left:1.3em;margin:0 0 18px}li{margin:7px 0}
 code{font:.9em ui-monospace,Menlo,monospace;background:#e1e9f1;border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
 pre{background:var(--dark);color:#dce8f4;border-radius:10px;padding:16px 18px;overflow-x:auto;margin:0 0 8px;font-size:14px;line-height:1.7}pre code{background:none;padding:0;font-size:1em;overflow-wrap:normal}
-pre.w{white-space:pre-wrap;overflow-wrap:anywhere}pre.w code{overflow-wrap:anywhere}.src{font-size:14px;color:var(--mut)}
+pre.w{white-space:pre-wrap;overflow-wrap:anywhere}pre.w code{overflow-wrap:anywhere}.nb{white-space:nowrap}.src{font-size:14px;color:var(--mut)}
 .ts{font:500 13px/1 ui-monospace,Menlo,monospace;text-decoration:none;background:#d9e7f5;color:#0b4a85;padding:3px 7px;border-radius:5px;white-space:nowrap;margin:0 1px}.ts:hover{background:#c0d8ef}
 figure{margin:28px 0}figcaption{font-size:14px;line-height:1.65;color:var(--mut);margin-top:12px}figcaption b{color:var(--ink);margin-right:6px}
 .shot img{display:block;width:100%;height:auto;border-radius:10px;background:var(--dark)}
@@ -106,7 +106,7 @@ npx @modelcontextprotocol/inspector</code></pre>
 <p>在本机，Spin 发现你要用键值存储，就自动用 SQLite 建一个；到了 Akamai Functions，同样的代码用的是全球分布的键值存储，不用改配置。<a class="ts" href="https://www.youtube.com/watch?v=Zf_e45GiNCE&amp;t=720s" target="_blank" rel="noopener">12:00</a></p>
 <p>Hans 还把编译和拼装两步写进应用清单 <code>spin.toml</code>，以后只用 Spin 的命令就行：<a class="ts" href="https://www.youtube.com/watch?v=Zf_e45GiNCE&amp;t=742s" target="_blank" rel="noopener">12:22</a></p>
 <pre class="w"><code>[component.adr-mcp.build]
-command = "make build &amp;&amp; wasmcp compose server target/wasm32-wasip2/release/decision_log_mcp.wasm --transport http --runtime spin -o mcp.wasm --force"
+command = "make build &amp;&amp; wasmcp compose server target/wasm32-wasip2/release/decision_log_mcp.wasm <span class="nb">--transport</span> http <span class="nb">--runtime</span> spin <span class="nb">-o</span> mcp.wasm <span class="nb">--force"</span>
 watch = ["src/**/*.rs", "Cargo.toml"]</code></pre>
 <p class="src">据画面转录。<a class="ts" href="https://www.youtube.com/watch?v=Zf_e45GiNCE&amp;t=755s" target="_blank" rel="noopener">12:35</a></p>
 
@@ -150,12 +150,12 @@ watch = ["src/**/*.rs", "Cargo.toml"]</code></pre>
 <h2 id="take"><span class="no">13</span>讲者的收尾</h2>
 <p>不管做业务应用、MCP 服务器还是 agent，流程都是四步：<a class="ts" href="https://www.youtube.com/watch?v=Zf_e45GiNCE&amp;t=1221s" target="_blank" rel="noopener">20:21</a></p>
 <figure class="dia"><div class="flow"><div class="n"><b>开发</b>用能编译成 Wasm 的语言，最常见的是 Rust、TypeScript、Python、Go</div><i></i><div class="n"><b>本地测试</b><code>spin</code></div><i></i><div class="n"><b>部署</b><code>spin aka deploy</code></div><i></i><div class="n"><b>使用</b>让客户端指向给出的地址</div></div><figcaption><b>本文示意图</b>依据“Developer Workflow”幻灯片。幻灯片只列了 Rust、TypeScript、Python，Go 是口头补充的。</figcaption></figure>
-<ul><li><b>可移植、开放</b>：同一个 Spin 应用能放到任何符合 WASI 的运行时，Akamai Functions 只是其中全球分布的那个。底下都是开放标准。<a class="ts" href="https://www.youtube.com/watch?v=Zf_e45GiNCE&amp;t=1256s" target="_blank" rel="noopener">20:56</a></li><li><b>快</b>：响应快，上线也快，因为不用搭基础设施，也不用实现认证那类非功能需求。幻灯片写的是：消除冷启动，让 AI 调用工具感觉是即时的。<a class="ts" href="https://www.youtube.com/watch?v=Zf_e45GiNCE&amp;t=1277s" target="_blank" rel="noopener">21:17</a></li><li><b>不用运维</b>：你管逻辑，不管基础设施。部署只要一条命令，另有命令查指标、看日志、升级。Hans 说做 Spin 时最看重的一直是开发体验。<a class="ts" href="https://www.youtube.com/watch?v=Zf_e45GiNCE&amp;t=1296s" target="_blank" rel="noopener">21:36</a></li></ul>
+<ul><li><b>可移植、开放</b>：同一个 Spin 应用能放到任何符合 WASI 的运行时，Akamai Functions 只是其中全球分布的那个。底下都是开放标准。<a class="ts" href="https://www.youtube.com/watch?v=Zf_e45GiNCE&amp;t=1256s" target="_blank" rel="noopener">20:56</a></li><li><b>快</b>：响应快，上线也快，因为不用搭基础设施，也不用实现认证那类非功能需求。幻灯片写的是：消除冷启动，让 AI 调用工具感觉是即时的。<a class="ts" href="https://www.youtube.com/watch?v=Zf_e45GiNCE&amp;t=1277s" target="_blank" rel="noopener">21:17</a></li><li><b>不用运维</b>：幻灯片写的是：你管逻辑，不管基础设施。部署只要一条命令，另有命令查指标、看日志、升级。Hans 说做 Spin 时最看重的一直是开发体验。<a class="ts" href="https://www.youtube.com/watch?v=Zf_e45GiNCE&amp;t=1296s" target="_blank" rel="noopener">21:36</a></li></ul>
 <p>最后推荐了新上线的 Akamai 开发者中心 developers.akamai.com，里面有故事和实验。<a class="ts" href="https://www.youtube.com/watch?v=Zf_e45GiNCE&amp;t=1321s" target="_blank" rel="noopener">22:01</a></p>
 
 <h2 id="limits"><span class="no">14</span>动手之前要想清楚的</h2>
 <p>这一节是本文补充，演讲没有讲。平台限制来自 Akamai 官方文档，读的是 2026 年 11 月到 12 月的版本，比演讲晚几个月，用之前请再查一次。</p>
-<ul><li><b>agent 跑得久会碰到时限。</b>一次请求最长 15 秒，扩展档 30 秒。抛硬币不到 1 秒，多步调用大模型就可能超。CPU 时间另有上限，分别是 500 和 1000 毫秒；内存是 20 和 128 MiB。需要更高可以找 Akamai 定制。</li><li><b>键值存储还很小。</b>它仍处于“有限开放”，每个值最多 1 KiB，约合 340 个汉字。决策日志这个例子里，稍长一点的决定就存不下，调高要申请，还要另外付费。它的分布也没有计算节点那么广。</li><li><b>公开地址配上删除工具，要先加认证。</b>第一个演示明说不加认证。决策日志的构建命令里看不到认证参数，Zed 里也只填了网址，而它提供删除工具。照着做的话，先补上认证再公开。</li><li><b>“不锁定”要分层看。</b>Spin 是开源项目，应用可以搬走；存在 Akamai 键值存储里的数据、部署命令和前面的防护，搬家时要另行处理。</li><li><b>这是厂商讲自家产品。</b>Akamai 在 2025 年 12 月宣布收购 Spin 的维护者 Fermyon，Linode 也属于 Akamai。演讲没有拿别的平台做对比测试。</li></ul>
+<ul><li><b>agent 跑得久会碰到时限。</b>一次请求最长 15 秒，扩展档 30 秒。抛硬币不到 1 秒，多步调用大模型就可能超。CPU 时间另有上限，分别是 500 和 1000 毫秒；内存是 20 和 128 MiB。需要更高可以找 Akamai 定制。</li><li><b>键值存储还很小。</b>它仍处于“有限开放”，每个值最多 1 KiB，约合 340 个汉字。决策日志这个例子里，稍长一点的决定就存不下。配额页说限制可以申请调高，另付费；单个值的上限能不能调，本文没能确认，要问 Akamai。它的分布也没有计算节点那么广。</li><li><b>公开地址配上删除工具，要先加认证。</b>第一个演示明说不加认证。决策日志的构建命令里看不到认证参数，Zed 里也只填了网址，而它提供删除工具。照着做的话，先补上认证再公开。</li><li><b>“不锁定”要分层看。</b>Spin 是开源项目，应用可以搬走；存在 Akamai 键值存储里的数据、部署命令和前面的防护，搬家时要另行处理。</li><li><b>这是厂商讲自家产品。</b>Akamai 在 2025 年 12 月宣布收购 Spin 的维护者 Fermyon，Linode 也属于 Akamai。演讲没有拿别的平台做对比测试。</li></ul>
 
 <h2 id="check"><span class="no">15</span>事实核实</h2>
 <div class="tw"><table class="s"><thead><tr><th>状态</th><th>说法</th><th>依据</th></tr></thead><tbody>
