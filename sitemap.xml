@@ -2,14 +2,18 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://kevinwangsheng.github.io/my-blog/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://kevinwangsheng.github.io/my-blog/notes</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://kevinwangsheng.github.io/my-blog/playground</loc>
+  </url>
+  <url>
+    <loc>https://kevinwangsheng.github.io/my-blog/notes/felipe-blanes-why-80-reliability-isnt-good-enough</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://kevinwangsheng.github.io/my-blog/notes/abhi-arya-why-we-deleted-our-mcp-server</loc>
